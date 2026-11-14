@@ -4,7 +4,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
-import fetch_acs_data as fad  # noqa: E402
+import fetch_acs_data as fad
 
 FIXTURE = Path(__file__).parent / "fixtures" / "acs5_2024_county_sample.json"
 

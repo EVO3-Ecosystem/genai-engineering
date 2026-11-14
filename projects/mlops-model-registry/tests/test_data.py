@@ -41,12 +41,21 @@ def test_data_quality(df):
     assert (df["median_income"] > 0).sum() > 1000, "Too few valid income records"
 
 
-def test_rf_model_exists(models_dir):
-    assert (models_dir / "random_forest_v1.joblib").exists(), "RF model missing"
+def test_model_metadata_and_cards_exist(models_dir):
+    for name in ("random_forest_v1", "ridge_v1"):
+        assert (models_dir / f"{name}_meta.json").exists(), f"{name} metadata missing"
+        assert (models_dir / "model_cards" / f"{name}.md").exists(), f"{name} model card missing"
 
 
-def test_ridge_model_exists(models_dir):
-    assert (models_dir / "ridge_v1.joblib").exists(), "Ridge model missing"
+def test_no_committed_model_binaries(models_dir):
+    assert not list(models_dir.glob("*.joblib")), "binaries belong in gitignored artifacts/"
+
+
+def test_metrics_report_consistent(project_root, df):
+    report = json.loads((project_root / "reports" / "metrics.json").read_text())
+    assert report["n_records"] == len(df)
+    assert report["vintage"] and report["endpoint"] and report["fetched_at_utc"]
+    assert set(report["models"]) == {"random_forest_v1", "ridge_v1"}
 
 
 def test_manifest_exists(models_dir):
@@ -68,6 +77,11 @@ def test_schema_all_columns_present(df):
 def test_no_fully_null_column(df):
     for col in ALL_COLUMNS:
         assert df[col].notna().any(), f"Column {col} is entirely null"
+
+
+def test_geoid_unique_five_digit(csv_path):
+    geoid = pd.read_csv(csv_path, dtype={"geoid": str})["geoid"]
+    assert geoid.is_unique and (geoid.str.len() == 5).all()
 
 
 def test_county_ids_unique(df):

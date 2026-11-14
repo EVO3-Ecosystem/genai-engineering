@@ -1,17 +1,23 @@
 {
-  "fetch_date": "2026-05-21T05:52:40.178327",
+  "fetch_date": "2026-11-14T17:10:49+00:00",
   "api": "Congress.gov API v3",
   "url": "https://api.congress.gov/v3/bill",
-  "total_records": 62,
+  "route": "USAFacts Congress.gov connector (listBills)",
+  "total_records": 500,
+  "congresses": [
+    119
+  ],
   "bill_types": {
-    "HCONRES": 62
+    "HR": 332,
+    "S": 110,
+    "HRES": 39,
+    "SCONRES": 1,
+    "SRES": 15,
+    "HCONRES": 2,
+    "HJRES": 1
   },
   "chambers": {
-    "House": 62
-  },
-  "congresses": [
-    110,
-    111
-  ],
-  "note": "Original 496-row file was 8 repeats of the same 62 rows (pagination bug); de-duplicated to 62 unique rows. Re-fetch not possible (no CONGRESS_API_KEY / no network)."
+    "House": 374,
+    "Senate": 126
+  }
 }

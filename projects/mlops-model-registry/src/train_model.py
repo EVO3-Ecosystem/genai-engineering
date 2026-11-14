@@ -120,14 +120,14 @@ def train_and_register_models():
             "rmse": float(np.sqrt(mean_squared_error(y_test, pred))),
             "mae": float(mean_absolute_error(y_test, pred)),
             "r2": float(r2_score(y_test, pred)),
-            "n_test": int(len(y_test)),
+            "n_test": len(y_test),
         }
         joblib.dump(model, os.path.join(artifacts, f"{name}.joblib"))
         algorithm = type(model).__name__
         meta = {
             "model_name": name, "version": "1.0.0", "trained_at_utc": trained_at,
             "features": features, "target": target, "metrics": metrics,
-            "n_train": int(len(X_train)), "n_test": int(len(X_test)),
+            "n_train": len(X_train), "n_test": len(X_test),
             "algorithm": algorithm, "hyperparameters": model.get_params(),
             "seed": SEED, "data_sha256": data_hash, "data_vintage": data_meta["vintage"],
             "artifact_path": f"artifacts/{name}.joblib (gitignored; reproduce with src/train_model.py)",
@@ -156,7 +156,7 @@ def train_and_register_models():
         json.dump(manifest, f, indent=2)
 
     report = {
-        "n_records": int(len(df_all)), "n_modeled": int(len(df)),
+        "n_records": len(df_all), "n_modeled": len(df),
         "vintage": data_meta["vintage"], "endpoint": data_meta["endpoint"],
         "route": data_meta["route"], "fetched_at_utc": data_meta["fetched_at_utc"],
         "data_sha256": data_hash, "models": results,

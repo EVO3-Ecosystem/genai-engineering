@@ -11,9 +11,8 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _helpers import SCRIPTS, write  # noqa: E402
-
-import rate  # noqa: E402
+import rate
+from _helpers import SCRIPTS, write
 
 P1 = [c for c in rate.CHECKS if c[1] == 1]
 
@@ -330,7 +329,7 @@ def test_p1b_metrics_keys_and_pending_rule(repo1):
     assert not result(repo1, cid)["passed"]
     pend = '{"n_records": "pending", "endpoint": "pending", "fetched_at_utc": "pending"%s}'
     sc = "projects/nlp-supreme-court-opinion-analysis"
-    make_scotus = lambda extra: (  # noqa: E731
+    make_scotus = lambda extra: (
         write(repo1, f"{sc}/data/x.csv"),
         write(repo1, f"{sc}/src/fetch_opinions.py"),
         write(repo1, f"{sc}/reports/metrics.json", pend % extra),

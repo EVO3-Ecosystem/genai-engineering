@@ -3,13 +3,14 @@
 from __future__ import annotations
 
 import datetime as dt
+import json
 import sys
 from pathlib import Path
 
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _helpers import BADGE, SCRIPTS, git_init, write  # noqa: E402,F401
+from _helpers import BADGE, SCRIPTS, git_init, write  # noqa: F401
 
 
 def make_project(root: Path, name: str, rows: int = 3) -> Path:
@@ -29,8 +30,13 @@ def make_project(root: Path, name: str, rows: int = 3) -> Path:
     write(
         base,
         "reports/metrics.json",
-        '{"n_records": %d, "endpoint": "https://example.org/api", '
-        '"fetched_at_utc": "2026-11-14T00:00:00Z"}' % rows,
+        json.dumps(
+            {
+                "n_records": rows,
+                "endpoint": "https://example.org/api",
+                "fetched_at_utc": "2026-11-14T00:00:00Z",
+            }
+        ),
     )
     return base
 
@@ -61,7 +67,7 @@ def make_phase1_repo(root: Path) -> Path:
         "GATES = ['G1 data','G2 x','G3 x','G4 x','G5 x','G6 x','G7 x','G8 x','G9 x','G10 x']\n",
     )
     write(root, "10-gate-audit-x.md", "all gates executable\n")
-    write(root, "pytest.ini", "[pytest]\ntestpaths = projects\n")
+    write(root, "pytest.ini", "[pytest]\ntestpaths = projects\naddopts = --import-mode=importlib\n")
     return root
 
 

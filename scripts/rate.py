@@ -360,9 +360,9 @@ def c_no_inferred(r: Repo) -> Result:
 FAKE_CODE_SUFFIXES = {".py", ".ipynb", ".sh", ".js", ".ts", ".sql", ".yml", ".yaml", ".toml"}
 FAKE_PATTERNS = [
     (re.compile(r"def\s+_?fallback_\w*"), "fallback_ function"),
-    (re.compile(r"\bsynthetic\b", re.I), "'synthetic'"),
-    (re.compile(r"\bplaceholder\b", re.I), "'placeholder'"),
-    (re.compile(r"\bgenerated\s+data\b", re.I), "'generated data'"),
+    (re.compile(r"\bsynthetic\b", re.IGNORECASE), "'synthetic'"),
+    (re.compile(r"\bplaceholder\b", re.IGNORECASE), "'placeholder'"),
+    (re.compile(r"\bgenerated\s+data\b", re.IGNORECASE), "'generated data'"),
 ]
 SCOTUS_PROJECT = "nlp-supreme-court-opinion-analysis"
 REFRESH_SECRETS = ["CONGRESS_API_KEY", "COURTLISTENER_API_TOKEN", "NCBI_API_KEY", "CENSUS_API_KEY"]
@@ -419,8 +419,8 @@ def c_fetchers_and_metrics(r: Repo) -> Result:
         try:
             m = json.loads(r.text(mpath))
             if not isinstance(m, dict):
-                raise ValueError("not an object")
-        except ValueError:
+                raise TypeError("not an object")
+        except (ValueError, TypeError):
             bad.append(f"{p}: reports/metrics.json missing or invalid")
             continue
         pending_ok = p == SCOTUS_PROJECT and "pending_ci_refresh" in m

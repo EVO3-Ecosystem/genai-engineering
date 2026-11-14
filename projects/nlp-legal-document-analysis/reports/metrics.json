@@ -1,0 +1,10 @@
+{
+  "n_records": 500,
+  "endpoint": "https://api.congress.gov/v3/bill",
+  "query": "listBills limit=250 sort=updateDate desc offsets 0..750, filtered to congress=119, newest 500 by updateDate",
+  "fetched_at_utc": "2026-11-14T17:10:49+00:00",
+  "congress": 119,
+  "date_min": "2025-01-03",
+  "date_max": "2026-11-13",
+  "headline": "500 unique bills from the 119th Congress (HR is the largest type at 332); latest actions 2025-01-03 to 2026-11-13"
+}

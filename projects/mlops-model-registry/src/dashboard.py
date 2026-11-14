@@ -1,17 +1,16 @@
-import streamlit as st
-import pandas as pd
-import numpy as np
-import matplotlib.pyplot as plt
-import seaborn as sns
-from pathlib import Path
 import json
-import joblib
-import os
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import streamlit as st
 
 st.set_page_config(page_title="MLOps Model Registry", layout="wide")
 
 st.title("🔧 MLOps Model Registry Dashboard")
-st.markdown("Census ACS 2022 — 3,222 U.S. Counties | Income Prediction Pipeline")
+_report = json.loads((Path(__file__).parent.parent / "reports" / "metrics.json").read_text())
+st.markdown(f"Census ACS {_report['vintage']} 5-year: {_report['n_records']:,} U.S. counties | Income Prediction Pipeline")
 
 @st.cache_data
 def load_data():
@@ -85,4 +84,4 @@ ax.set_xlabel('PSI')
 st.pyplot(fig)
 
 st.markdown("---")
-st.caption("Data: U.S. Census ACS 2022 | Fetched: 2026-05-21 | Models: Random Forest v1, Ridge v1")
+st.caption(f"Data: U.S. Census ACS {_report['vintage']} 5-year | Fetched: {_report['fetched_at_utc']} | Models: Random Forest v1, Ridge v1")

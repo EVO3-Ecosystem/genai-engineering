@@ -20,5 +20,16 @@
       "n_test": 643
     }
   },
-  "headline": "random_forest_v1 has 3% lower RMSE than ridge_v1 ($7,605 vs $7,875; R2 0.838 vs 0.826) on 643 held-out counties, ACS 2024 5-year."
+  "headline": "random_forest_v1 has 3% lower RMSE than ridge_v1 ($7,605 vs $7,875; R2 0.838 vs 0.826) on 643 held-out counties, ACS 2024 5-year.",
+  "psi_train_vs_test": {
+    "population": 0.004475882651156625,
+    "college_rate": 0.007923397050370205,
+    "labor_force_rate": 0.02505540729991427,
+    "median_rent": 0.020111523951484175,
+    "commute_time": 0.029254084232360127,
+    "owner_rate": 0.011169519777162941,
+    "pop_density_proxy": 0.00443634052852652
+  },
+  "top_feature": "median_rent",
+  "median_income_usd": 65356.5
 }

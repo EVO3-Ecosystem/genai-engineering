@@ -1,0 +1,72 @@
+{
+ "bills": [
+  {
+   "congress": 119,
+   "introducedDate": "2026-11-10",
+   "latestAction": {
+    "actionDate": "2026-11-10",
+    "text": "Referred to the House Committee on Transportation and Infrastructure."
+   },
+   "number": "10971",
+   "originChamber": "House",
+   "originChamberCode": "H",
+   "title": "Gulf Maritime Restoration Act",
+   "type": "HR",
+   "updateDate": "2026-11-14",
+   "updateDateIncludingText": "2026-11-14",
+   "url": "https://api.congress.gov/v3/bill/119/hr/10971?format=json"
+  },
+  {
+   "congress": 119,
+   "introducedDate": "2026-11-10",
+   "latestAction": {
+    "actionDate": "2026-11-10",
+    "text": "Referred to the House Committee on Energy and Commerce."
+   },
+   "number": "10987",
+   "originChamber": "House",
+   "originChamberCode": "H",
+   "title": "Local Transmission Accountability Act",
+   "type": "HR",
+   "updateDate": "2026-11-14",
+   "updateDateIncludingText": "2026-11-14",
+   "url": "https://api.congress.gov/v3/bill/119/hr/10987?format=json"
+  },
+  {
+   "congress": 119,
+   "introducedDate": "2026-11-10",
+   "latestAction": {
+    "actionDate": "2026-11-10",
+    "text": "Referred to the House Committee on Energy and Commerce."
+   },
+   "number": "10988",
+   "originChamber": "House",
+   "originChamberCode": "H",
+   "title": "Lower Electricity Bills Act",
+   "type": "HR",
+   "updateDate": "2026-11-14",
+   "updateDateIncludingText": "2026-11-14",
+   "url": "https://api.congress.gov/v3/bill/119/hr/10988?format=json"
+  },
+  {
+   "congress": 119,
+   "introducedDate": "2026-11-10",
+   "latestAction": {
+    "actionDate": "2026-11-10",
+    "text": "Referred to the House Committee on Transportation and Infrastructure."
+   },
+   "number": "10971",
+   "originChamber": "House",
+   "originChamberCode": "H",
+   "title": "Gulf Maritime Restoration Act",
+   "type": "HR",
+   "updateDate": "2026-11-14",
+   "updateDateIncludingText": "2026-11-14",
+   "url": "https://api.congress.gov/v3/bill/119/hr/10971?format=json"
+  }
+ ],
+ "pagination": {
+  "count": 431254
+ },
+ "note": "first 3 real items of GET /v3/bill (limit=250, sort=updateDate desc) fetched 2026-11-14; item 0 repeated verbatim to exercise dedupe"
+}
