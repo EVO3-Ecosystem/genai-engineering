@@ -1,0 +1,493 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Sierra Napier — AI Systems & NLP Engineering. LLMs, embeddings, RAG, agentic systems. Real arXiv, SCOTUS, PubMed data.">
+    <title>AI Systems & NLP Engineering — Sierra Napier</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #0f1115;
+            --bg-surface: #111827;
+            --bg-elevated: #1a2234;
+            --border: #1f2d44;
+            --text-primary: #f0f0f0;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --accent-rose: #e11d48;
+            --accent-cyan: #06b6d4;
+            --accent-rose-hover: #f43f5e;
+            --accent-cyan-hover: #22d3ee;
+        }
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        html { scroll-behavior: smooth; }
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+            background: var(--bg-deep);
+            color: var(--text-primary);
+            line-height: 1.6;
+            -webkit-font-smoothing: antialiased;
+        }
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 2rem; }
+        nav {
+            position: sticky;
+            top: 0;
+            background: rgba(15, 17, 21, 0.95);
+            backdrop-filter: blur(12px);
+            border-bottom: 1px solid var(--border);
+            z-index: 100;
+            padding: 1rem 0;
+        }
+        .nav-inner {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        .nav-brand {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: var(--text-primary);
+            text-decoration: none;
+        }
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            list-style: none;
+        }
+        .nav-links a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            font-size: 0.9rem;
+            font-weight: 500;
+            transition: color 0.2s;
+        }
+        .nav-links a:hover { color: var(--accent-rose); }
+        .hero {
+            padding: 6rem 0 4rem;
+            text-align: center;
+        }
+        .hero h1 {
+            font-size: 3rem;
+            font-weight: 800;
+            margin-bottom: 1rem;
+            background: linear-gradient(135deg, var(--accent-rose) 0%, var(--accent-cyan) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+        .hero .subtitle {
+            font-size: 1.25rem;
+            color: var(--text-secondary);
+            max-width: 700px;
+            margin: 0 auto 2rem;
+        }
+        .hero .stats {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+        .hero .stat {
+            text-align: center;
+        }
+        .hero .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--accent-rose);
+            font-family: 'JetBrains Mono', monospace;
+        }
+        .hero .stat-label {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-top: 0.25rem;
+        }
+        .section {
+            padding: 4rem 0;
+            border-top: 1px solid var(--border);
+        }
+        .section-title {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+        .section-subtitle {
+            color: var(--text-secondary);
+            margin-bottom: 2rem;
+        }
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 1.5rem;
+        }
+        .project-card {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .project-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 8px 32px rgba(225, 29, 72, 0.1);
+        }
+        .project-card h3 {
+            font-size: 1.15rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+            color: var(--accent-rose);
+        }
+        .project-card .tag {
+            display: inline-block;
+            background: rgba(225, 29, 72, 0.15);
+            color: var(--accent-rose);
+            padding: 0.25rem 0.75rem;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            margin-bottom: 0.75rem;
+        }
+        .project-card p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+            margin-bottom: 0.75rem;
+        }
+        .project-card .meta {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1rem;
+        }
+        .chart-box {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+            cursor: pointer;
+            transition: border-color 0.2s;
+        }
+        .chart-box:hover {
+            border-color: var(--accent-rose);
+        }
+        .chart-box img {
+            width: 100%;
+            display: block;
+            background: var(--bg-surface);
+        }
+        .chart-caption {
+            padding: 0.75rem 1rem;
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            border-top: 1px solid var(--border);
+        }
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.95rem;
+        }
+        .data-table th {
+            text-align: left;
+            padding: 0.75rem 1rem;
+            background: var(--bg-elevated);
+            border-bottom: 1px solid var(--border);
+            color: var(--text-secondary);
+            font-weight: 600;
+        }
+        .data-table td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid var(--border);
+            color: var(--text-primary);
+        }
+        .data-table tr:hover td {
+            background: rgba(225, 29, 72, 0.05);
+        }
+        .data-table a {
+            color: var(--accent-cyan);
+            text-decoration: none;
+        }
+        .data-table a:hover { text-decoration: underline; }
+        .tech-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+        }
+        .tech-item {
+            background: var(--bg-elevated);
+            border: 1px solid var(--border);
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            color: var(--text-secondary);
+        }
+        footer {
+            border-top: 1px solid var(--border);
+            padding: 3rem 0;
+            text-align: center;
+            color: var(--text-muted);
+        }
+        footer .social {
+            display: flex;
+            justify-content: center;
+            gap: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        footer a {
+            color: var(--text-secondary);
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        footer a:hover { color: var(--accent-rose); }
+        .floating-cta {
+            position: fixed;
+            bottom: 2rem;
+            right: 2rem;
+            background: var(--accent-rose);
+            color: #fff;
+            padding: 0.875rem 1.5rem;
+            border-radius: 50px;
+            font-weight: 700;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 4px 20px rgba(225, 29, 72, 0.3);
+            transition: background 0.2s;
+            z-index: 1000;
+        }
+        .floating-cta:hover {
+            background: var(--accent-rose-hover);
+        }
+        .lightbox-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.9);
+            z-index: 10000;
+            align-items: center;
+            justify-content: center;
+        }
+        .lightbox-overlay.active { display: flex; }
+        .lightbox-img { max-width: 90%; max-height: 90%; border-radius: 8px; }
+        .lightbox-close {
+            position: absolute;
+            top: 2rem; right: 2rem;
+            font-size: 2rem;
+            color: #fff;
+            cursor: pointer;
+        }
+        .reveal {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.5s ease, transform 0.5s ease;
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    </style>
+</head>
+<body>
+
+<nav>
+    <div class="container">
+        <div class="nav-inner">
+            <a href="#" class="nav-brand">
+                <span style="color:var(--accent-rose);">◆</span> Sierra Napier
+            </a>
+            <ul class="nav-links">
+                <li><a href="#projects">Projects</a></li>
+                <li><a href="#gallery">Figures</a></li>
+                <li><a href="#data">Data</a></li>
+                <li><a href="#tech">Stack</a></li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<section class="hero">
+    <div class="container">
+        <h1>AI Systems & NLP Engineering</h1>
+        <p class="subtitle">LLM pipelines, retrieval-augmented generation, embedding visualization, and document intelligence on real academic, legal, and biomedical data fetched from live public APIs. Counts and fetch dates are generated in the Data Sources section below.</p>
+    </div>
+</section>
+
+<section id="projects" class="section">
+    <div class="container">
+        <h2 class="section-title">Projects</h2>
+        <p class="section-subtitle">End-to-end NLP and AI system pipelines</p>
+        <div class="projects-grid">
+            <div class="project-card reveal">
+                <span class="tag">Research NLP</span>
+                <h3>arXiv Research Classifier</h3>
+                <p>Recent arXiv papers from cs.LG, cs.AI and cs.CL: keyword extraction, category and timeline analysis, and a baseline category classifier evaluated against a majority-class baseline.</p>
+                <div class="meta"><a href="https://github.com/snapaiarchitect/genai-engineering/tree/main/projects/arxiv-classifier-research-engine">Project README, data sources and metrics</a></div>
+            </div>
+            <div class="project-card reveal">
+                <span class="tag">Biomedical NLP</span>
+                <h3>PubMed Research Engine</h3>
+                <p>Biomedical abstracts from the PubMed E-utilities API: journal distribution, MeSH terms, author counts and publication timeline.</p>
+                <div class="meta"><a href="https://github.com/snapaiarchitect/genai-engineering/tree/main/projects/pubmed-research-engine">Project README, data sources and metrics</a></div>
+            </div>
+            <div class="project-card reveal">
+                <span class="tag">RAG Systems</span>
+                <h3>RAG Knowledge Base</h3>
+                <p>Retrieval-augmented generation over arXiv abstracts with t-SNE embedding visualization, FAISS retrieval and cross-encoder reranking.</p>
+                <div class="meta"><a href="https://github.com/snapaiarchitect/genai-engineering/tree/main/projects/rag-knowledge-base">Project README, data sources and metrics</a></div>
+            </div>
+            <div class="project-card reveal">
+                <span class="tag">LLM Classification</span>
+                <h3>LLM Document Classification</h3>
+                <p>TF-IDF classifiers (logistic regression, random forest) over arXiv, PubMed and Wikipedia documents, evaluated on a held-out split.</p>
+                <div class="meta"><a href="https://github.com/snapaiarchitect/genai-engineering/tree/main/projects/llm-document-classification">Project README, data sources and metrics</a></div>
+            </div>
+            <div class="project-card reveal">
+                <span class="tag">Clinical NLP</span>
+                <h3>Clinical Trial Analysis</h3>
+                <p>ClinicalTrials.gov studies: phase distribution, conditions, enrollment, geography, sponsors and interventions.</p>
+                <div class="meta"><a href="https://github.com/snapaiarchitect/genai-engineering/tree/main/projects/nlp-clinical-trial-analysis">Project README, data sources and metrics</a></div>
+            </div>
+            <div class="project-card reveal">
+                <span class="tag">Legal NLP</span>
+                <h3>Congressional Bill Analysis</h3>
+                <p>Congress.gov bills: bill types, chambers, action timeline and title keywords.</p>
+                <div class="meta"><a href="https://github.com/snapaiarchitect/genai-engineering/tree/main/projects/nlp-legal-document-analysis">Project README, data sources and metrics</a></div>
+            </div>
+            <div class="project-card reveal">
+                <span class="tag">Legal Analytics</span>
+                <h3>Supreme Court Analysis</h3>
+                <p>U.S. Supreme Court cases and opinions: vote margins, justice alignment, opinion types and topics.</p>
+                <div class="meta"><a href="https://github.com/snapaiarchitect/genai-engineering/tree/main/projects/nlp-supreme-court-opinion-analysis">Project README, data sources and metrics</a></div>
+            </div>
+            <div class="project-card reveal">
+                <span class="tag">MLOps</span>
+                <h3>MLOps Model Registry</h3>
+                <p>Census ACS county models with versioning, PSI drift detection, A/B comparison and monitoring.</p>
+                <div class="meta"><a href="https://github.com/snapaiarchitect/genai-engineering/tree/main/projects/mlops-model-registry">Project README, data sources and metrics</a></div>
+            </div>
+            <div class="project-card reveal">
+                <span class="tag">MLOps</span>
+                <h3>AI-Ready MLOps</h3>
+                <p>Reusable MLOps components: model registry, drift detector, A/B testing, monitor and retraining pipeline.</p>
+                <div class="meta"><a href="https://github.com/snapaiarchitect/genai-engineering/tree/main/projects/ai-ready-mlops">Project README, data sources and metrics</a></div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="gallery" class="section">
+    <div class="container">
+        <h2 class="section-title">Figure Gallery</h2>
+        <p class="section-subtitle">Selected analysis outputs; each is produced by its project's generate_figures script</p>
+        <div class="gallery-grid">
+            <div class="chart-box reveal"><img src="../projects/arxiv-classifier-research-engine/figures/category_distribution.png" alt="Category Distribution"><div class="chart-caption">Distribution of fetched arXiv papers across primary categories</div></div>
+            <div class="chart-box reveal"><img src="../projects/arxiv-classifier-research-engine/figures/publication_timeline.png" alt="Timeline"><div class="chart-caption">Daily submission pattern over the fetched window</div></div>
+            <div class="chart-box reveal"><img src="../projects/arxiv-classifier-research-engine/figures/top_keywords.png" alt="Keywords"><div class="chart-caption">Most frequent terms extracted from the abstracts</div></div>
+            <div class="chart-box reveal"><img src="../projects/pubmed-research-engine/figures/journal_distribution.png" alt="Journals"><div class="chart-caption">Top journals in the fetched PubMed set</div></div>
+            <div class="chart-box reveal"><img src="../projects/pubmed-research-engine/figures/mesh_terms.png" alt="MeSH"><div class="chart-caption">Most common Medical Subject Headings</div></div>
+            <div class="chart-box reveal"><img src="../projects/pubmed-research-engine/figures/abstract_length_distribution.png" alt="Abstract Length"><div class="chart-caption">Distribution of abstract lengths</div></div>
+            <div class="chart-box reveal"><img src="../projects/nlp-clinical-trial-analysis/figures/phase_distribution.png" alt="Phases"><div class="chart-caption">Clinical trial phases in the fetched registry sample</div></div>
+            <div class="chart-box reveal"><img src="../projects/nlp-clinical-trial-analysis/figures/condition_frequency.png" alt="Conditions"><div class="chart-caption">Most frequently studied conditions</div></div>
+            <div class="chart-box reveal"><img src="../projects/nlp-legal-document-analysis/figures/bill_type_distribution.png" alt="Bill Types"><div class="chart-caption">Bill types in the fetched Congress.gov sample</div></div>
+            <div class="chart-box reveal"><img src="../projects/nlp-legal-document-analysis/figures/activity_timeline.png" alt="Activity"><div class="chart-caption">Latest-action volume over time</div></div>
+            <div class="chart-box reveal"><img src="../projects/mlops-model-registry/figures/01_registry_versions.png" alt="Registry"><div class="chart-caption">Registered model versions compared on held-out counties</div></div>
+            <div class="chart-box reveal"><img src="../projects/mlops-model-registry/figures/02_drift_detection.png" alt="Drift"><div class="chart-caption">Population Stability Index drift check</div></div>
+            <div class="chart-box reveal"><img src="../projects/nlp-supreme-court-opinion-analysis/figures/justice_alignment_matrix.png" alt="Justice alignment"><div class="chart-caption">How often justices vote together</div></div>
+            <div class="chart-box reveal"><img src="../projects/nlp-supreme-court-opinion-analysis/figures/vote_margin_distribution.png" alt="Vote margins"><div class="chart-caption">Distribution of vote margins across cases</div></div>
+            <div class="chart-box reveal"><img src="../projects/rag-knowledge-base/figures/eval_retrieval.png" alt="Retrieval recall, dense versus reranked"><div class="chart-caption">Self-retrieval recall@k, dense versus reranked (values in the project report)</div></div>
+        </div>
+    </div>
+</section>
+
+<section id="data" class="section">
+    <div class="container">
+        <h2 class="section-title">Data Sources</h2>
+        <p class="section-subtitle">Every dataset is fetched from a live public API. This table is generated from each project's reports/metrics.json by scripts/render_readme.py.</p>
+        <!-- PORTFOLIO:START -->
+<div class="stats">
+<div class="stat"><div class="stat-number">9</div><div class="stat-label">Projects</div></div>
+<div class="stat"><div class="stat-number">47</div><div class="stat-label">Figures</div></div>
+<div class="stat"><div class="stat-number">9,407</div><div class="stat-label">API-Fetched Records</div></div>
+</div>
+<table class="data-table"><thead><tr><th>Project</th><th>Records</th><th>Source / endpoint</th><th>Fetched (UTC)</th></tr></thead><tbody>
+<tr><td><a href="https://github.com/snapaiarchitect/genai-engineering/tree/main/projects/ai-ready-mlops">ai-ready-mlops</a></td><td>120</td><td>https://api.bls.gov/publicAPI/v2/timeseries/data/</td><td>2026-11-14</td></tr>
+<tr><td><a href="https://github.com/snapaiarchitect/genai-engineering/tree/main/projects/arxiv-classifier-research-engine">arxiv-classifier-research-engine</a></td><td>560</td><td>https://export.arxiv.org/api/query</td><td>2026-11-14</td></tr>
+<tr><td><a href="https://github.com/snapaiarchitect/genai-engineering/tree/main/projects/llm-document-classification">llm-document-classification</a></td><td>1,200</td><td>{&#x27;arxiv&#x27;: &#x27;https://export.arxiv.org/api/query&#x27;, &#x27;pubmed&#x27;: [&#x27;https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi&#x27;, &#x27;https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi&#x27;], &#x27;wikipedia&#x27;: &#x27;https://en.wikipedia.org/w/api.php&#x27;}</td><td>2026-11-14</td></tr>
+<tr><td><a href="https://github.com/snapaiarchitect/genai-engineering/tree/main/projects/mlops-model-registry">mlops-model-registry</a></td><td>3,222</td><td>https://api.census.gov/data/2024/acs/acs5</td><td>2026-11-14</td></tr>
+<tr><td><a href="https://github.com/snapaiarchitect/genai-engineering/tree/main/projects/nlp-clinical-trial-analysis">nlp-clinical-trial-analysis</a></td><td>500</td><td>https://clinicaltrials.gov/api/v2/studies</td><td>2026-11-14</td></tr>
+<tr><td><a href="https://github.com/snapaiarchitect/genai-engineering/tree/main/projects/nlp-legal-document-analysis">nlp-legal-document-analysis</a></td><td>500</td><td>https://api.congress.gov/v3/bill</td><td>2026-11-14</td></tr>
+<tr><td><a href="https://github.com/snapaiarchitect/genai-engineering/tree/main/projects/nlp-supreme-court-opinion-analysis">nlp-supreme-court-opinion-analysis</a></td><td>59</td><td>https://api.oyez.org/</td><td>2026-05-21</td></tr>
+<tr><td><a href="https://github.com/snapaiarchitect/genai-engineering/tree/main/projects/pubmed-research-engine">pubmed-research-engine</a></td><td>500</td><td>https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi + efetch.fcgi (db=pubmed, rettype=xml)</td><td>2026-11-14</td></tr>
+<tr><td><a href="https://github.com/snapaiarchitect/genai-engineering/tree/main/projects/rag-knowledge-base">rag-knowledge-base</a></td><td>2,746</td><td>https://export.arxiv.org/api/query</td><td>2026-11-14</td></tr>
+</tbody></table>
+<!-- PORTFOLIO:END -->
+    </div>
+</section>
+
+<section id="tech" class="section">
+    <div class="container">
+        <h2 class="section-title">Tech Stack</h2>
+        <p class="section-subtitle">Tools and libraries used across all projects</p>
+        <div class="tech-grid">
+            <div class="tech-item">Python 3.11</div>
+            <div class="tech-item">scikit-learn</div>
+            <div class="tech-item">sentence-transformers</div>
+            <div class="tech-item">FAISS</div>
+            <div class="tech-item">t-SNE</div>
+            <div class="tech-item">pandas</div>
+            <div class="tech-item">matplotlib</div>
+            <div class="tech-item">seaborn</div>
+            <div class="tech-item">Jupyter</div>
+        </div>
+    </div>
+</section>
+
+<footer>
+    <div class="container">
+        <div class="social">
+            <a href="https://github.com/snapaiarchitect">GitHub</a>
+            <a href="https://www.linkedin.com/in/sierran/">LinkedIn</a>
+            <a href="mailto:sierra.napier@e3-ai.com">Email</a>
+        </div>
+        <p>Built from public API data; fetch dates are listed in the Data Sources table.</p>
+    </div>
+</footer>
+
+<a href="mailto:sierra.napier@e3-ai.com" class="floating-cta">Contact Sierra →</a>
+
+<script>
+(function() {
+    const overlay = document.createElement('div');
+    overlay.className = 'lightbox-overlay';
+    overlay.innerHTML = '<div class="lightbox-close">&times;</div><img class="lightbox-img" src="" alt="">';
+    document.body.appendChild(overlay);
+    const lightboxImg = overlay.querySelector('.lightbox-img');
+    overlay.querySelector('.lightbox-close').addEventListener('click', () => overlay.classList.remove('active'));
+    overlay.addEventListener('click', (e) => { if (e.target === overlay) overlay.classList.remove('active'); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') overlay.classList.remove('active'); });
+    document.querySelectorAll('.chart-box img').forEach(img => {
+        img.addEventListener('click', () => { lightboxImg.src = img.src; overlay.classList.add('active'); });
+    });
+    const observer = new IntersectionObserver((entries) => {
+        entries.forEach(entry => { if (entry.isIntersecting) entry.target.classList.add('visible'); });
+    }, { threshold: 0.1, rootMargin: '0px 0px -50px 0px' });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+    setTimeout(() => { document.querySelectorAll('.reveal:not(.visible)').forEach(el => el.classList.add('visible')); }, 3000);
+})();
+</script>
+
+</body>
+</html>
+<!-- Auto-deploy trigger -->

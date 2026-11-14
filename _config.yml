@@ -1,0 +1,12 @@
+theme: jekyll-theme-cayman
+title: GenAI Engineering
+author: Sierra Napier
+email: sierra.napier430@gmail.com
+description: >-
+  NLP, RAG and MLOps projects built on data fetched from live public APIs
+  (arXiv, PubMed, ClinicalTrials.gov, Congress.gov, Census ACS, court opinions).
+  Counts and fetch dates are generated in the site and README.
+baseurl: "/genai-engineering"
+url: "https://snapaiarchitect.github.io"
+show_downloads: true
+google_analytics:
