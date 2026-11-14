@@ -1,20 +1,64 @@
 {
-  "total_documents": 950,
+  "total_documents": 1013,
+  "fetched_at_utc": "2026-11-14T17:20:43Z",
+  "per_class_target": 80,
   "by_source": {
-    "arxiv": 402,
-    "pubmed": 535,
-    "wikipedia": 13
+    "arxiv": 400,
+    "pubmed": 400,
+    "wikipedia": 213
   },
-  "by_category": {
-    "financial": 17,
-    "legal": 3,
-    "medical": 535,
-    "scientific": 395
+  "by_label": {
+    "arxiv/cs.CL": 80,
+    "arxiv/cs.CR": 80,
+    "arxiv/cs.CV": 80,
+    "arxiv/cs.LG": 80,
+    "arxiv/cs.RO": 80,
+    "pubmed/Cardiovascular Diseases": 80,
+    "pubmed/Diabetes Mellitus": 80,
+    "pubmed/Mental Disorders": 80,
+    "pubmed/Neoplasms": 80,
+    "pubmed/Respiratory Tract Diseases": 80,
+    "wikipedia/Chemical elements": 80,
+    "wikipedia/Impressionist painters": 18,
+    "wikipedia/Programming languages": 80,
+    "wikipedia/Roman emperors": 12,
+    "wikipedia/Volcanoes of Italy": 23
   },
-  "inputs": [
-    "projects/arxiv-classifier-research-engine/data/arxiv_papers.csv",
-    "projects/pubmed-research-engine/data/pubmed_abstracts.csv",
-    "projects/llm-document-classification/data/sample/demo_100.csv"
-  ],
-  "notes": "Built offline by src/build_dataset.py from real committed records; no synthetic rows. arXiv sibling rows are all labelled 'scientific' (cs.LG/cs.AI/cs.CL); PubMed rows 'medical'; financial/legal rows come only from demo_100.csv."
+  "endpoints": {
+    "arxiv": "https://export.arxiv.org/api/query",
+    "pubmed": [
+      "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi",
+      "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi"
+    ],
+    "wikipedia": "https://en.wikipedia.org/w/api.php"
+  },
+  "queries": {
+    "arxiv": [
+      "cat:cs.CL (kept only when arxiv:primary_category == cs.CL)",
+      "cat:cs.CV (kept only when arxiv:primary_category == cs.CV)",
+      "cat:cs.LG (kept only when arxiv:primary_category == cs.LG)",
+      "cat:cs.RO (kept only when arxiv:primary_category == cs.RO)",
+      "cat:cs.CR (kept only when arxiv:primary_category == cs.CR)"
+    ],
+    "pubmed": [
+      "\"Neoplasms\"[MeSH Major Topic] AND hasabstract AND english, pdat 2023/01/01-2025/12/31",
+      "\"Cardiovascular Diseases\"[MeSH Major Topic] AND hasabstract AND english, pdat 2023/01/01-2025/12/31",
+      "\"Diabetes Mellitus\"[MeSH Major Topic] AND hasabstract AND english, pdat 2023/01/01-2025/12/31",
+      "\"Mental Disorders\"[MeSH Major Topic] AND hasabstract AND english, pdat 2023/01/01-2025/12/31",
+      "\"Respiratory Tract Diseases\"[MeSH Major Topic] AND hasabstract AND english, pdat 2023/01/01-2025/12/31"
+    ],
+    "wikipedia": [
+      "list=categorymembers Category:Impressionist painters",
+      "list=categorymembers Category:Roman emperors",
+      "list=categorymembers Category:Chemical elements",
+      "list=categorymembers Category:Volcanoes of Italy",
+      "list=categorymembers Category:Programming languages"
+    ]
+  },
+  "label_rules": {
+    "arxiv": "arxiv:primary_category of the entry",
+    "pubmed": "MeSH major-topic subtree whose query returned the PMID; PMIDs matching >1 group are dropped",
+    "wikipedia": "direct member of a fixed Wikipedia category"
+  },
+  "sha256": "6ba0568eb8ffec6bed6776f57a5d433ac55e2b90b5c389d6f28a868b4ea51298"
 }
