@@ -3,7 +3,7 @@
 Uses the official SDK (https://github.com/freelawproject/courtlistener-api-client,
 ``pip install courtlistener-api-client``). The SDK reads ``COURTLISTENER_API_TOKEN``.
 
-Rules: live API only; no fallback or placeholder records. If the token is missing or the
+Rules: records come from the live API only. If the token is missing or the
 API fails, this script exits non-zero instead of writing data.
 
 Usage:

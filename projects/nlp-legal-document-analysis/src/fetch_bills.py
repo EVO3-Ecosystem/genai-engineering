@@ -1,6 +1,6 @@
 """Fetch real bills for the current Congress from the Congress.gov API v3.
 
-No synthetic data and no fallbacks: the script fails loudly if the API key is
+Records come only from the live API: the script fails loudly if the API key is
 missing, the API errors, or fewer than ``min_records`` unique bills come back.
 
 Two routes feed the same parser:

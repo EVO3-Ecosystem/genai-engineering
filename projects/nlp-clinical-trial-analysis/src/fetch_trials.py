@@ -1,6 +1,6 @@
 """Fetch live clinical trial records from the ClinicalTrials.gov API v2.
 
-No synthetic or fallback data: if the API cannot deliver enough valid records
+Every record comes from the live API: if it cannot deliver enough valid records
 the script exits with status 1 and leaves existing data files untouched.
 
 Usage:

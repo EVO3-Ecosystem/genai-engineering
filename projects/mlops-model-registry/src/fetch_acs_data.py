@@ -1,6 +1,6 @@
 """Fetch county-level ACS 5-year estimates from the U.S. Census Bureau API.
 
-Live public API only. No fallback or placeholder data: if the API is
+Live public API only; every row is a Census response. If the API is
 unreachable or returns fewer than MIN_COUNTIES counties, this script fails.
 Census sentinel codes (negative values such as -666666666) are stored as null.
 """
