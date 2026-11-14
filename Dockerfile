@@ -1,32 +1,28 @@
-# genai-engineering — Containerized Data Science Portfolio
-FROM python:3.10-slim
+# genai-engineering: Streamlit dashboards (default: RAG knowledge base)
+FROM python:3.11-slim
+
+ENV PYTHONUNBUFFERED=1 \
+    PIP_NO_CACHE_DIR=1 \
+    STREAMLIT_SERVER_HEADLESS=true \
+    STREAMLIT_BROWSER_GATHER_USAGE_STATS=false
 
 WORKDIR /app
 
-# Install system deps for data science
-RUN apt-get update && apt-get install -y \
-    gcc \
-    g++ \
-    libgomp1 \
-    curl \
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        gcc g++ libgomp1 curl \
     && rm -rf /var/lib/apt/lists/*
 
-# Copy and install Python deps
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN pip install -r requirements.txt
 
-# Copy project
-COPY . .
+RUN useradd --create-home --uid 1000 app
+COPY --chown=app:app . .
+USER app
 
-# Expose all dashboard ports
 EXPOSE 8531
-EXPOSE 8532
-EXPOSE 8533
-EXPOSE 8534
-EXPOSE 8535
-EXPOSE 8536
-EXPOSE 8537
-EXPOSE 8538
+HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
+    CMD curl -fsS http://localhost:${PORT:-8531}/_stcore/health || exit 1
 
-# Default: show available dashboards
-CMD ["python", "-c", "\nprint('  streamlit run rag-kb -> http://localhost:8531')\nprint('  streamlit run llm-classify -> http://localhost:8532')\nprint('  streamlit run arxiv-engine -> http://localhost:8533')\nprint('  streamlit run pubmed-engine -> http://localhost:8534')\nprint('  streamlit run clinical-trials -> http://localhost:8535')\nprint('  streamlit run congress-bills -> http://localhost:8536')\nprint('  streamlit run scotus-opinions -> http://localhost:8537')\nprint('  streamlit run mlops-registry -> http://localhost:8538')\n"]
+# Override the dashboard per service (see docker-compose.yml)
+CMD ["streamlit", "run", "projects/rag-knowledge-base/dashboard.py", \
+     "--server.port=8531", "--server.address=0.0.0.0"]

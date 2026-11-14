@@ -1,0 +1,12 @@
+name: Model drift report
+description: Production metric degradation
+labels: [model]
+body:
+  - type: input
+    id: model
+    attributes: { label: Model and version }
+    validations: { required: true }
+  - type: textarea
+    id: metrics
+    attributes: { label: Metric before and after }
+    validations: { required: true }

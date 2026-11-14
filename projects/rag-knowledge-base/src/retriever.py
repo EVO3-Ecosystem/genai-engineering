@@ -1,75 +1,68 @@
-"""
-Source: FAISS index (data/vector_store/faiss.index) + metadata
-Query transformation with synonym expansion and HyDE-style pseudo-doc generation.
-Dense retrieval via FAISS L2 search.
-"""
+"""Dense retrieval over the FAISS index, with optional cross-encoder reranking."""
+
+from __future__ import annotations
+
 import json
-import os
-import numpy as np
+
 import faiss
-from sentence_transformers import SentenceTransformer
-
-INDEX_PATH = "data/vector_store/faiss.index"
-META_PATH = "data/vector_store/metadata.json"
-MODEL_NAME = "all-MiniLM-L6-v2"
-
-SYNONYMS = {
-    "attention": ["attention mechanism", "self-attention", "transformer attention"],
-    "transformer": ["transformer model", "attention-based model", "BERT", "GPT"],
-    "classification": ["classifier", "categorization", "label prediction"],
-    "clustering": ["cluster analysis", "k-means", "unsupervised grouping"],
-    "optimization": ["gradient descent", "SGD", "Adam optimizer", "learning rate"],
-}
-
-
-def expand_query(query):
-    tokens = query.lower().split()
-    expanded = [query]
-    for t in tokens:
-        if t in SYNONYMS:
-            expanded.extend(SYNONYMS[t])
-    return " ".join(expanded)
+import numpy as np
+import pandas as pd
+from config import (
+    ARTIFACTS,
+    CORPUS_CSV,
+    EMBEDDING_MODEL,
+    EMBEDDING_REVISION,
+    RERANK_CANDIDATES,
+    RERANK_MODEL,
+    RERANK_REVISION,
+    doc_text,
+)
+from sentence_transformers import CrossEncoder, SentenceTransformer
 
 
-def hyde_pseudo_doc(query, model):
-    return f"A research paper about {query}. This paper discusses methods, experiments, and results."
+class Retriever:
+    def __init__(self, index: faiss.Index | None = None, corpus: pd.DataFrame | None = None,
+                 use_reranker: bool = True):
+        if corpus is None:
+            corpus = pd.read_csv(CORPUS_CSV, dtype=str).fillna("")
+        self.corpus = corpus
+        if index is None:
+            path = ARTIFACTS / "faiss.index"
+            if not path.exists():
+                raise FileNotFoundError(f"{path} missing; run `python src/build_index.py`")
+            index = faiss.read_index(str(path))
+            n = json.loads((ARTIFACTS / "index_meta.json").read_text())["n_vectors"]
+            if n != len(corpus):
+                raise RuntimeError(f"index has {n} vectors but corpus has {len(corpus)} rows; rebuild the index")
+        self.index = index
+        self.embedder = SentenceTransformer(EMBEDDING_MODEL, revision=EMBEDDING_REVISION, device="cpu")
+        self.reranker = (CrossEncoder(RERANK_MODEL, revision=RERANK_REVISION, device="cpu")
+                         if use_reranker else None)
 
+    def dense(self, query: str, k: int) -> list[tuple[int, float]]:
+        q = self.embedder.encode([query], normalize_embeddings=True, show_progress_bar=False)
+        scores, idx = self.index.search(np.asarray(q, dtype="float32"), k)
+        return [(int(i), float(s)) for i, s in zip(idx[0], scores[0], strict=True) if i >= 0]
 
-def retrieve(query, k=10, use_hyde=True):
-    index = faiss.read_index(INDEX_PATH)
-    with open(META_PATH, "r", encoding="utf-8") as f:
-        metadata = json.load(f)
-    model = SentenceTransformer(MODEL_NAME)
+    def rerank(self, query: str, hits: list[tuple[int, float]], texts: dict[int, str] | None = None
+               ) -> list[tuple[int, float]]:
+        if self.reranker is None:
+            raise RuntimeError("reranker not loaded")
+        rows = self.corpus
+        pairs = [(query, (texts or {}).get(i) or doc_text(rows.at[i, "title"], rows.at[i, "abstract"]))
+                 for i, _ in hits]
+        scores = self.reranker.predict(pairs, show_progress_bar=False)
+        order = np.argsort(-np.asarray(scores))
+        return [(hits[j][0], float(scores[j])) for j in order]
 
-    q_expanded = expand_query(query)
-    if use_hyde:
-        q_expanded = hyde_pseudo_doc(q_expanded, model)
-
-    q_emb = model.encode([q_expanded])
-    q_emb = np.array(q_emb).astype("float32")
-    distances, indices = index.search(q_emb, k)
-
-    results = []
-    for dist, idx in zip(distances[0], indices[0]):
-        meta = metadata.get(str(idx), metadata.get(int(idx), {}))
-        results.append({
-            "index": int(idx),
-            "score": float(dist),
-            **meta,
-        })
-    return results
-
-
-def main():
-    import argparse
-    parser = argparse.ArgumentParser()
-    parser.add_argument("--query", required=True)
-    parser.add_argument("--k", type=int, default=5)
-    args = parser.parse_args()
-    res = retrieve(args.query, k=args.k)
-    for i, r in enumerate(res, 1):
-        print(f"\n{i}. {r['title']}\n   Score: {r['score']:.4f} | {r['url']}\n   {r['summary'][:200]}...")
-
-
-if __name__ == "__main__":
-    main()
+    def search(self, query: str, k: int = 5, rerank: bool = True) -> list[dict]:
+        hits = self.dense(query, max(k, RERANK_CANDIDATES) if rerank else k)
+        if rerank:
+            hits = self.rerank(query, hits)
+        out = []
+        for rank, (i, score) in enumerate(hits[:k], 1):
+            row = self.corpus.iloc[i]
+            out.append({"rank": rank, "score": score, "id": row["id"], "title": row["title"],
+                        "abstract": row["abstract"], "categories": row["categories"],
+                        "published": row["published"], "url": f"https://arxiv.org/abs/{row['id']}"})
+        return out

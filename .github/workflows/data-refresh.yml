@@ -1,0 +1,111 @@
+name: Data refresh (total refresh, opens a PR, never pushes to the default branch)
+
+# Weekly "total refresh": every projects/*/src/fetch_*.py is discovered and run by
+# scripts/run_refresh.py against the live public APIs, data-contract tests run on the result,
+# figures are regenerated, and a pull request is opened for human review.
+# See docs/REFRESH.md for the secrets this needs.
+
+on:
+  schedule:
+    # Every Sunday at 06:23 UTC
+    - cron: '23 6 * * 0'
+  workflow_dispatch:
+    inputs:
+      only:
+        description: 'Only run fetchers whose path contains this text (blank = all)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: data-refresh
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 240
+    env:
+      CONGRESS_API_KEY: ${{ secrets.CONGRESS_API_KEY }}
+      COURTLISTENER_API_TOKEN: ${{ secrets.COURTLISTENER_API_TOKEN }}
+      NCBI_API_KEY: ${{ secrets.NCBI_API_KEY }}
+      CENSUS_API_KEY: ${{ secrets.CENSUS_API_KEY }}
+      BLS_API_KEY: ${{ secrets.BLS_API_KEY }}
+      HF_TOKEN: ${{ secrets.HF_TOKEN }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            projects/*/requirements.txt
+
+      - name: Install dependencies (root + every project)
+        run: |
+          python -m pip install --upgrade pip
+          # CPU-only torch: the default build pulls ~3 GB of CUDA wheels and fills the runner disk
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt pytest
+          for req in projects/*/requirements.txt; do
+            [ -f "$req" ] && pip install -r "$req"
+          done
+
+      # One failing API must not hide the others: run_refresh.py runs every fetcher, records
+      # each exit code in reports/refresh_summary.json and the job summary, and exits non-zero
+      # if any failed. continue-on-error lets the later steps run; the last step fails the job.
+      - name: Run all fetchers and regenerate figures
+        id: refresh
+        continue-on-error: true
+        run: python scripts/run_refresh.py --timeout 5400 ${{ github.event.inputs.only && format('--only {0}', github.event.inputs.only) || '' }}
+
+      - name: Data-contract tests
+        id: contract
+        if: always()
+        continue-on-error: true
+        run: python -m pytest -q projects
+
+      - name: Upload refresh summary
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: refresh-summary-${{ github.run_id }}
+          path: reports/refresh_summary.json
+          if-no-files-found: warn
+
+      - name: Open pull request with refreshed data
+        if: always()
+        uses: peter-evans/create-pull-request@v6
+        with:
+          branch: bot/data-refresh
+          commit-message: "chore(data): weekly total data refresh"
+          title: "chore(data): weekly total data refresh"
+          body: |
+            Automated total refresh from live public APIs.
+
+            - Fetchers: `${{ steps.refresh.outcome }}`
+            - Data-contract tests: `${{ steps.contract.outcome }}`
+
+            Per-fetcher status is in the run's job summary and the `refresh-summary` artifact.
+            If either outcome above is `failure`, review the diff with extra care: only the
+            fetchers that succeeded changed data. Review the diff and confirm CI is green before merging.
+          add-paths: |
+            projects/*/data/**
+            projects/*/figures/**
+            projects/*/reports/**
+          delete-branch: true
+
+      - name: Fail the job if any fetcher or contract test failed
+        if: always()
+        run: |
+          echo "fetchers: ${{ steps.refresh.outcome }}; contract tests: ${{ steps.contract.outcome }}"
+          if [ "${{ steps.refresh.outcome }}" != "success" ] || [ "${{ steps.contract.outcome }}" != "success" ]; then
+            exit 1
+          fi

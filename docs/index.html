@@ -320,21 +320,7 @@
 <section class="hero">
     <div class="container">
         <h1>AI Systems & NLP Engineering</h1>
-        <p class="subtitle">LLM pipelines, retrieval-augmented generation, embedding visualization, and document intelligence on real academic, legal, and biomedical corpora. 9 projects, 43 figures, all real data.</p>
-        <div class="stats">
-            <div class="stat">
-                <div class="stat-number">9</div>
-                <div class="stat-label">Projects</div>
-            </div>
-            <div class="stat">
-                <div class="stat-number">43</div>
-                <div class="stat-label">Figures</div>
-            </div>
-            <div class="stat">
-                <div class="stat-number">10K+</div>
-                <div class="stat-label">Real Records</div>
-            </div>
-        </div>
+        <p class="subtitle">LLM pipelines, retrieval-augmented generation, embedding visualization, and document intelligence on real academic, legal, and biomedical data fetched from live public APIs. Counts and fetch dates are generated in the Data Sources section below.</p>
     </div>
 </section>
 
@@ -346,56 +332,56 @@
             <div class="project-card reveal">
                 <span class="tag">Research NLP</span>
                 <h3>arXiv Research Classifier</h3>
-                <p>TF-IDF + Random Forest classification of 2,646 arXiv abstracts across CS categories. Publication timeline analysis, keyword extraction, and category distribution visualization.</p>
-                <div class="meta">2,646 abstracts · 94% accuracy · arXiv API</div>
+                <p>Recent arXiv papers from cs.LG, cs.AI and cs.CL: keyword extraction, category and timeline analysis, and a baseline category classifier evaluated against a majority-class baseline.</p>
+                <div class="meta"><a href="https://github.com/snapaiarchitect/genai-engineering/tree/main/projects/arxiv-classifier-research-engine">Project README, data sources and metrics</a></div>
             </div>
             <div class="project-card reveal">
                 <span class="tag">Biomedical NLP</span>
                 <h3>PubMed Research Engine</h3>
-                <p>500 biomedical abstracts from PubMed E-utilities API. Journal distribution analysis, MeSH term extraction, author collaboration patterns, and publication timeline tracking for ML-in-medicine research.</p>
-                <div class="meta">500 abstracts · 200+ journals · NCBI E-utilities</div>
-            </div>
-            <div class="project-card reveal">
-                <span class="tag">Legal NLP</span>
-                <h3>SCOTUS Opinion Mining</h3>
-                <p>Sentiment analysis and citation network extraction from Supreme Court opinions. Legal term frequency analysis, vote margin distributions, and topical clustering over time.</p>
-                <div class="meta">CourtListener API · NLP pipeline · Topic modeling</div>
+                <p>Biomedical abstracts from the PubMed E-utilities API: journal distribution, MeSH terms, author counts and publication timeline.</p>
+                <div class="meta"><a href="https://github.com/snapaiarchitect/genai-engineering/tree/main/projects/pubmed-research-engine">Project README, data sources and metrics</a></div>
             </div>
             <div class="project-card reveal">
                 <span class="tag">RAG Systems</span>
-                <h3>RAG Knowledge Base Evaluation</h3>
-                <p>Retrieval-Augmented Generation pipeline with t-SNE embedding visualization, latency benchmarking, and chunking strategy comparison on arXiv abstracts.</p>
-                <div class="meta">OpenAI embeddings · t-SNE · FAISS · Latency benchmarks</div>
+                <h3>RAG Knowledge Base</h3>
+                <p>Retrieval-augmented generation over arXiv abstracts with t-SNE embedding visualization, FAISS retrieval and cross-encoder reranking.</p>
+                <div class="meta"><a href="https://github.com/snapaiarchitect/genai-engineering/tree/main/projects/rag-knowledge-base">Project README, data sources and metrics</a></div>
             </div>
             <div class="project-card reveal">
                 <span class="tag">LLM Classification</span>
                 <h3>LLM Document Classification</h3>
-                <p>GPT-4 Turbo zero-shot and few-shot classification of 500 documents. Cost analysis ($0.12/batch), confusion matrices, and comparison with traditional ML baselines.</p>
-                <div class="meta">GPT-4 Turbo · 500 docs · $0.12/batch · OpenAI API</div>
+                <p>TF-IDF classifiers (logistic regression, random forest) over arXiv, PubMed and Wikipedia documents, evaluated on a held-out split.</p>
+                <div class="meta"><a href="https://github.com/snapaiarchitect/genai-engineering/tree/main/projects/llm-document-classification">Project README, data sources and metrics</a></div>
             </div>
             <div class="project-card reveal">
                 <span class="tag">Clinical NLP</span>
                 <h3>Clinical Trial Analysis</h3>
-                <p>500 real clinical trials from ClinicalTrials.gov API. Phase distribution, condition frequency, enrollment analysis, geographic spread, sponsor breakdown, and intervention types.</p>
-                <div class="meta">500 trials · ClinicalTrials.gov API · 6 figures</div>
+                <p>ClinicalTrials.gov studies: phase distribution, conditions, enrollment, geography, sponsors and interventions.</p>
+                <div class="meta"><a href="https://github.com/snapaiarchitect/genai-engineering/tree/main/projects/nlp-clinical-trial-analysis">Project README, data sources and metrics</a></div>
             </div>
             <div class="project-card reveal">
                 <span class="tag">Legal NLP</span>
                 <h3>Congressional Bill Analysis</h3>
-                <p>496 real bills from the 118th Congress via Congress.gov API. Bill type distribution, chamber analysis, action timeline, title keyword extraction, and legislative activity patterns.</p>
-                <div class="meta">496 bills · Congress.gov API · 118th Congress</div>
+                <p>Congress.gov bills: bill types, chambers, action timeline and title keywords.</p>
+                <div class="meta"><a href="https://github.com/snapaiarchitect/genai-engineering/tree/main/projects/nlp-legal-document-analysis">Project README, data sources and metrics</a></div>
+            </div>
+            <div class="project-card reveal">
+                <span class="tag">Legal Analytics</span>
+                <h3>Supreme Court Analysis</h3>
+                <p>U.S. Supreme Court cases and opinions: vote margins, justice alignment, opinion types and topics.</p>
+                <div class="meta"><a href="https://github.com/snapaiarchitect/genai-engineering/tree/main/projects/nlp-supreme-court-opinion-analysis">Project README, data sources and metrics</a></div>
             </div>
             <div class="project-card reveal">
                 <span class="tag">MLOps</span>
                 <h3>MLOps Model Registry</h3>
-                <p>Model training, versioning, and monitoring on 3,222 U.S. Census counties. Drift detection (PSI), A/B testing framework, performance monitoring, and automated registry management.</p>
-                <div class="meta">3,222 counties · Census ACS API · Drift + A/B testing</div>
+                <p>Census ACS county models with versioning, PSI drift detection, A/B comparison and monitoring.</p>
+                <div class="meta"><a href="https://github.com/snapaiarchitect/genai-engineering/tree/main/projects/mlops-model-registry">Project README, data sources and metrics</a></div>
             </div>
             <div class="project-card reveal">
-                <span class="tag">Legal Analytics</span>
-                <h3>SCOTUS Voting Analysis</h3>
-                <p>59 Supreme Court cases from the 2022 term with full justice voting records. Vote margin analysis, justice alignment matrices, opinion type distribution, and case timeline visualization.</p>
-                <div class="meta">59 cases · Oyez API · Justice voting records</div>
+                <span class="tag">MLOps</span>
+                <h3>AI-Ready MLOps</h3>
+                <p>Reusable MLOps components: model registry, drift detector, A/B testing, monitor and retraining pipeline.</p>
+                <div class="meta"><a href="https://github.com/snapaiarchitect/genai-engineering/tree/main/projects/ai-ready-mlops">Project README, data sources and metrics</a></div>
             </div>
         </div>
     </div>
@@ -404,43 +390,23 @@
 <section id="gallery" class="section">
     <div class="container">
         <h2 class="section-title">Figure Gallery</h2>
-        <p class="section-subtitle">Selected analysis outputs from production notebooks</p>
+        <p class="section-subtitle">Selected analysis outputs; each is produced by its project's generate_figures script</p>
         <div class="gallery-grid">
-            <!-- arXiv -->
-            <div class="chart-box reveal"><img src="../projects/arxiv-classifier-research-engine/figures/category_distribution.png" alt="Category Distribution"><div class="chart-caption">Distribution of arXiv papers across computer science subfields — Machine Learning dominates with nearly half of all submissions</div></div>
-            <div class="chart-box reveal"><img src="../projects/arxiv-classifier-research-engine/figures/publication_timeline.png" alt="Timeline"><div class="chart-caption">Daily submission pattern for 450 recent arXiv papers across ML, AI, and NLP categories — most research hits the server mid-week</div></div>
-            <div class="chart-box reveal"><img src="../projects/arxiv-classifier-research-engine/figures/top_keywords.png" alt="Keywords"><div class="chart-caption">Most frequent terms extracted from 450 arXiv abstracts — "language," "framework," and "training" dominate current ML research discourse</div></div>
-            
-            <!-- PubMed -->
-            <div class="chart-box reveal"><img src="../projects/pubmed-research-engine/figures/journal_distribution.png" alt="Journals"><div class="chart-caption">Top journals publishing machine-learning-in-medicine research — PLOS ONE and IEEE lead the volume</div></div>
-            <div class="chart-box reveal"><img src="../projects/pubmed-research-engine/figures/mesh_terms.png" alt="MeSH"><div class="chart-caption">Medical Subject Headings (MeSH) extracted from PubMed abstracts — diseases and therapeutic approaches cluster tightly</div></div>
-            <div class="chart-box reveal"><img src="../projects/pubmed-research-engine/figures/abstract_length_distribution.png" alt="Abstract Length"><div class="chart-caption">Most biomedical abstracts fall between 150–300 words, with a long tail of longer review-style papers</div></div>
-            
-            <!-- SCOTUS Opinions -->
-            <div class="chart-box reveal"><img src="../projects/scotus-opinions/figures/vote_margins.png" <div class="chart-caption">How often Supreme Court decisions are unanimous vs. split — most cases land near consensus with occasional sharply divided rulings</div></div>
-            <div class="chart-box reveal"><img src="../projects/scotus-opinions/figures/topic_distribution.png" alt="Topics"><div class="chart-caption">Topic clusters from SCOTUS opinions — civil rights, criminal procedure, and administrative law occupy the bulk of the docket</div></div>
-            
-            <!-- Clinical Trials -->
-            <div class="chart-box reveal"><img src="../projects/nlp-clinical-trial-analysis/figures/phase_distribution.png" alt="Phases"><div class="chart-caption">Clinical trial phases from 500 active studies — Phase 2 dominates, showing where most therapies hit their first real test</div></div>
-            <div class="chart-box reveal"><img src="../projects/nlp-clinical-trial-analysis/figures/condition_frequency.png" alt="Conditions"><div class="chart-caption">Most studied conditions in active clinical trials — oncology and metabolic diseases lead research investment</div></div>
-            
-            <!-- Legal -->
-            <div class="chart-box reveal"><img src="../projects/nlp-legal-document-analysis/figures/bill_type_distribution.png" alt="Bill Types"><div class="chart-caption">496 House Concurrent Resolutions from the 118th Congress — the full corpus available from Congress.gov for this legislative session</div></div>
-            <div class="chart-box reveal"><img src="../projects/nlp-legal-document-analysis/figures/activity_timeline.png" alt="Timeline"><div class="chart-caption">Legislative action volume over time — spikes align with congressional session calendars and major bill pushes</div></div>
-            
-            <!-- MLOps -->
-            <div class="chart-box reveal"><img src="../projects/mlops-model-registry/figures/01_registry_versions.png" alt="Registry"><div class="chart-caption">Side-by-side model comparison — Random Forest outperforms Ridge on all three metrics: lower error, higher accuracy</div></div>
-            <div class="chart-box reveal"><img src="../projects/mlops-model-registry/figures/02_drift_detection.png" alt="Drift"><div class="chart-caption">Drift detection using Population Stability Index — monitors when incoming county data shifts enough to trigger retraining</div></div>
-            
-            <!-- SCOTUS Voting -->
-            <div class="chart-box reveal"><img src="../projects/nlp-supreme-court-opinion-analysis/figures/justice_alignment_matrix.png" <div class="chart-caption">How often justices vote together — reveals natural ideological clusters and swing-voter dynamics</div></div>
-            <div class="chart-box reveal"><img src="../projects/nlp-supreme-court-opinion-analysis/figures/vote_margin_distribution.png" <div class="chart-caption">Margin of victory distribution across 59 cases — shows whether the Court decides by narrow splits or broad consensus</div></div>
-            
-            <!-- RAG -->
-            <div class="chart-box reveal"><img src="../projects/rag-knowledge-base/figures/tsne_embeddings.png" alt="t-SNE"><div class="chart-caption">t-SNE projection of document embeddings — similar papers cluster together, validating the retrieval quality of the RAG pipeline</div></div>
-            
-            <!-- LLM -->
-            <div class="chart-box reveal"><img src="../projects/llm-document-classification/figures/confusion_matrix_rf.png" alt="Confusion Matrix"><div class="chart-caption">Random Forest classification accuracy across four document types — strongest on Medical Research and Scientific Papers</div></div>
+            <div class="chart-box reveal"><img src="../projects/arxiv-classifier-research-engine/figures/category_distribution.png" alt="Category Distribution"><div class="chart-caption">Distribution of fetched arXiv papers across primary categories</div></div>
+            <div class="chart-box reveal"><img src="../projects/arxiv-classifier-research-engine/figures/publication_timeline.png" alt="Timeline"><div class="chart-caption">Daily submission pattern over the fetched window</div></div>
+            <div class="chart-box reveal"><img src="../projects/arxiv-classifier-research-engine/figures/top_keywords.png" alt="Keywords"><div class="chart-caption">Most frequent terms extracted from the abstracts</div></div>
+            <div class="chart-box reveal"><img src="../projects/pubmed-research-engine/figures/journal_distribution.png" alt="Journals"><div class="chart-caption">Top journals in the fetched PubMed set</div></div>
+            <div class="chart-box reveal"><img src="../projects/pubmed-research-engine/figures/mesh_terms.png" alt="MeSH"><div class="chart-caption">Most common Medical Subject Headings</div></div>
+            <div class="chart-box reveal"><img src="../projects/pubmed-research-engine/figures/abstract_length_distribution.png" alt="Abstract Length"><div class="chart-caption">Distribution of abstract lengths</div></div>
+            <div class="chart-box reveal"><img src="../projects/nlp-clinical-trial-analysis/figures/phase_distribution.png" alt="Phases"><div class="chart-caption">Clinical trial phases in the fetched registry sample</div></div>
+            <div class="chart-box reveal"><img src="../projects/nlp-clinical-trial-analysis/figures/condition_frequency.png" alt="Conditions"><div class="chart-caption">Most frequently studied conditions</div></div>
+            <div class="chart-box reveal"><img src="../projects/nlp-legal-document-analysis/figures/bill_type_distribution.png" alt="Bill Types"><div class="chart-caption">Bill types in the fetched Congress.gov sample</div></div>
+            <div class="chart-box reveal"><img src="../projects/nlp-legal-document-analysis/figures/activity_timeline.png" alt="Activity"><div class="chart-caption">Latest-action volume over time</div></div>
+            <div class="chart-box reveal"><img src="../projects/mlops-model-registry/figures/01_registry_versions.png" alt="Registry"><div class="chart-caption">Registered model versions compared on held-out counties</div></div>
+            <div class="chart-box reveal"><img src="../projects/mlops-model-registry/figures/02_drift_detection.png" alt="Drift"><div class="chart-caption">Population Stability Index drift check</div></div>
+            <div class="chart-box reveal"><img src="../projects/nlp-supreme-court-opinion-analysis/figures/justice_alignment_matrix.png" alt="Justice alignment"><div class="chart-caption">How often justices vote together</div></div>
+            <div class="chart-box reveal"><img src="../projects/nlp-supreme-court-opinion-analysis/figures/vote_margin_distribution.png" alt="Vote margins"><div class="chart-caption">Distribution of vote margins across cases</div></div>
+            <div class="chart-box reveal"><img src="../projects/rag-knowledge-base/figures/eval_retrieval.png" alt="Retrieval recall, dense versus reranked"><div class="chart-caption">Self-retrieval recall@k, dense versus reranked (values in the project report)</div></div>
         </div>
     </div>
 </section>
@@ -448,22 +414,25 @@
 <section id="data" class="section">
     <div class="container">
         <h2 class="section-title">Data Sources</h2>
-        <p class="section-subtitle">All datasets are real, public, and verifiable</p>
-        <table class="data-table">
-            <thead>
-                <tr><th>Dataset</th><th>Source</th><th>Records</th><th>License</th></tr>
-            </thead>
-            <tbody>
-                <tr><td>arXiv Abstracts</td><td><a href="https://arxiv.org/help/api">arXiv API</a></td><td>2,646 abstracts</td><td>CC0</td></tr>
-                <tr><td>PubMed Abstracts</td><td><a href="https://www.ncbi.nlm.nih.gov/books/NBK25500/">NCBI E-utilities</a></td><td>500 abstracts</td><td>Public Domain</td></tr>
-                <tr><td>SCOTUS Opinions</td><td><a href="https://www.courtlistener.com/api/">CourtListener</a></td><td>~900 opinions</td><td>Public Domain</td></tr>
-                <tr><td>Clinical Trials</td><td><a href="https://clinicaltrials.gov/data-api/about">ClinicalTrials.gov API v2</a></td><td>500 trials</td><td>Public Domain</td></tr>
-                <tr><td>Congress Bills</td><td><a href="https://api.congress.gov/">Congress.gov API v3</a></td><td>496 bills (118th Congress)</td><td>Public Domain</td></tr>
-                <tr><td>U.S. Census ACS</td><td><a href="https://www.census.gov/data/developers/data-sets/acs-5year.html">Census ACS 5-Year API</a></td><td>3,222 counties</td><td>Public Domain</td></tr>
-                <tr><td>SCOTUS Cases</td><td><a href="https://api.oyez.org/">Oyez API</a></td><td>59 cases (2022 term)</td><td>Public Domain</td></tr>
-                <tr><td>20 Newsgroups</td><td><a href="http://qwone.com/~jason/20Newsgroups/">CMU</a></td><td>11,314 docs</td><td>Public Domain</td></tr>
-            </tbody>
-        </table>
+        <p class="section-subtitle">Every dataset is fetched from a live public API. This table is generated from each project's reports/metrics.json by scripts/render_readme.py.</p>
+        <!-- PORTFOLIO:START -->
+<div class="stats">
+<div class="stat"><div class="stat-number">9</div><div class="stat-label">Projects</div></div>
+<div class="stat"><div class="stat-number">47</div><div class="stat-label">Figures</div></div>
+<div class="stat"><div class="stat-number">9,407</div><div class="stat-label">API-Fetched Records</div></div>
+</div>
+<table class="data-table"><thead><tr><th>Project</th><th>Records</th><th>Source / endpoint</th><th>Fetched (UTC)</th></tr></thead><tbody>
+<tr><td><a href="https://github.com/snapaiarchitect/genai-engineering/tree/main/projects/ai-ready-mlops">ai-ready-mlops</a></td><td>120</td><td>https://api.bls.gov/publicAPI/v2/timeseries/data/</td><td>2026-11-14</td></tr>
+<tr><td><a href="https://github.com/snapaiarchitect/genai-engineering/tree/main/projects/arxiv-classifier-research-engine">arxiv-classifier-research-engine</a></td><td>560</td><td>https://export.arxiv.org/api/query</td><td>2026-11-14</td></tr>
+<tr><td><a href="https://github.com/snapaiarchitect/genai-engineering/tree/main/projects/llm-document-classification">llm-document-classification</a></td><td>1,200</td><td>{&#x27;arxiv&#x27;: &#x27;https://export.arxiv.org/api/query&#x27;, &#x27;pubmed&#x27;: [&#x27;https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi&#x27;, &#x27;https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi&#x27;], &#x27;wikipedia&#x27;: &#x27;https://en.wikipedia.org/w/api.php&#x27;}</td><td>2026-11-14</td></tr>
+<tr><td><a href="https://github.com/snapaiarchitect/genai-engineering/tree/main/projects/mlops-model-registry">mlops-model-registry</a></td><td>3,222</td><td>https://api.census.gov/data/2024/acs/acs5</td><td>2026-11-14</td></tr>
+<tr><td><a href="https://github.com/snapaiarchitect/genai-engineering/tree/main/projects/nlp-clinical-trial-analysis">nlp-clinical-trial-analysis</a></td><td>500</td><td>https://clinicaltrials.gov/api/v2/studies</td><td>2026-11-14</td></tr>
+<tr><td><a href="https://github.com/snapaiarchitect/genai-engineering/tree/main/projects/nlp-legal-document-analysis">nlp-legal-document-analysis</a></td><td>500</td><td>https://api.congress.gov/v3/bill</td><td>2026-11-14</td></tr>
+<tr><td><a href="https://github.com/snapaiarchitect/genai-engineering/tree/main/projects/nlp-supreme-court-opinion-analysis">nlp-supreme-court-opinion-analysis</a></td><td>59</td><td>https://api.oyez.org/</td><td>2026-05-21</td></tr>
+<tr><td><a href="https://github.com/snapaiarchitect/genai-engineering/tree/main/projects/pubmed-research-engine">pubmed-research-engine</a></td><td>500</td><td>https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi + efetch.fcgi (db=pubmed, rettype=xml)</td><td>2026-11-14</td></tr>
+<tr><td><a href="https://github.com/snapaiarchitect/genai-engineering/tree/main/projects/rag-knowledge-base">rag-knowledge-base</a></td><td>2,746</td><td>https://export.arxiv.org/api/query</td><td>2026-11-14</td></tr>
+</tbody></table>
+<!-- PORTFOLIO:END -->
     </div>
 </section>
 
@@ -473,13 +442,10 @@
         <p class="section-subtitle">Tools and libraries used across all projects</p>
         <div class="tech-grid">
             <div class="tech-item">Python 3.11</div>
-            <div class="tech-item">OpenAI API</div>
             <div class="tech-item">scikit-learn</div>
             <div class="tech-item">sentence-transformers</div>
             <div class="tech-item">FAISS</div>
             <div class="tech-item">t-SNE</div>
-            <div class="tech-item">spaCy</div>
-            <div class="tech-item">NLTK</div>
             <div class="tech-item">pandas</div>
             <div class="tech-item">matplotlib</div>
             <div class="tech-item">seaborn</div>
@@ -495,7 +461,7 @@
             <a href="https://www.linkedin.com/in/sierran/">LinkedIn</a>
             <a href="mailto:sierra.napier@e3-ai.com">Email</a>
         </div>
-        <p>Built with real data. No synthetic shortcuts.</p>
+        <p>Built from public API data; fetch dates are listed in the Data Sources table.</p>
     </div>
 </footer>
 

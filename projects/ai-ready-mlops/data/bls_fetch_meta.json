@@ -1,0 +1,30 @@
+{
+  "endpoint": "https://api.bls.gov/publicAPI/v2/timeseries/data/",
+  "retrieved_via": "GovBot get_bls_series connector (reads BLS Public Data API v2 live)",
+  "series": {
+    "LNS14000000": "unemployment_rate",
+    "LNS11300000": "labor_force_participation",
+    "LNS12000000": "civilian_employment",
+    "CES0000000001": "nonfarm_payrolls",
+    "CES0500000003": "avg_hourly_earnings",
+    "CUUR0000SA0": "cpi_u"
+  },
+  "fetched_at_utc": "2026-11-14T17:20:01Z",
+  "n_records": 120,
+  "date_min": "2016-01",
+  "date_max": "2025-12",
+  "unpublished_months_left_as_nan": {
+    "unemployment_rate": [
+      "2025-10"
+    ],
+    "labor_force_participation": [
+      "2025-10"
+    ],
+    "civilian_employment": [
+      "2025-10"
+    ],
+    "cpi_u": [
+      "2025-10"
+    ]
+  }
+}

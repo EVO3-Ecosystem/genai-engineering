@@ -1,27 +1,27 @@
 # Data Sources
 
-## Primary Data Sources
+Every record is fetched live from the public arXiv API. No synthetic, placeholder or fallback data is used; the fetcher exits non-zero instead of padding.
 
-| Source | Type | Description | URL |
-|--------|------|-------------|-----|
-| arXiv API | Academic API | Open access preprint papers in physics, math, CS, biology | http://export.arxiv.org/api/query |
-| arXiv OAI | Academic API | Bulk metadata harvest via OAI-PMH | http://export.arxiv.org/oai2 |
+## Source
 
-## Data Provenance
+| Field | Value |
+|-------|-------|
+| Provider | arXiv (Cornell University) |
+| Endpoint | `https://export.arxiv.org/api/query` (Atom XML) |
+| Query | `search_query=(cat:cs.LG OR cat:cs.AI OR cat:cs.CL) AND submittedDate:[YYYYMMDD0000 TO YYYYMMDD2359]`, one request per UTC day for 28 days ending at the newest day the API serves, equal quota of 20 per day (`max_results=20`, `sortBy=submittedDate` descending within the day) |
+| Fetcher | `src/fetch_arxiv.py` (descriptive User-Agent, 3 s between requests, retries with backoff) |
+| Last fetch (UTC) | 2026-11-14T17:21:43Z (see `reports/metrics.json` -> `fetched_at_utc`) |
+| Records | 560 unique papers (28 days x 20) (see `reports/metrics.json` -> `n_records`) |
+| Submission dates | 2026-10-16 to 2026-11-12 |
 
-- Fetched via arXiv public API (no key required, rate-limited)
-- Categories queried: cs.LG, cs.AI, cs.CL
-- Fields extracted: title, abstract, primary_category, authors, published date
-- Respects arXiv rate limits (3-second delay between requests)
+## Fields (`data/arxiv_papers.csv`)
 
-## Data Files
+`id` (versioned arXiv id), `title`, `authors` (comma-joined), `abstract`, `published`, `updated` (ISO UTC), `primary_category` (true arXiv primary category from `arxiv:primary_category`), `categories` (semicolon-joined, all listed categories), `fetched_at`.
 
-| File | Description | Size |
-|------|-------------|------|
-| arxiv_papers.csv | Fetched paper metadata and abstracts | ~500 rows |
+## Licence and terms
 
-## Refresh Strategy
+Metadata is provided by arXiv under its API Terms of Use (https://info.arxiv.org/help/api/tou.html); arXiv metadata is released CC0. Abstracts remain the work of their authors and each paper carries its own licence. This repository stores metadata only, with attribution to arXiv: "Thank you to arXiv for use of its open access interoperability."
 
-- arXiv updates daily with new submissions
-- Re-fetch via API for latest papers
-- No API key required — public academic resource
+## Refresh
+
+`python src/fetch_arxiv.py && python src/analyze.py` re-fetches the newest papers and regenerates figures, `reports/metrics.json` and the README summary. Each refresh replaces the snapshot with the then-latest 28 days. The daily quota gives equal weight to each day regardless of volume (about 240 matching papers/day), so the sample is day-balanced, not a random sample; arXiv's index may lag the calendar date, so the window ends at the newest day served.

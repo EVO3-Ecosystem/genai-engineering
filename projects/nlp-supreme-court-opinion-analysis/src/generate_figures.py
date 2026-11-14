@@ -1,10 +1,11 @@
-import pandas as pd
-import matplotlib.pyplot as plt
-import seaborn as sns
-import numpy as np
-from collections import Counter, defaultdict
 import os
 import re
+from collections import Counter
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import seaborn as sns
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -26,7 +27,7 @@ print(f'Justices: {justices}')
 # 1. Vote Margin Distribution
 margins = df['majority_votes'] - df['minority_votes']
 fig, ax = plt.subplots(figsize=(10, 6))
-ax.hist(margins, bins=range(0, 10), color='steelblue', edgecolor='white', alpha=0.8)
+ax.hist(margins, bins=range(10), color='steelblue', edgecolor='white', alpha=0.8)
 ax.axvline(margins.median(), color='red', linestyle='--', label=f'Median: {margins.median():.1f}')
 ax.set_xlabel('Vote Margin (Majority - Minority)')
 ax.set_ylabel('Number of Cases')
@@ -65,7 +66,7 @@ ax.set_title('Justice Voting Alignment Matrix (2022 Term)', fontsize=14, fontwei
 plt.tight_layout()
 plt.savefig(get_path('figures', 'justice_alignment_matrix.png'), dpi=150, bbox_inches='tight')
 plt.close()
-print(f'2. Justice alignment matrix saved')
+print('2. Justice alignment matrix saved')
 
 # 3. Opinion Type Distribution
 all_opinions = []

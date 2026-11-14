@@ -1,153 +1,125 @@
+"""Train and evaluate document classifiers on data/processed/cleaned_documents.parquet.
+
+Models (same stratified split, fixed seed):
+  1. TF-IDF (1-2 grams) + logistic regression
+  2. sentence-transformers/all-MiniLM-L6-v2 embeddings (from the Hugging Face Hub) + logistic regression
+
+Writes reports/metrics.json (all numbers computed here), reports/predictions.csv
+and reports/split.json.  Fails loudly when the dataset is missing or too small.
 """
-Train Classifier
-================
-Train TF-IDF + Random Forest baseline and optional DistilBERT fine-tuning.
-Source data: ArXiv, PubMed, Wikipedia live API corpus.
-"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
 
 import joblib
 import numpy as np
 import pandas as pd
-from pathlib import Path
-from sklearn.ensemble import RandomForestClassifier
+from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, confusion_matrix, f1_score
 from sklearn.model_selection import train_test_split
+from sklearn.pipeline import Pipeline
 
-PROCESSED_DIR = Path("data/processed")
-MODELS_DIR = Path("models")
-MODELS_DIR.mkdir(parents=True, exist_ok=True)
-
-
-def train_baseline(X, y, test_size=0.2, random_state=42):
-    """Train a TF-IDF + Random Forest baseline with a Logistic Regression ensemble."""
-    X_train, X_test, y_train, y_test = train_test_split(
-        X, y, test_size=test_size, random_state=random_state, stratify=y
-    )
-
-    # Primary model: Random Forest
-    rf = RandomForestClassifier(
-        n_estimators=300,
-        max_depth=None,
-        min_samples_split=2,
-        class_weight="balanced",
-        n_jobs=-1,
-        random_state=random_state,
-    )
-    rf.fit(X_train, y_train)
-
-    # Secondary model: Logistic Regression (for ensemble confidence)
-    lr = LogisticRegression(
-        max_iter=1000,
-        class_weight="balanced",
-        random_state=random_state,
-        n_jobs=-1,
-    )
-    lr.fit(X_train, y_train)
-
-    # Save models
-    joblib.dump(rf, MODELS_DIR / "random_forest.pkl")
-    joblib.dump(lr, MODELS_DIR / "logistic_regression.pkl")
-
-    print(f"[train_classifier] Random Forest trained: {rf.score(X_test, y_test):.4f} accuracy")
-    print(f"[train_classifier] Logistic Regression trained: {lr.score(X_test, y_test):.4f} accuracy")
-
-    return rf, lr, X_train, X_test, y_train, y_test
+PROJECT = Path(__file__).resolve().parent.parent
+DATA = PROJECT / "data" / "processed" / "cleaned_documents.parquet"
+MANIFEST = PROJECT / "data" / "dataset_manifest.json"
+REPORTS = PROJECT / "reports"
+MODELS = PROJECT / "models"
+EMBEDDING_MODEL = "sentence-transformers/all-MiniLM-L6-v2"
+SEED = 42
+TEST_SIZE = 0.2
 
 
-def train_distilbert(df: pd.DataFrame, label_col="category", test_size=0.2, random_state=42, epochs=3):
-    """Fine-tune DistilBERT for classification (optional, GPU recommended)."""
-    try:
-        from transformers import (
-            DistilBertTokenizerFast,
-            DistilBertForSequenceClassification,
-            Trainer,
-            TrainingArguments,
-        )
-        from datasets import Dataset, DatasetDict
-        import torch
-    except ImportError:
-        print("[train_classifier] transformers/torch not installed — skipping DistilBERT")
-        return None
-
-    le = joblib.load(PROCESSED_DIR / "label_encoder.pkl")
-    df["label"] = le.transform(df[label_col])
-
-    # Truncate text for DistilBERT (512 token limit)
-    df["bert_text"] = df["text"].str[:1000]
-
-    train_df, test_df = train_test_split(
-        df, test_size=test_size, random_state=random_state, stratify=df["label"]
-    )
-
-    dataset = DatasetDict({
-        "train": Dataset.from_pandas(train_df[["bert_text", "label"]].rename(columns={"bert_text": "text"})),
-        "test": Dataset.from_pandas(test_df[["bert_text", "label"]].rename(columns={"bert_text": "text"})),
-    })
-
-    tokenizer = DistilBertTokenizerFast.from_pretrained("distilbert-base-uncased")
-
-    def tokenize_fn(examples):
-        return tokenizer(examples["text"], padding="max_length", truncation=True, max_length=512)
-
-    dataset = dataset.map(tokenize_fn, batched=True)
-    dataset = dataset.remove_columns(["text"])
-    dataset.set_format("torch")
-
-    model = DistilBertForSequenceClassification.from_pretrained(
-        "distilbert-base-uncased",
-        num_labels=len(le.classes_),
-    )
-
-    training_args = TrainingArguments(
-        output_dir=str(MODELS_DIR / "distilbert"),
-        evaluation_strategy="epoch",
-        save_strategy="epoch",
-        learning_rate=2e-5,
-        per_device_train_batch_size=8,
-        per_device_eval_batch_size=16,
-        num_train_epochs=epochs,
-        weight_decay=0.01,
-        logging_dir=str(MODELS_DIR / "distilbert_logs"),
-        logging_steps=50,
-        load_best_model_at_end=True,
-        metric_for_best_model="accuracy",
-    )
-
-    def compute_metrics(eval_pred):
-        from sklearn.metrics import accuracy_score
-        logits, labels = eval_pred
-        preds = np.argmax(logits, axis=-1)
-        return {"accuracy": accuracy_score(labels, preds)}
-
-    trainer = Trainer(
-        model=model,
-        args=training_args,
-        train_dataset=dataset["train"],
-        eval_dataset=dataset["test"],
-        compute_metrics=compute_metrics,
-    )
-
-    trainer.train()
-    trainer.save_model(MODELS_DIR / "distilbert_best")
-    print("[train_classifier] DistilBERT fine-tuning complete")
-    return trainer
+def split_ids(df: pd.DataFrame, seed: int = SEED, test_size: float = TEST_SIZE):
+    """Stratified split by label; returns (train_df, test_df)."""
+    return train_test_split(df, test_size=test_size, random_state=seed, stratify=df["label"])
 
 
-def run_training():
-    """Run the full training pipeline."""
-    X = np.load(PROCESSED_DIR / "X_tfidf.npy")
-    y = np.load(PROCESSED_DIR / "y.npy")
-    rf, lr, X_train, X_test, y_train, y_test = train_baseline(X, y)
+def score(y_true, y_pred, labels: list[str], sources) -> dict:
+    per_class = f1_score(y_true, y_pred, labels=labels, average=None, zero_division=0)
+    yt = np.asarray(y_true)
+    yp = np.asarray(y_pred)
+    src = np.asarray(sources)
+    return {
+        "accuracy": round(float(accuracy_score(yt, yp)), 4),
+        "macro_f1": round(float(f1_score(yt, yp, labels=labels, average="macro", zero_division=0)), 4),
+        "per_class_f1": {l: round(float(v), 4) for l, v in zip(labels, per_class)},
+        "per_source_accuracy": {s: round(float(accuracy_score(yt[src == s], yp[src == s])), 4) for s in sorted(set(src))},
+        "labels": labels,
+        "confusion_matrix": confusion_matrix(yt, yp, labels=labels).tolist(),
+    }
 
-    # Optionally train DistilBERT if transformers is available
-    df = pd.read_parquet(PROCESSED_DIR / "cleaned_documents.parquet")
-    try:
-        train_distilbert(df)
-    except Exception as exc:
-        print(f"[train_classifier] DistilBERT skipped: {exc}")
 
-    return rf, lr, X_train, X_test, y_train, y_test
+def main() -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--min-records", type=int, default=400)
+    args = ap.parse_args()
+    if not DATA.exists():
+        print(f"ERROR: {DATA} missing; run src/fetch_documents.py first", file=sys.stderr)
+        return 1
+    df = pd.read_parquet(DATA)
+    if len(df) < args.min_records:
+        print(f"ERROR: only {len(df)} records (< {args.min_records})", file=sys.stderr)
+        return 1
+    train, test = split_ids(df)
+    labels = sorted(df["label"].unique())
+    assert not set(train["doc_id"]) & set(test["doc_id"])
+
+    REPORTS.mkdir(exist_ok=True)
+    MODELS.mkdir(exist_ok=True)
+    models, preds = {}, {}
+
+    tfidf = Pipeline([
+        ("tfidf", TfidfVectorizer(ngram_range=(1, 2), min_df=2, sublinear_tf=True, stop_words="english")),
+        ("lr", LogisticRegression(max_iter=2000, C=10.0, random_state=SEED)),
+    ]).fit(train["text"], train["label"])
+    p = tfidf.predict(test["text"])
+    preds["tfidf_logreg"] = p
+    models["tfidf_logreg"] = {"description": "TF-IDF (1-2 grams, sublinear, English stop words) + logistic regression (C=10)",
+                              **score(test["label"], p, labels, test["source"])}
+    joblib.dump(tfidf, MODELS / "tfidf_logreg.joblib")
+
+    from sentence_transformers import SentenceTransformer
+
+    enc = SentenceTransformer(EMBEDDING_MODEL)
+    emb_train = enc.encode(train["text"].tolist(), batch_size=32, normalize_embeddings=True, show_progress_bar=False)
+    emb_test = enc.encode(test["text"].tolist(), batch_size=32, normalize_embeddings=True, show_progress_bar=False)
+    lr = LogisticRegression(max_iter=2000, C=10.0, random_state=SEED).fit(emb_train, train["label"])
+    p = lr.predict(emb_test)
+    preds["minilm_logreg"] = p
+    models["minilm_logreg"] = {"description": f"{EMBEDDING_MODEL} sentence embeddings (384-d, normalised) + logistic regression (C=10)",
+                               "embedding_model": EMBEDDING_MODEL, **score(test["label"], p, labels, test["source"])}
+    joblib.dump(lr, MODELS / "minilm_logreg.joblib")
+
+    manifest = json.loads(MANIFEST.read_text())
+    best = max(models, key=lambda m: models[m]["macro_f1"])
+    metrics = {
+        "n_records": len(df),
+        "n_train": len(train),
+        "n_test": len(test),
+        "n_classes": len(labels),
+        "endpoint": manifest["endpoints"],
+        "query": manifest["queries"],
+        "fetched_at_utc": manifest["fetched_at_utc"],
+        "split": {"method": "stratified train_test_split on label", "test_size": TEST_SIZE, "seed": SEED},
+        "models": models,
+        "headline": (f"{best}: accuracy {models[best]['accuracy']:.3f}, macro-F1 {models[best]['macro_f1']:.3f} "
+                     f"on {len(test)} held-out documents ({len(labels)} classes, {len(df)} live-fetched records)"),
+    }
+    (REPORTS / "metrics.json").write_text(json.dumps(metrics, indent=2) + "\n")
+    out = test[["doc_id", "source", "label"]].rename(columns={"label": "true_label"}).copy()
+    for m, p in preds.items():
+        out[f"pred_{m}"] = p
+    out.to_csv(REPORTS / "predictions.csv", index=False)
+    (REPORTS / "split.json").write_text(json.dumps(
+        {"seed": SEED, "train_doc_ids": sorted(train["doc_id"]), "test_doc_ids": sorted(test["doc_id"])}) + "\n")
+    print(metrics["headline"])
+    return 0
 
 
 if __name__ == "__main__":
-    run_training()
+    sys.exit(main())

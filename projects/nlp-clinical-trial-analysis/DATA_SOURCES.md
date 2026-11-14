@@ -8,17 +8,21 @@
 
 ## Data Provenance
 
-- All 500 trials fetched live from ClinicalTrials.gov API on 2026-05-21
-- Query: `condition=cancer`, `filter.overallStatus=RECRUITING`, `pageSize=100`
-- 5 paginated requests with 0.5s delay between pages (rate limit compliance)
-- Each record includes: NCT ID, title, condition, phase, sponsor, enrollment, locations, intervention type, study type, start/completion dates
+- 500 unique trials fetched live from the ClinicalTrials.gov API v2 on 2026-11-14 (UTC); exact timestamp in `reports/metrics.json`
+- Endpoint: `https://clinicaltrials.gov/api/v2/studies`
+- Query: `query.cond=cancer`, `filter.overallStatus=RECRUITING`, `sort=LastUpdatePostDate:desc`, `pageSize=100`, `pageToken` pagination, field subset (see `reports/metrics.json`)
+- 6 paginated requests; 19 records lacking a required field (e.g. completion date) were dropped, not filled
+- Deduplicated by `nct_id`; all ids match `^NCT\d{8}$`
+- Start dates in the sample range from 1996-06 to 2032-02
+- No synthetic, placeholder or fallback records; the fetcher exits with status 1 if too few valid records are returned
 
 ## Data Files
 
-| File | Description | Size |
-|------|-------------|------|
-| clinical_trials.csv | 500 active cancer trial records | ~144 KB |
-| trial_metadata.json | Fetch metadata: date, API version, record counts | ~31 KB |
+| File | Description |
+|------|-------------|
+| data/clinical_trials.csv | 500 recruiting cancer trial records (+ `countries`, `enrollment_type`, `fetched_at`) |
+| data/trial_metadata.json | Fetch date, API and record count (consistent with `reports/metrics.json`) |
+| reports/metrics.json | Record count, endpoint, query, fetch time, date range, headline |
 
 ## Refresh Strategy
 

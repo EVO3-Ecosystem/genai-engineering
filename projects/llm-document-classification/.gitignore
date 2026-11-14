@@ -1,6 +1,5 @@
 llm-document-classification/
 data/raw/
-data/processed/
 *.pkl
 *.joblib
 __pycache__/
@@ -18,3 +17,4 @@ Thumbs.db
 node_modules/
 dist/
 build/
+!data/processed/cleaned_documents.parquet

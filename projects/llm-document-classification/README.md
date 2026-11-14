@@ -1,157 +1,74 @@
 # LLM Document Classification
 
-> **Project** | AI Systems | NLP + Classification Pipeline
+Classify real documents from three live public APIs (arXiv, PubMed, Wikipedia) into 15 labels taken from
+source metadata, comparing a TF-IDF baseline with sentence-embedding features. Every number below is computed by the
+pipeline (`src/render_docs.py` renders this file from `reports/metrics.json` and `data/dataset_manifest.json`).
 
-**Business Problem**: Organizations process thousands of unstructured documents daily — research papers, medical abstracts, legal opinions, SEC filings — with manual triage that takes 24-72 hours per batch.
+**Headline:** minilm_logreg: accuracy 0.917, macro-F1 0.916 on 240 held-out documents (15 classes, 1200 live-fetched records). Corpus fetched 2026-11-14T19:48:54Z.
 
----
+## Dataset
 
-## 📦 Deliverables
+| Source | Documents |
+|---|---|
+| arxiv | 400 |
+| pubmed | 400 |
+| wikipedia | 400 |
 
-| # | Deliverable | Path | Status |
-|---|-------------|------|--------|
-| 1 | **EDA Notebook** | `notebooks/01_eda.ipynb` | ✅ Executed |
-| 2 | **Modeling Notebook** | `notebooks/02_modeling.ipynb` | ✅ Executed |
-| 3 | **Data Pipeline** | `src/download_documents.py` | ✅ Live APIs |
-| 4 | **Figures** | `figures/` | ✅ 4 PNG |
+Total: **1200** documents. Labels: arXiv primary category, PubMed MeSH major-topic group,
+Wikipedia category membership (rules in `DATA_SOURCES.md`). No hand labels, no padding.
 
-**Total**: 2 notebooks | 6 src modules | 5 data files | 4 figures
+## Results (held-out 240 of 1200, stratified, seed 42)
 
----
+| Model | Accuracy | Macro-F1 | arxiv acc | pubmed acc | wikipedia acc |
+|---|---|---|---|---|---|
+| tfidf_logreg | 0.883 | 0.882 | 0.762 | 0.887 | 1.000 |
+| minilm_logreg | 0.917 | 0.916 | 0.825 | 0.938 | 0.988 |
 
-## 📊 Dataset
+| Label | Documents | F1 tfidf_logreg | F1 minilm_logreg |
+|---|---|---|---|
+| arxiv/cs.CL | 80 | 0.824 | 0.941 |
+| arxiv/cs.CR | 80 | 0.839 | 0.828 |
+| arxiv/cs.CV | 80 | 0.722 | 0.824 |
+| arxiv/cs.LG | 80 | 0.500 | 0.581 |
+| arxiv/cs.RO | 80 | 0.903 | 0.968 |
+| pubmed/Cardiovascular Diseases | 80 | 0.909 | 0.933 |
+| pubmed/Diabetes Mellitus | 80 | 0.903 | 0.941 |
+| pubmed/Mental Disorders | 80 | 0.882 | 0.909 |
+| pubmed/Neoplasms | 80 | 0.867 | 0.938 |
+| pubmed/Respiratory Tract Diseases | 80 | 0.875 | 0.938 |
+| wikipedia/Chemical elements | 80 | 1.000 | 1.000 |
+| wikipedia/Mammals of Europe | 80 | 1.000 | 0.968 |
+| wikipedia/Mountains of Switzerland | 80 | 1.000 | 0.970 |
+| wikipedia/Operas | 80 | 1.000 | 1.000 |
+| wikipedia/Programming languages | 80 | 1.000 | 1.000 |
 
-**Sources**: 3 live public APIs
+Caveats: one split, no confidence intervals. Source identity is easy to detect from style, so most errors are
+within-source (arXiv categories overlap, notably cs.LG). Labels are source-derived, not expert annotations.
 
-| Source | Records | Description |
-|--------|---------|-------------|
-| arXiv API | 455 | Scientific/financial abstracts |
-| PubMed E-utilities | 414 | Medical/health abstracts |
-| Wikipedia REST API | 99 | Legal/financial articles |
-| **Total** | **968** | Multi-domain corpus |
+## Figures
 
----
+![Class distribution](figures/class_distribution.png)
+![Document length](figures/document_length_distribution.png)
+![Model comparison](figures/model_comparison.png)
+![Per-class F1](figures/per_class_f1.png)
+![Confusion matrix, tfidf_logreg](figures/confusion_matrix_tfidf_logreg.png)
+![Confusion matrix, minilm_logreg](figures/confusion_matrix_minilm_logreg.png)
 
-## 🏗️ Architecture
-
-```
-Live API Extract → Clean → TF-IDF Vectorize → Ensemble Classify → Evaluate → Dashboard
-```
-
----
-
-## 🎯 Results
-
-All metrics computed on **real data** — zero synthetic inputs.
-
-| Metric | Value | Notes |
-|--------|-------|-------|
-| **Documents** | 968 | 3 sources, 4 categories |
-| **TF-IDF features** | 5,000 | Unigrams + bigrams |
-| **Logistic Regression accuracy** | **91.24%** | F1-macro: 0.887 |
-| **Random Forest accuracy** | **86.08%** | F1-macro: 0.798 |
-| **5-fold CV (LR)** | **91.12%** | ± 0.031 |
-| **Medical F1** | **0.976** | Clearest signal |
-| **Financial F1** | **0.731** | Hardest boundary |
-
-**Key Visualizations**:
-1. **Class Distribution** — Medical dominates the corpus
-2. **Classification Performance** — Per-class F1 comparison
-3. **Confusion Matrix** — RF performance breakdown
-4. **Document Length Distribution** — Preprocessing insight
-
----
-
-## 📊 Key Figures
-
-![Class Distribution](figures/class_distribution.png)
-*Peak insight: Medical abstracts achieve 0.976 F1 — the clearest linguistic signal in the corpus.*
-
-![Classification Performance](figures/classification_performance.png)
-*Peak insight: Per-class F1 reveals medical documents are nearly perfectly separable while financial/legal overlap drives misclassification.*
-
-![Confusion Matrix](figures/confusion_matrix_rf.png)
-*Peak insight: Random Forest confusion matrix shows the pattern expected from TF-IDF on domain-overlapping vocabulary.*
-
-![Document Length Distribution](figures/document_length_distribution.png)
-*Peak insight: Document length varies significantly by source — Wikipedia articles (legal/financial) are longer and noisier than PubMed abstracts.*
-
----
-
-## 🛠️ Tech Stack
-
-| Technology | Purpose |
-|------------|---------|
-| **scikit-learn** | TF-IDF + Logistic Regression + Random Forest |
-| **spaCy** | Tokenization, lemmatization |
-| **Streamlit** | Interactive dashboard |
-
----
-
-## 🚀 Quick Start
+## Run
 
 ```bash
 cd projects/llm-document-classification
 pip install -r requirements.txt
-
-# Full pipeline
-python src/run_pipeline.py
-
-# Or step by step
-python src/download_documents.py
-python src/clean_data.py
-python src/feature_engineering.py
-python src/train_classifier.py
-python src/evaluate_model.py
-
-# Dashboard
+python src/run_pipeline.py        # fetch (exits 1 below --min-results) -> train -> figures
+python src/render_docs.py         # regenerate this README and DATA_SOURCES.md
+python run_notebook.py            # execute notebooks
 streamlit run dashboard.py
+pytest tests
 ```
 
----
+## Layout
 
-## 📁 Project Structure
-
-```
-llm-document-classification/
-├── data/
-│   ├── raw/all_documents.jsonl
-│   ├── processed/
-│   └── sample/demo_100.csv
-├── figures/
-│   ├── class_distribution.png
-│   ├── classification_performance.png
-│   ├── confusion_matrix_rf.png
-│   └── document_length_distribution.png
-├── notebooks/
-│   ├── 01_eda.ipynb
-│   └── 02_modeling.ipynb
-├── src/
-│   ├── clean_data.py
-│   ├── download_documents.py
-│   ├── evaluate_model.py
-│   ├── feature_engineering.py
-│   ├── run_pipeline.py
-│   └── train_classifier.py
-├── models/
-├── reports/
-├── dashboard.py
-└── README.md
-```
-
----
-
-## 🔍 What This Project Demonstrates
-
-- **When classical ML beats LLMs**: Speed, interpretability, cost for structured classification
-- **Multi-source ingestion**: Unified corpora from disparate APIs
-- **Confidence calibration**: Separating "model unsure" from "input ambiguous"
-- **Feature interpretability**: Explaining why a document was classified a certain way
-
----
-
-**Previous**: [RAG Knowledge Base](../rag-knowledge-base/) ←
-
----
-
-*Part of [Sierra Napier's GenAI Engineering Portfolio](https://github.com/gosidehustlesisi/sierra-genai-engineering)*
+- `src/fetch_documents.py` live fetch, label rules, parquet + sample + manifest
+- `src/train_classifier.py` TF-IDF + LR and MiniLM + LR, writes `reports/metrics.json`
+- `src/run_pipeline.py`, `src/render_docs.py`, `generate_figures.py`, `dashboard.py`, `run_notebook.py`
+- `models/model_cards/document_classifier.md`, `tests/` (parser tests use real trimmed API responses in `tests/fixtures/`)

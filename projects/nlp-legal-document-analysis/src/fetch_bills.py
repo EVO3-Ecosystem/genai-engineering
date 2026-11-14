@@ -1,126 +1,226 @@
-import requests
-import json
+"""Fetch real bills for the current Congress from the Congress.gov API v3.
+
+Records come only from the live API: the script fails loudly if the API key is
+missing, the API errors, or fewer than ``min_records`` unique bills come back.
+
+Two routes feed the same parser:
+  * direct   - ``python src/fetch_bills.py`` (needs env CONGRESS_API_KEY)
+  * pages    - ``python src/fetch_bills.py --from-pages p0.json p1.json ...``
+               re-ingests raw ``/v3/bill`` list responses retrieved through an
+               equivalent route (e.g. the USAFacts Congress.gov connector).
+"""
+
+import argparse
 import csv
-import time
-from datetime import datetime
+import json
 import os
+import sys
+import time
+from datetime import datetime, timezone
 
-# Congress.gov API — free with DEMO_KEY for development
-# https://api.congress.gov/v3/bill
-# Real legislative documents: bills, resolutions, amendments
+import requests
 
-API_KEY = "DEMO_KEY"
-BASE_URL = "https://api.congress.gov/v3/bill"
+BASE_URL = "https://api.congress.gov/v3"
+BILL_ENDPOINT = f"{BASE_URL}/bill"
+PAGE_SIZE = 250  # Congress.gov maximum
+COLUMNS = [
+    "congress", "number", "type", "origin_chamber", "title",
+    "latest_action_date", "latest_action_text", "update_date", "url", "fetched_at",
+]
+PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
-def fetch_bills(congress=118, limit=500):
-    """Fetch real bills from Congress.gov API."""
-    all_bills = []
-    
-    # Fetch multiple bill types for diversity
-    bill_types = ["HR", "S", "HRES", "SRES", "HJRES", "SJRES", "HCONRES", "SCONRES"]
-    per_type = limit // len(bill_types)
-    
-    print(f"Fetching bills from Congress {congress}")
-    
-    for bill_type in bill_types:
-        offset = 0
-        type_bills = []
-        
-        while len(type_bills) < per_type:
-            params = {
-                "api_key": API_KEY,
-                "format": "json",
-                "type": bill_type,
-                "limit": min(250, per_type - len(type_bills)),
-                "offset": offset,
-            }
-            
-            try:
-                response = requests.get(BASE_URL, params=params, timeout=30)
-                response.raise_for_status()
-                data = response.json()
-                
-                bills = data.get("bills", [])
-                if not bills:
-                    break
-                
-                for bill in bills:
-                    b = {
-                        "congress": bill.get("congress", ""),
-                        "number": bill.get("number", ""),
-                        "type": bill.get("type", ""),
-                        "origin_chamber": bill.get("originChamber", ""),
-                        "title": bill.get("title", ""),
-                        "latest_action_date": bill.get("latestAction", {}).get("actionDate", ""),
-                        "latest_action_text": bill.get("latestAction", {}).get("text", ""),
-                        "update_date": bill.get("updateDate", ""),
-                        "url": bill.get("url", ""),
-                    }
-                    type_bills.append(b)
-                
-                offset += len(bills)
-                
-                pagination = data.get("pagination", {})
-                if not pagination.get("next"):
-                    break
-                    
-                time.sleep(0.3)
-                
-            except requests.exceptions.RequestException as e:
-                print(f"  Error fetching {bill_type}: {e}")
-                break
-        
-        all_bills.extend(type_bills)
-        print(f"  {bill_type}: {len(type_bills)} bills (total: {len(all_bills)})")
-    
-    return all_bills[:limit]
 
-def save_bills(bills, filepath=None):
-    """Save bills to CSV."""
-    if filepath is None:
-        PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-        filepath = os.path.join(PROJECT_ROOT, "data", "congress_bills.csv")
-    
-    os.makedirs(os.path.dirname(filepath), exist_ok=True)
-    
+def get_api_key():
+    key = os.environ.get("CONGRESS_API_KEY")
+    if not key:
+        raise RuntimeError("CONGRESS_API_KEY is not set; refusing to fetch without a key")
+    return key
+
+
+def bill_key(b):
+    return (str(b.get("congress", "")), str(b.get("type", "")).upper(), str(b.get("number", "")))
+
+
+def dedupe_bills(bills):
+    """Drop repeated bills, keeping the first occurrence of each (congress, type, number)."""
+    seen = set()
+    unique = []
+    for b in bills:
+        k = bill_key(b)
+        if k in seen:
+            continue
+        seen.add(k)
+        unique.append(b)
+    return unique
+
+
+def parse_bill(raw, fetched_at):
+    """Map one Congress.gov list item to a CSV row."""
+    action = raw.get("latestAction") or {}
+    return {
+        "congress": raw.get("congress", ""),
+        "number": raw.get("number", ""),
+        "type": raw.get("type", ""),
+        "origin_chamber": raw.get("originChamber", ""),
+        "title": raw.get("title", ""),
+        "latest_action_date": action.get("actionDate", ""),
+        "latest_action_text": action.get("text", ""),
+        "update_date": raw.get("updateDate", ""),
+        "url": raw.get("url", ""),
+        "fetched_at": fetched_at,
+    }
+
+
+def parse_page(page, fetched_at):
+    return [parse_bill(b, fetched_at) for b in page.get("bills", [])]
+
+
+def select_bills(rows, congress, limit, min_records):
+    """Keep one Congress, dedupe, newest-updated first, cap at limit; fail if short."""
+    rows = [r for r in rows if str(r["congress"]) == str(congress)]
+    rows = dedupe_bills(rows)
+    rows.sort(key=lambda r: str(r["update_date"]), reverse=True)
+    rows = rows[:limit]
+    if len(rows) < min_records:
+        raise RuntimeError(
+            f"Only {len(rows)} unique bills for Congress {congress}, below required minimum {min_records}"
+        )
+    return rows
+
+
+def _get(url, params, key):
+    resp = requests.get(url, params=params, headers={"X-Api-Key": key}, timeout=60)
+    if resp.status_code != 200:
+        raise RuntimeError(f"Congress.gov returned {resp.status_code} for {url}: {resp.text[:200]}")
+    return resp.json()
+
+
+def current_congress(key):
+    """The current Congress is the first entry of /v3/congress (reverse chronological)."""
+    data = _get(f"{BASE_URL}/congress", {"format": "json", "limit": 1}, key)
+    return int(data["congresses"][0]["number"])
+
+
+def fetch_bills(congress=None, limit=500, min_records=400):
+    """Page through /v3/bill/{congress} with offset pagination until ``limit`` unique bills."""
+    key = get_api_key()
+    congress = congress or current_congress(key)
+    fetched_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    rows, offset = [], 0
+    while len(dedupe_bills(rows)) < limit:
+        data = _get(
+            f"{BILL_ENDPOINT}/{congress}",
+            {"format": "json", "limit": PAGE_SIZE, "offset": offset, "sort": "updateDate+desc"},
+            key,
+        )
+        page = parse_page(data, fetched_at)
+        if not page:
+            break
+        rows.extend(page)
+        offset += len(page)
+        if not data.get("pagination", {}).get("next"):
+            break
+        time.sleep(1)
+    return select_bills(rows, congress, limit, min_records)
+
+
+def load_pages(paths, congress, limit=500, min_records=400):
+    """Re-ingest raw list responses saved from the Congress.gov API (connector route)."""
+    fetched_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    rows = []
+    for p in paths:
+        with open(p, encoding="utf-8") as f:
+            rows.extend(parse_page(json.load(f), fetched_at))
+    return select_bills(rows, congress, limit, min_records)
+
+
+def save_bills(bills, filepath=None, route="direct", query=None):
+    """Write CSV, data/bill_metadata.json and reports/metrics.json, all from the rows."""
     if not bills:
-        print("No bills to save")
-        return
-    
-    keys = bills[0].keys()
+        raise RuntimeError("No bills to save")
+    bills = dedupe_bills(bills)
+    filepath = filepath or os.path.join(PROJECT_ROOT, "data", "congress_bills.csv")
+    data_dir = os.path.dirname(filepath)
+    os.makedirs(data_dir, exist_ok=True)
     with open(filepath, "w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=keys)
+        writer = csv.DictWriter(f, fieldnames=COLUMNS)
         writer.writeheader()
         writer.writerows(bills)
-    
-    print(f"Saved {len(bills)} bills to {filepath}")
-    
-    # Type breakdown
-    type_counts = {}
-    chamber_counts = {}
+
+    type_counts, chamber_counts = {}, {}
     for b in bills:
-        t = b.get("type", "UNKNOWN")
-        type_counts[t] = type_counts.get(t, 0) + 1
-        c = b.get("origin_chamber", "UNKNOWN")
-        chamber_counts[c] = chamber_counts.get(c, 0) + 1
-    
+        type_counts[b["type"]] = type_counts.get(b["type"], 0) + 1
+        chamber_counts[b["origin_chamber"]] = chamber_counts.get(b["origin_chamber"], 0) + 1
+    congresses = sorted({int(b["congress"]) for b in bills})
+    dates = sorted(b["latest_action_date"] for b in bills if b["latest_action_date"])
+    fetched_at = bills[0]["fetched_at"]
+    query = query or f"/v3/bill/{congresses[-1]}?limit={PAGE_SIZE}&sort=updateDate+desc (offset pagination, newest-updated first)"
+
     meta = {
-        "fetch_date": datetime.now().isoformat(),
+        "fetch_date": fetched_at,
         "api": "Congress.gov API v3",
-        "url": BASE_URL,
-        "api_key": API_KEY,
+        "url": BILL_ENDPOINT,
+        "route": route,
         "total_records": len(bills),
-        "congress": bills[0].get("congress", "") if bills else "",
+        "congresses": congresses,
         "bill_types": type_counts,
         "chambers": chamber_counts,
     }
-    
-    with open(os.path.join(os.path.dirname(filepath), "bill_metadata.json"), "w") as f:
+    with open(os.path.join(data_dir, "bill_metadata.json"), "w", encoding="utf-8") as f:
         json.dump(meta, f, indent=2)
-    
-    print(f"Saved metadata")
+
+    reports_dir = os.path.join(os.path.dirname(data_dir), "reports")
+    os.makedirs(reports_dir, exist_ok=True)
+    top_type = max(type_counts, key=type_counts.get)
+    metrics = {
+        "n_records": len(bills),
+        "endpoint": BILL_ENDPOINT,
+        "query": query,
+        "fetched_at_utc": fetched_at,
+        "congress": congresses[-1] if len(congresses) == 1 else congresses,
+        "date_min": dates[0] if dates else None,
+        "date_max": dates[-1] if dates else None,
+        "headline": (
+            f"{len(bills)} unique bills from the {congresses[-1]}th Congress "
+            f"({top_type} is the largest type at {type_counts[top_type]}); "
+            f"latest actions {dates[0]} to {dates[-1]}"
+        ),
+    }
+    with open(os.path.join(reports_dir, "metrics.json"), "w", encoding="utf-8") as f:
+        json.dump(metrics, f, indent=2)
+    print(f"Saved {len(bills)} unique bills to {filepath}")
+    return metrics
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--limit", type=int, default=500)
+    ap.add_argument("--min-records", type=int, default=400)
+    ap.add_argument("--congress", type=int, default=None)
+    ap.add_argument("--from-pages", nargs="+", help="raw /v3/bill list JSON files (connector route)")
+    ap.add_argument("--route", default=None)
+    ap.add_argument("--dry-run", action="store_true", help="fetch and report counts; write nothing")
+    args = ap.parse_args(argv)
+    if args.from_pages:
+        if not args.congress:
+            sys.exit("--congress is required with --from-pages")
+        bills = load_pages(args.from_pages, args.congress, args.limit, args.min_records)
+        if args.dry_run:
+            print(f"dry-run OK: {len(bills)} unique bills parsed; nothing written")
+            return
+        save_bills(bills, route=args.route or "USAFacts Congress.gov connector (listBills)",
+                   query=f"listBills limit=250 sort=updateDate desc offsets 0..{250 * (len(args.from_pages) - 1)}, "
+                         f"filtered to congress={args.congress}, newest {args.limit} by updateDate")
+    else:
+        try:
+            bills = fetch_bills(args.congress, args.limit, args.min_records)
+        except RuntimeError as exc:
+            sys.exit(f"ERROR: {exc}")
+        if args.dry_run:
+            print(f"dry-run OK: {len(bills)} unique bills fetched; nothing written")
+            return
+        save_bills(bills, route="direct api.congress.gov")
+
 
 if __name__ == "__main__":
-    bills = fetch_bills(congress=118, limit=500)
-    save_bills(bills)
-    print(f"\nFetch complete. Total bills: {len(bills)}")
+    main()

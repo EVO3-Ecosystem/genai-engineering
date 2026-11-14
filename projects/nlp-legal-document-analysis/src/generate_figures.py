@@ -1,9 +1,9 @@
-import pandas as pd
-import matplotlib.pyplot as plt
-import seaborn as sns
-import numpy as np
-from collections import Counter
 import os
+from collections import Counter
+
+import matplotlib.pyplot as plt
+import pandas as pd
+import seaborn as sns
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -26,7 +26,7 @@ for bar, val in zip(bars, type_counts.values):
     ax.text(val + 2, bar.get_y() + bar.get_height()/2, f'{val} ({val/len(df)*100:.1f}%)', 
             va='center', fontsize=10)
 ax.set_xlabel('Number of Bills')
-ax.set_title('Bill Type Distribution (118th Congress)', fontsize=14, fontweight='bold')
+ax.set_title(f'Bill Type Distribution ({", ".join(f"{c}th" for c in sorted(df["congress"].unique()))} Congress)', fontsize=14, fontweight='bold')
 ax.set_xlim(0, max(type_counts.values) * 1.3)
 plt.tight_layout()
 plt.savefig(get_path('figures', 'bill_type_distribution.png'), dpi=150, bbox_inches='tight')
@@ -47,7 +47,7 @@ print(f'2. Chambers: {dict(chamber_counts)}')
 
 # 3. Legislative Activity Timeline
 df['latest_action_date'] = pd.to_datetime(df['latest_action_date'], errors='coerce')
-monthly = df[df['latest_action_date'].notna()].set_index('latest_action_date').resample('M').size()
+monthly = df[df['latest_action_date'].notna()].set_index('latest_action_date').resample('ME').size()
 fig, ax = plt.subplots(figsize=(12, 5))
 ax.plot(monthly.index, monthly.values, marker='o', color='steelblue', linewidth=2)
 ax.fill_between(monthly.index, monthly.values, alpha=0.3, color='steelblue')
@@ -76,6 +76,7 @@ print(f'4. Title length: median={df["title_length"].median():.0f}, mean={df["tit
 
 # 5. Top Keywords in Bill Titles
 import re
+
 all_words = []
 for title in df['title'].dropna():
     words = re.findall(r'\b[A-Za-z]{4,}\b', title.lower())

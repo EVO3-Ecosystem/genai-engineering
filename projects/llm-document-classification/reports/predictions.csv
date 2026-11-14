@@ -1,0 +1,241 @@
+doc_id,source,true_label,pred_tfidf_logreg,pred_minilm_logreg
+arxiv:2611.16010v1,arxiv,arxiv/cs.CV,arxiv/cs.CV,arxiv/cs.CV
+wikipedia:17059576,wikipedia,wikipedia/Mammals of Europe,wikipedia/Mammals of Europe,wikipedia/Mammals of Europe
+arxiv:2611.15013v1,arxiv,arxiv/cs.CR,arxiv/cs.CR,arxiv/cs.CR
+arxiv:2611.13252v1,arxiv,arxiv/cs.CR,arxiv/cs.CR,arxiv/cs.LG
+arxiv:2611.16174v1,arxiv,arxiv/cs.LG,arxiv/cs.CV,arxiv/cs.LG
+pubmed:41659905,pubmed,pubmed/Diabetes Mellitus,pubmed/Diabetes Mellitus,pubmed/Diabetes Mellitus
+arxiv:2611.16608v1,arxiv,arxiv/cs.CV,arxiv/cs.CV,arxiv/cs.CV
+wikipedia:17161459,wikipedia,wikipedia/Mountains of Switzerland,wikipedia/Mountains of Switzerland,wikipedia/Mountains of Switzerland
+pubmed:42031459,pubmed,pubmed/Respiratory Tract Diseases,pubmed/Respiratory Tract Diseases,pubmed/Respiratory Tract Diseases
+arxiv:2611.16265v1,arxiv,arxiv/cs.LG,arxiv/cs.LG,arxiv/cs.LG
+wikipedia:3094029,wikipedia,wikipedia/Mammals of Europe,wikipedia/Mammals of Europe,wikipedia/Mammals of Europe
+arxiv:2611.17302v1,arxiv,arxiv/cs.CV,arxiv/cs.LG,arxiv/cs.CV
+pubmed:41669232,pubmed,pubmed/Diabetes Mellitus,pubmed/Neoplasms,pubmed/Diabetes Mellitus
+pubmed:42276689,pubmed,pubmed/Mental Disorders,pubmed/Mental Disorders,pubmed/Mental Disorders
+arxiv:2611.16162v1,arxiv,arxiv/cs.CV,arxiv/cs.CV,arxiv/cs.CV
+pubmed:42006247,pubmed,pubmed/Respiratory Tract Diseases,pubmed/Respiratory Tract Diseases,pubmed/Respiratory Tract Diseases
+wikipedia:17747,wikipedia,wikipedia/Chemical elements,wikipedia/Chemical elements,wikipedia/Chemical elements
+arxiv:2611.16361v1,arxiv,arxiv/cs.LG,arxiv/cs.LG,arxiv/cs.LG
+arxiv:2611.16038v1,arxiv,arxiv/cs.LG,arxiv/cs.CV,arxiv/cs.CV
+arxiv:2611.15443v1,arxiv,arxiv/cs.RO,arxiv/cs.RO,arxiv/cs.RO
+wikipedia:2407635,wikipedia,wikipedia/Mammals of Europe,wikipedia/Mammals of Europe,wikipedia/Mountains of Switzerland
+arxiv:2611.15971v1,arxiv,arxiv/cs.CL,arxiv/cs.CL,arxiv/cs.CL
+arxiv:2611.16714v1,arxiv,arxiv/cs.CL,arxiv/cs.CR,arxiv/cs.CL
+pubmed:42008328,pubmed,pubmed/Cardiovascular Diseases,pubmed/Cardiovascular Diseases,pubmed/Cardiovascular Diseases
+pubmed:42579736,pubmed,pubmed/Neoplasms,pubmed/Neoplasms,pubmed/Neoplasms
+arxiv:2611.12648v1,arxiv,arxiv/cs.CR,arxiv/cs.CR,arxiv/cs.CR
+wikipedia:5791729,wikipedia,wikipedia/Operas,wikipedia/Operas,wikipedia/Operas
+pubmed:42318734,pubmed,pubmed/Mental Disorders,pubmed/Respiratory Tract Diseases,pubmed/Mental Disorders
+arxiv:2611.16922v1,arxiv,arxiv/cs.CR,arxiv/cs.CR,arxiv/cs.CR
+arxiv:2611.16442v1,arxiv,arxiv/cs.CV,arxiv/cs.CV,arxiv/cs.CV
+arxiv:2611.16905v1,arxiv,arxiv/cs.LG,arxiv/cs.LG,arxiv/cs.LG
+wikipedia:237214,wikipedia,wikipedia/Programming languages,wikipedia/Programming languages,wikipedia/Programming languages
+pubmed:41979438,pubmed,pubmed/Cardiovascular Diseases,pubmed/Cardiovascular Diseases,pubmed/Cardiovascular Diseases
+wikipedia:335568,wikipedia,wikipedia/Mammals of Europe,wikipedia/Mammals of Europe,wikipedia/Mammals of Europe
+wikipedia:143912,wikipedia,wikipedia/Mammals of Europe,wikipedia/Mammals of Europe,wikipedia/Mammals of Europe
+wikipedia:36133392,wikipedia,wikipedia/Programming languages,wikipedia/Programming languages,wikipedia/Programming languages
+wikipedia:12242,wikipedia,wikipedia/Chemical elements,wikipedia/Chemical elements,wikipedia/Chemical elements
+arxiv:2611.16574v1,arxiv,arxiv/cs.LG,arxiv/cs.RO,arxiv/cs.LG
+wikipedia:6073684,wikipedia,wikipedia/Operas,wikipedia/Operas,wikipedia/Operas
+arxiv:2611.16039v1,arxiv,arxiv/cs.LG,arxiv/cs.LG,arxiv/cs.LG
+wikipedia:5669,wikipedia,wikipedia/Chemical elements,wikipedia/Chemical elements,wikipedia/Chemical elements
+wikipedia:5577110,wikipedia,wikipedia/Operas,wikipedia/Operas,wikipedia/Operas
+wikipedia:37974406,wikipedia,wikipedia/Mountains of Switzerland,wikipedia/Mountains of Switzerland,wikipedia/Mountains of Switzerland
+arxiv:2611.16872v1,arxiv,arxiv/cs.RO,arxiv/cs.RO,arxiv/cs.RO
+wikipedia:17098150,wikipedia,wikipedia/Mountains of Switzerland,wikipedia/Mountains of Switzerland,wikipedia/Mountains of Switzerland
+wikipedia:1451,wikipedia,wikipedia/Programming languages,wikipedia/Programming languages,wikipedia/Programming languages
+wikipedia:27404990,wikipedia,wikipedia/Programming languages,wikipedia/Programming languages,wikipedia/Programming languages
+wikipedia:14144327,wikipedia,wikipedia/Mountains of Switzerland,wikipedia/Mountains of Switzerland,wikipedia/Mountains of Switzerland
+pubmed:42376552,pubmed,pubmed/Cardiovascular Diseases,pubmed/Cardiovascular Diseases,pubmed/Cardiovascular Diseases
+arxiv:2611.17330v1,arxiv,arxiv/cs.RO,arxiv/cs.RO,arxiv/cs.RO
+arxiv:2611.16727v1,arxiv,arxiv/cs.CV,arxiv/cs.CV,arxiv/cs.CV
+arxiv:2611.16495v1,arxiv,arxiv/cs.CR,arxiv/cs.CR,arxiv/cs.CR
+pubmed:42670891,pubmed,pubmed/Cardiovascular Diseases,pubmed/Cardiovascular Diseases,pubmed/Cardiovascular Diseases
+wikipedia:12781540,wikipedia,wikipedia/Operas,wikipedia/Operas,wikipedia/Operas
+wikipedia:18113563,wikipedia,wikipedia/Mountains of Switzerland,wikipedia/Mountains of Switzerland,wikipedia/Mountains of Switzerland
+pubmed:42376679,pubmed,pubmed/Mental Disorders,pubmed/Mental Disorders,pubmed/Mental Disorders
+pubmed:41726422,pubmed,pubmed/Diabetes Mellitus,pubmed/Diabetes Mellitus,pubmed/Diabetes Mellitus
+pubmed:42024354,pubmed,pubmed/Respiratory Tract Diseases,pubmed/Respiratory Tract Diseases,pubmed/Respiratory Tract Diseases
+wikipedia:62471050,wikipedia,wikipedia/Mammals of Europe,wikipedia/Mammals of Europe,wikipedia/Mammals of Europe
+wikipedia:19316451,wikipedia,wikipedia/Mountains of Switzerland,wikipedia/Mountains of Switzerland,wikipedia/Mountains of Switzerland
+wikipedia:899,wikipedia,wikipedia/Chemical elements,wikipedia/Chemical elements,wikipedia/Chemical elements
+wikipedia:390261,wikipedia,wikipedia/Programming languages,wikipedia/Programming languages,wikipedia/Programming languages
+wikipedia:1257935,wikipedia,wikipedia/Operas,wikipedia/Operas,wikipedia/Operas
+arxiv:2611.17103v1,arxiv,arxiv/cs.CV,arxiv/cs.CL,arxiv/cs.CV
+pubmed:42219599,pubmed,pubmed/Cardiovascular Diseases,pubmed/Cardiovascular Diseases,pubmed/Cardiovascular Diseases
+pubmed:42853034,pubmed,pubmed/Neoplasms,pubmed/Respiratory Tract Diseases,pubmed/Respiratory Tract Diseases
+arxiv:2611.14823v1,arxiv,arxiv/cs.CL,arxiv/cs.CV,arxiv/cs.CL
+pubmed:42024074,pubmed,pubmed/Diabetes Mellitus,pubmed/Diabetes Mellitus,pubmed/Diabetes Mellitus
+wikipedia:18600991,wikipedia,wikipedia/Mammals of Europe,wikipedia/Mammals of Europe,wikipedia/Mammals of Europe
+wikipedia:6867588,wikipedia,wikipedia/Operas,wikipedia/Operas,wikipedia/Operas
+pubmed:42968575,pubmed,pubmed/Mental Disorders,pubmed/Mental Disorders,pubmed/Mental Disorders
+pubmed:41675641,pubmed,pubmed/Diabetes Mellitus,pubmed/Diabetes Mellitus,pubmed/Diabetes Mellitus
+arxiv:2611.17059v1,arxiv,arxiv/cs.LG,arxiv/cs.LG,arxiv/cs.LG
+pubmed:42555493,pubmed,pubmed/Neoplasms,pubmed/Neoplasms,pubmed/Neoplasms
+arxiv:2611.16645v1,arxiv,arxiv/cs.RO,arxiv/cs.RO,arxiv/cs.RO
+pubmed:42028767,pubmed,pubmed/Cardiovascular Diseases,pubmed/Diabetes Mellitus,pubmed/Diabetes Mellitus
+wikipedia:2275696,wikipedia,wikipedia/Mammals of Europe,wikipedia/Mammals of Europe,wikipedia/Mammals of Europe
+pubmed:42718508,pubmed,pubmed/Neoplasms,pubmed/Neoplasms,pubmed/Neoplasms
+arxiv:2611.15381v1,arxiv,arxiv/cs.RO,arxiv/cs.RO,arxiv/cs.RO
+pubmed:41782625,pubmed,pubmed/Diabetes Mellitus,pubmed/Diabetes Mellitus,pubmed/Diabetes Mellitus
+wikipedia:40950221,wikipedia,wikipedia/Operas,wikipedia/Operas,wikipedia/Operas
+arxiv:2611.17068v1,arxiv,arxiv/cs.CL,arxiv/cs.CL,arxiv/cs.CL
+arxiv:2611.16056v1,arxiv,arxiv/cs.CV,arxiv/cs.CV,arxiv/cs.CV
+arxiv:2611.15651v1,arxiv,arxiv/cs.RO,arxiv/cs.CL,arxiv/cs.RO
+pubmed:41684452,pubmed,pubmed/Diabetes Mellitus,pubmed/Diabetes Mellitus,pubmed/Diabetes Mellitus
+arxiv:2611.16840v1,arxiv,arxiv/cs.CV,arxiv/cs.CV,arxiv/cs.CV
+pubmed:42058238,pubmed,pubmed/Respiratory Tract Diseases,pubmed/Respiratory Tract Diseases,pubmed/Respiratory Tract Diseases
+wikipedia:17852716,wikipedia,wikipedia/Operas,wikipedia/Operas,wikipedia/Operas
+pubmed:41971218,pubmed,pubmed/Cardiovascular Diseases,pubmed/Cardiovascular Diseases,pubmed/Cardiovascular Diseases
+pubmed:42267967,pubmed,pubmed/Mental Disorders,pubmed/Mental Disorders,pubmed/Neoplasms
+pubmed:42555490,pubmed,pubmed/Neoplasms,pubmed/Neoplasms,pubmed/Neoplasms
+pubmed:42401992,pubmed,pubmed/Cardiovascular Diseases,pubmed/Cardiovascular Diseases,pubmed/Mental Disorders
+wikipedia:71975545,wikipedia,wikipedia/Operas,wikipedia/Operas,wikipedia/Operas
+wikipedia:36817670,wikipedia,wikipedia/Mountains of Switzerland,wikipedia/Mountains of Switzerland,wikipedia/Mountains of Switzerland
+arxiv:2611.16218v1,arxiv,arxiv/cs.RO,arxiv/cs.RO,arxiv/cs.RO
+pubmed:41769289,pubmed,pubmed/Diabetes Mellitus,pubmed/Diabetes Mellitus,pubmed/Diabetes Mellitus
+pubmed:42723672,pubmed,pubmed/Neoplasms,pubmed/Mental Disorders,pubmed/Neoplasms
+pubmed:42256470,pubmed,pubmed/Cardiovascular Diseases,pubmed/Cardiovascular Diseases,pubmed/Cardiovascular Diseases
+arxiv:2611.12636v1,arxiv,arxiv/cs.CR,arxiv/cs.CR,arxiv/cs.CR
+pubmed:41705230,pubmed,pubmed/Diabetes Mellitus,pubmed/Diabetes Mellitus,pubmed/Diabetes Mellitus
+pubmed:42718348,pubmed,pubmed/Mental Disorders,pubmed/Mental Disorders,pubmed/Mental Disorders
+wikipedia:10216828,wikipedia,wikipedia/Mountains of Switzerland,wikipedia/Mountains of Switzerland,wikipedia/Mountains of Switzerland
+wikipedia:81111246,wikipedia,wikipedia/Programming languages,wikipedia/Programming languages,wikipedia/Programming languages
+wikipedia:73944672,wikipedia,wikipedia/Mammals of Europe,wikipedia/Mammals of Europe,wikipedia/Mammals of Europe
+wikipedia:30903649,wikipedia,wikipedia/Mammals of Europe,wikipedia/Mammals of Europe,wikipedia/Mammals of Europe
+pubmed:42457288,pubmed,pubmed/Respiratory Tract Diseases,pubmed/Respiratory Tract Diseases,pubmed/Respiratory Tract Diseases
+arxiv:2611.14143v1,arxiv,arxiv/cs.CR,arxiv/cs.LG,arxiv/cs.CR
+arxiv:2611.15467v1,arxiv,arxiv/cs.CL,arxiv/cs.CL,arxiv/cs.CL
+arxiv:2611.16384v1,arxiv,arxiv/cs.CL,arxiv/cs.CL,arxiv/cs.CL
+pubmed:42547118,pubmed,pubmed/Mental Disorders,pubmed/Mental Disorders,pubmed/Mental Disorders
+pubmed:42820976,pubmed,pubmed/Mental Disorders,pubmed/Mental Disorders,pubmed/Mental Disorders
+arxiv:2611.16523v1,arxiv,arxiv/cs.LG,arxiv/cs.CV,arxiv/cs.LG
+wikipedia:10580097,wikipedia,wikipedia/Programming languages,wikipedia/Programming languages,wikipedia/Programming languages
+arxiv:2611.15650v1,arxiv,arxiv/cs.RO,arxiv/cs.RO,arxiv/cs.RO
+arxiv:2611.16639v1,arxiv,arxiv/cs.LG,arxiv/cs.CV,arxiv/cs.CV
+wikipedia:4426773,wikipedia,wikipedia/Programming languages,wikipedia/Programming languages,wikipedia/Programming languages
+arxiv:2611.14864v1,arxiv,arxiv/cs.CR,arxiv/cs.CR,arxiv/cs.CR
+pubmed:42861003,pubmed,pubmed/Cardiovascular Diseases,pubmed/Cardiovascular Diseases,pubmed/Cardiovascular Diseases
+wikipedia:482302,wikipedia,wikipedia/Mammals of Europe,wikipedia/Mammals of Europe,wikipedia/Mammals of Europe
+wikipedia:1249817,wikipedia,wikipedia/Mammals of Europe,wikipedia/Mammals of Europe,wikipedia/Mammals of Europe
+pubmed:42396741,pubmed,pubmed/Respiratory Tract Diseases,pubmed/Respiratory Tract Diseases,pubmed/Respiratory Tract Diseases
+wikipedia:40931707,wikipedia,wikipedia/Operas,wikipedia/Operas,wikipedia/Operas
+pubmed:42579729,pubmed,pubmed/Neoplasms,pubmed/Neoplasms,pubmed/Neoplasms
+arxiv:2611.16151v1,arxiv,arxiv/cs.CR,arxiv/cs.LG,arxiv/cs.LG
+pubmed:42521367,pubmed,pubmed/Neoplasms,pubmed/Neoplasms,pubmed/Neoplasms
+pubmed:42976308,pubmed,pubmed/Mental Disorders,pubmed/Mental Disorders,pubmed/Mental Disorders
+arxiv:2611.13976v1,arxiv,arxiv/cs.CR,arxiv/cs.LG,arxiv/cs.LG
+pubmed:42318733,pubmed,pubmed/Cardiovascular Diseases,pubmed/Cardiovascular Diseases,pubmed/Cardiovascular Diseases
+pubmed:41770035,pubmed,pubmed/Diabetes Mellitus,pubmed/Diabetes Mellitus,pubmed/Diabetes Mellitus
+wikipedia:39690826,wikipedia,wikipedia/Programming languages,wikipedia/Programming languages,wikipedia/Programming languages
+wikipedia:779725,wikipedia,wikipedia/Mammals of Europe,wikipedia/Mammals of Europe,wikipedia/Mammals of Europe
+wikipedia:19052,wikipedia,wikipedia/Chemical elements,wikipedia/Chemical elements,wikipedia/Chemical elements
+pubmed:42031465,pubmed,pubmed/Respiratory Tract Diseases,pubmed/Respiratory Tract Diseases,pubmed/Respiratory Tract Diseases
+wikipedia:2507764,wikipedia,wikipedia/Mammals of Europe,wikipedia/Mammals of Europe,wikipedia/Mammals of Europe
+pubmed:42382281,pubmed,pubmed/Cardiovascular Diseases,pubmed/Cardiovascular Diseases,pubmed/Cardiovascular Diseases
+arxiv:2611.17052v1,arxiv,arxiv/cs.CL,arxiv/cs.CL,arxiv/cs.CL
+arxiv:2611.16756v1,arxiv,arxiv/cs.LG,arxiv/cs.LG,pubmed/Diabetes Mellitus
+wikipedia:5659,wikipedia,wikipedia/Chemical elements,wikipedia/Chemical elements,wikipedia/Chemical elements
+arxiv:2611.16515v1,arxiv,arxiv/cs.CV,arxiv/cs.CV,arxiv/cs.CV
+wikipedia:8463,wikipedia,wikipedia/Chemical elements,wikipedia/Chemical elements,wikipedia/Chemical elements
+wikipedia:18865087,wikipedia,wikipedia/Mountains of Switzerland,wikipedia/Mountains of Switzerland,wikipedia/Mountains of Switzerland
+arxiv:2611.15538v1,arxiv,arxiv/cs.CL,arxiv/cs.CL,arxiv/cs.CL
+arxiv:2611.16244v1,arxiv,arxiv/cs.CR,arxiv/cs.CR,arxiv/cs.CR
+arxiv:2611.15691v1,arxiv,arxiv/cs.CL,arxiv/cs.CL,arxiv/cs.CL
+pubmed:42485130,pubmed,pubmed/Neoplasms,pubmed/Neoplasms,pubmed/Neoplasms
+wikipedia:18212169,wikipedia,wikipedia/Mountains of Switzerland,wikipedia/Mountains of Switzerland,wikipedia/Mountains of Switzerland
+wikipedia:2082596,wikipedia,wikipedia/Mammals of Europe,wikipedia/Mammals of Europe,wikipedia/Mammals of Europe
+arxiv:2611.16816v1,arxiv,arxiv/cs.CL,arxiv/cs.CL,arxiv/cs.CL
+arxiv:2611.15066v1,arxiv,arxiv/cs.RO,arxiv/cs.CV,arxiv/cs.CV
+wikipedia:2356196,wikipedia,wikipedia/Programming languages,wikipedia/Programming languages,wikipedia/Programming languages
+pubmed:42058257,pubmed,pubmed/Respiratory Tract Diseases,pubmed/Respiratory Tract Diseases,pubmed/Respiratory Tract Diseases
+pubmed:42579735,pubmed,pubmed/Neoplasms,pubmed/Neoplasms,pubmed/Neoplasms
+arxiv:2611.16507v1,arxiv,arxiv/cs.RO,arxiv/cs.RO,arxiv/cs.RO
+pubmed:42579738,pubmed,pubmed/Neoplasms,pubmed/Neoplasms,pubmed/Neoplasms
+pubmed:42078107,pubmed,pubmed/Diabetes Mellitus,pubmed/Diabetes Mellitus,pubmed/Diabetes Mellitus
+wikipedia:379671,wikipedia,wikipedia/Programming languages,wikipedia/Programming languages,wikipedia/Programming languages
+pubmed:41659342,pubmed,pubmed/Diabetes Mellitus,pubmed/Diabetes Mellitus,pubmed/Diabetes Mellitus
+arxiv:2611.16110v1,arxiv,arxiv/cs.CR,arxiv/cs.CR,arxiv/cs.CR
+wikipedia:18209296,wikipedia,wikipedia/Mountains of Switzerland,wikipedia/Mountains of Switzerland,wikipedia/Mountains of Switzerland
+pubmed:42256478,pubmed,pubmed/Diabetes Mellitus,pubmed/Diabetes Mellitus,pubmed/Diabetes Mellitus
+wikipedia:17099150,wikipedia,wikipedia/Mountains of Switzerland,wikipedia/Mountains of Switzerland,wikipedia/Mountains of Switzerland
+wikipedia:17134590,wikipedia,wikipedia/Mountains of Switzerland,wikipedia/Mountains of Switzerland,wikipedia/Mountains of Switzerland
+arxiv:2611.17334v1,arxiv,arxiv/cs.CV,arxiv/cs.CV,arxiv/cs.CV
+arxiv:2611.12367v1,arxiv,arxiv/cs.CR,arxiv/cs.CR,arxiv/cs.CR
+wikipedia:39145,wikipedia,wikipedia/Operas,wikipedia/Operas,wikipedia/Operas
+wikipedia:56438,wikipedia,wikipedia/Operas,wikipedia/Operas,wikipedia/Operas
+arxiv:2611.17318v1,arxiv,arxiv/cs.CV,arxiv/cs.CV,arxiv/cs.CV
+arxiv:2611.16297v1,arxiv,arxiv/cs.RO,arxiv/cs.RO,arxiv/cs.RO
+wikipedia:29539307,wikipedia,wikipedia/Programming languages,wikipedia/Programming languages,wikipedia/Programming languages
+pubmed:41979582,pubmed,pubmed/Cardiovascular Diseases,pubmed/Cardiovascular Diseases,pubmed/Cardiovascular Diseases
+wikipedia:508401,wikipedia,wikipedia/Programming languages,wikipedia/Programming languages,wikipedia/Programming languages
+arxiv:2611.17199v1,arxiv,arxiv/cs.CV,arxiv/cs.LG,arxiv/cs.LG
+arxiv:2611.16375v1,arxiv,arxiv/cs.LG,arxiv/cs.CL,arxiv/cs.CL
+arxiv:2611.16895v1,arxiv,arxiv/cs.CL,arxiv/cs.CL,arxiv/cs.CL
+pubmed:42155344,pubmed,pubmed/Respiratory Tract Diseases,pubmed/Respiratory Tract Diseases,pubmed/Respiratory Tract Diseases
+arxiv:2611.15659v1,arxiv,arxiv/cs.RO,arxiv/cs.RO,arxiv/cs.RO
+arxiv:2611.15490v1,arxiv,arxiv/cs.RO,arxiv/cs.RO,arxiv/cs.RO
+pubmed:42359954,pubmed,pubmed/Neoplasms,pubmed/Neoplasms,pubmed/Neoplasms
+arxiv:2611.17128v1,arxiv,arxiv/cs.CL,arxiv/cs.CL,arxiv/cs.CL
+pubmed:42336590,pubmed,pubmed/Respiratory Tract Diseases,pubmed/Respiratory Tract Diseases,pubmed/Respiratory Tract Diseases
+wikipedia:24580536,wikipedia,wikipedia/Chemical elements,wikipedia/Chemical elements,wikipedia/Chemical elements
+pubmed:42728899,pubmed,pubmed/Neoplasms,pubmed/Neoplasms,pubmed/Neoplasms
+wikipedia:17161689,wikipedia,wikipedia/Mountains of Switzerland,wikipedia/Mountains of Switzerland,wikipedia/Mountains of Switzerland
+wikipedia:4194,wikipedia,wikipedia/Chemical elements,wikipedia/Chemical elements,wikipedia/Chemical elements
+wikipedia:5404706,wikipedia,wikipedia/Programming languages,wikipedia/Programming languages,wikipedia/Programming languages
+pubmed:42006248,pubmed,pubmed/Respiratory Tract Diseases,pubmed/Respiratory Tract Diseases,pubmed/Respiratory Tract Diseases
+wikipedia:51797637,wikipedia,wikipedia/Programming languages,wikipedia/Programming languages,wikipedia/Programming languages
+wikipedia:5668,wikipedia,wikipedia/Chemical elements,wikipedia/Chemical elements,wikipedia/Chemical elements
+pubmed:42234876,pubmed,pubmed/Diabetes Mellitus,pubmed/Cardiovascular Diseases,pubmed/Diabetes Mellitus
+wikipedia:2977619,wikipedia,wikipedia/Operas,wikipedia/Operas,wikipedia/Operas
+wikipedia:12241,wikipedia,wikipedia/Chemical elements,wikipedia/Chemical elements,wikipedia/Chemical elements
+arxiv:2611.15928v1,arxiv,arxiv/cs.RO,arxiv/cs.RO,arxiv/cs.RO
+wikipedia:2082369,wikipedia,wikipedia/Mammals of Europe,wikipedia/Mammals of Europe,wikipedia/Mammals of Europe
+wikipedia:77473,wikipedia,wikipedia/Chemical elements,wikipedia/Chemical elements,wikipedia/Chemical elements
+pubmed:42006245,pubmed,pubmed/Respiratory Tract Diseases,pubmed/Respiratory Tract Diseases,pubmed/Respiratory Tract Diseases
+pubmed:42374683,pubmed,pubmed/Respiratory Tract Diseases,pubmed/Respiratory Tract Diseases,pubmed/Respiratory Tract Diseases
+pubmed:42544424,pubmed,pubmed/Cardiovascular Diseases,pubmed/Cardiovascular Diseases,pubmed/Cardiovascular Diseases
+wikipedia:21275,wikipedia,wikipedia/Chemical elements,wikipedia/Chemical elements,wikipedia/Chemical elements
+arxiv:2611.16093v1,arxiv,arxiv/cs.LG,arxiv/cs.CV,arxiv/cs.CV
+pubmed:41939519,pubmed,pubmed/Diabetes Mellitus,pubmed/Diabetes Mellitus,pubmed/Diabetes Mellitus
+arxiv:2611.14227v1,arxiv,arxiv/cs.CR,arxiv/cs.CR,arxiv/cs.CR
+wikipedia:28172970,wikipedia,wikipedia/Operas,wikipedia/Operas,wikipedia/Operas
+arxiv:2611.17294v1,arxiv,arxiv/cs.LG,arxiv/cs.CR,arxiv/cs.CR
+arxiv:2611.17159v1,arxiv,arxiv/cs.RO,arxiv/cs.RO,arxiv/cs.RO
+arxiv:2611.17240v1,arxiv,arxiv/cs.CV,arxiv/cs.CV,arxiv/cs.CV
+pubmed:42299889,pubmed,pubmed/Cardiovascular Diseases,pubmed/Cardiovascular Diseases,pubmed/Cardiovascular Diseases
+pubmed:42968569,pubmed,pubmed/Respiratory Tract Diseases,pubmed/Mental Disorders,pubmed/Mental Disorders
+arxiv:2611.16736v1,arxiv,arxiv/cs.LG,arxiv/cs.LG,arxiv/cs.LG
+wikipedia:18092283,wikipedia,wikipedia/Mountains of Switzerland,wikipedia/Mountains of Switzerland,wikipedia/Mountains of Switzerland
+pubmed:42006240,pubmed,pubmed/Respiratory Tract Diseases,pubmed/Respiratory Tract Diseases,pubmed/Respiratory Tract Diseases
+arxiv:2611.16282v1,arxiv,arxiv/cs.RO,arxiv/cs.RO,arxiv/cs.RO
+wikipedia:14752,wikipedia,wikipedia/Chemical elements,wikipedia/Chemical elements,wikipedia/Chemical elements
+pubmed:42629135,pubmed,pubmed/Mental Disorders,pubmed/Mental Disorders,pubmed/Mental Disorders
+pubmed:42222131,pubmed,pubmed/Mental Disorders,pubmed/Mental Disorders,pubmed/Mental Disorders
+pubmed:42977689,pubmed,pubmed/Mental Disorders,pubmed/Mental Disorders,pubmed/Mental Disorders
+arxiv:2611.15587v1,arxiv,arxiv/cs.CL,arxiv/cs.CL,arxiv/cs.CL
+arxiv:2611.15267v1,arxiv,arxiv/cs.CL,arxiv/cs.CL,arxiv/cs.CL
+arxiv:2611.14828v1,arxiv,arxiv/cs.CL,arxiv/cs.CL,arxiv/cs.CL
+arxiv:2611.16693v1,arxiv,arxiv/cs.CR,arxiv/cs.CR,arxiv/cs.CR
+pubmed:42658157,pubmed,pubmed/Neoplasms,pubmed/Neoplasms,pubmed/Neoplasms
+wikipedia:354442,wikipedia,wikipedia/Operas,wikipedia/Operas,wikipedia/Operas
+wikipedia:67236658,wikipedia,wikipedia/Operas,wikipedia/Operas,wikipedia/Operas
+arxiv:2611.12760v1,arxiv,arxiv/cs.CR,arxiv/cs.CR,arxiv/cs.LG
+wikipedia:1377046,wikipedia,wikipedia/Programming languages,wikipedia/Programming languages,wikipedia/Programming languages
+pubmed:42376532,pubmed,pubmed/Respiratory Tract Diseases,pubmed/Cardiovascular Diseases,pubmed/Respiratory Tract Diseases
+pubmed:42580304,pubmed,pubmed/Mental Disorders,pubmed/Mental Disorders,pubmed/Mental Disorders
+pubmed:42636863,pubmed,pubmed/Neoplasms,pubmed/Mental Disorders,pubmed/Neoplasms
+pubmed:42847838,pubmed,pubmed/Mental Disorders,pubmed/Mental Disorders,pubmed/Mental Disorders
+arxiv:2611.16451v1,arxiv,arxiv/cs.CV,arxiv/cs.CV,arxiv/cs.CV
+pubmed:41687664,pubmed,pubmed/Diabetes Mellitus,pubmed/Diabetes Mellitus,pubmed/Diabetes Mellitus
+wikipedia:12240,wikipedia,wikipedia/Chemical elements,wikipedia/Chemical elements,wikipedia/Chemical elements
+pubmed:42968576,pubmed,pubmed/Mental Disorders,pubmed/Mental Disorders,pubmed/Mental Disorders
+wikipedia:13256,wikipedia,wikipedia/Chemical elements,wikipedia/Chemical elements,wikipedia/Chemical elements
+pubmed:42562963,pubmed,pubmed/Neoplasms,pubmed/Neoplasms,pubmed/Neoplasms
+arxiv:2611.16069v1,arxiv,arxiv/cs.LG,arxiv/cs.CL,arxiv/cs.CL
+arxiv:2611.16399v1,arxiv,arxiv/cs.CL,arxiv/cs.CL,arxiv/cs.CL
+pubmed:42640986,pubmed,pubmed/Mental Disorders,pubmed/Mental Disorders,pubmed/Mental Disorders
+wikipedia:11511046,wikipedia,wikipedia/Mountains of Switzerland,wikipedia/Mountains of Switzerland,wikipedia/Mountains of Switzerland
+pubmed:42307929,pubmed,pubmed/Cardiovascular Diseases,pubmed/Cardiovascular Diseases,pubmed/Cardiovascular Diseases
+arxiv:2611.16224v1,arxiv,arxiv/cs.CV,arxiv/cs.CV,arxiv/cs.LG

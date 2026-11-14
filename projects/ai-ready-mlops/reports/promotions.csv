@@ -1,0 +1,2 @@
+id,experiment_name,from_run_id,to_run_id,promoted_by,reason,metrics_at_promotion,promoted_at
+1,bls-unemployment-forecast,,1,initial_gate,lowest time-series CV MAE,"{""cv_mae"": 0.13229819044685384, ""persistence_cv_mae_same_rows"": 0.08723404255319152}",2026-11-14T17:21:33.962619+00:00

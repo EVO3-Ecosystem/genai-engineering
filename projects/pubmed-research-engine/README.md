@@ -4,8 +4,8 @@
 
 **Dataset:**
 - [NCBI E-utilities API](https://www.ncbi.nlm.nih.gov/books/NBK25500/) — PubMed search and retrieval
-- **Coverage:** 500 abstracts from machine learning research in biomedicine
-- **Fields:** PMID, title, abstract, journal, year, authors, MeSH terms, author count
+- **Coverage:** 500 PubMed articles with abstracts matching "machine learning", sampled evenly over the last ~6 months (see *Sampling rule* below)
+- **Fields:** PMID, title, abstract, journal, year, month, pub_date, authors, MeSH terms, author count, DOI, fetched_at
 
 **Objective:** Build a research engine that demonstrates PubMed data extraction, medical text NLP, journal impact analysis, and MeSH term classification — serving as a template for biomedical literature mining pipelines.
 
@@ -23,39 +23,42 @@
 - **Academic institutions:** Research trend tracking and collaboration network mapping
 - **Healthcare AI:** Training data curation for medical NLP models
 
+**Sampling rule:** six consecutive 30-day publication-date windows ending on the fetch date, one `esearch` per window, equal quota per window (500 / 6, remainder to the earliest windows), newest first within the window (4x oversampled candidates), with at most 5% of records (25) from any single journal. Shortfalls from a window or the journal cap are filled from unused candidates of other windows under the same cap. Nothing is padded; the fetcher exits 1 if fewer than 80% of the records arrive.
+
 ---
 
-## 📊 Key Figures
+## Key Figures
+
+All numbers below are computed from `data/pubmed_abstracts.csv` and `reports/metrics.json` (fetched 2026-11-14 UTC, 500 records, publication dates 2026-05-20 to 2026-11-13). Re-run `python src/fetch_pubmed.py && python src/generate_figures.py` to refresh them.
 
 ![Publication Timeline](figures/publication_timeline.png)
-*500 articles span 2025–2026, with peak volume in 2026 (497 articles) — reflecting the recent surge in machine learning applications in biomedical research.*
+*Records per publication month: 10 (2026-05), 93, 80, 101, 76, 120 (2026-10) and 20 (2026-11, partial). Each of six 30-day search windows contributes about 83 records; calendar months differ slightly from the windows.*
 
 ![Journal Distribution](figures/journal_distribution.png)
-*Scientific Reports leads with 50 articles (10%), followed by PLOS ONE (26) and Frontiers journals. The distribution spans 200+ unique journals, indicating broad interdisciplinary adoption.*
+*149 unique journals. No journal exceeds the 5% cap (25 records): Spectrochimica Acta Part A, Neural Networks and Talanta each reach it.*
 
 ![Abstract Length](figures/abstract_length_distribution.png)
-*Median abstract length of 1,701 characters — consistent with PubMed's structured abstract format (Background/Methods/Results/Conclusion). The tight distribution around the median indicates standardized journal formatting.*
+*Median abstract length is 1,816 characters.*
 
 ![Author Count](figures/author_count_distribution.png)
-*Median 6 authors per article with a right-skewed distribution — biomedical research is highly collaborative, with some consortium papers reaching 20+ authors. Peak at 4–6 authors reflects typical research group sizes.*
+*Median 6 authors per article.*
 
 ![MeSH Terms](figures/mesh_terms.png)
-*"Humans" dominates (116 occurrences, 23.2%) — reflecting clinical focus. "Algorithms" (78), "Machine Learning" (60), and "Neural Networks" (42) confirm the query's technical orientation. "Diagnosis" and "Therapeutics" show translational intent.*
+*420 of 500 records carry MeSH headings. Top terms: Humans (313), Machine Learning (166), Female (100), Male (85), Deep Learning (70).*
 
 ![Title Keywords](figures/title_keywords.png)
-*"Prediction" (53) and "deep" (48) lead — signaling the predictive modeling and deep learning emphasis in current biomedical ML research. "Risk" (37) and "cancer" (29) reflect high-impact clinical application domains.*
+*Most frequent title keywords (after stop-word removal): multi (59), detection (46), framework (34), aware (34), prediction (33).*
 
 ---
 
 **Files:**
-- `notebooks/` — Analysis notebooks
-- `src/fetch_pubmed.py` — Live data fetch from NCBI E-utilities
-- `src/generate_figures.py` — Figure generation
-- `src/dashboard.py` — Interactive Streamlit dashboard
-- `data/pubmed_abstracts.csv` — 500 real biomedical abstracts
-- `figures/` — Generated visualizations
-
-**Status:** ✅ Complete
+- `src/fetch_pubmed.py` - live fetch from NCBI E-utilities (`--dry-run`, `--max-results`; exits 1 on too few results; honors `NCBI_API_KEY`)
+- `src/generate_figures.py` - figure generation
+- `src/dashboard.py` - interactive Streamlit dashboard
+- `data/pubmed_abstracts.csv` - 500 real PubMed records (see `DATA_SOURCES.md`)
+- `reports/metrics.json` - record count, query, fetch time, date range
+- `tests/` - data-contract tests and an efetch XML parser test on a real fixture
+- `figures/` - generated visualizations
 
 ---
 

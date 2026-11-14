@@ -1,9 +1,9 @@
-import pandas as pd
-import matplotlib.pyplot as plt
-import seaborn as sns
-import numpy as np
-from datetime import datetime
 import os
+from datetime import datetime, timezone
+
+import matplotlib.pyplot as plt
+import pandas as pd
+import seaborn as sns
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -116,5 +116,5 @@ plt.savefig(get_path('figures', 'geographic_spread.png'), dpi=150, bbox_inches='
 plt.close()
 print(f'6. Single-site: {(df["locations"] == 1).sum()}, Multi-site: {(df["locations"] > 1).sum()}, Max sites: {df["locations"].max()}')
 
-print(f'\nAll figures saved to ../figures/')
-print(f'Fetch date: {datetime.now().isoformat()}')
+print('\nAll figures saved to ../figures/')
+print(f'Fetch date: {datetime.now(timezone.utc).isoformat()}')

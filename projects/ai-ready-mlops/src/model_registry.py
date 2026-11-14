@@ -12,19 +12,18 @@ Zero external MLflow server needed. This module provides:
 Usage:
     from src.model_registry import ModelRegistry
     reg = ModelRegistry("data/registry.db")
-    run_id = reg.start_run("census-demographics", {"n_estimators": 100})
-    reg.log_metric(run_id, "accuracy", 0.87)
-    reg.save_model(run_id, model_obj, "census_classifier.pkl")
+    run_id = reg.start_run("bls-unemployment-forecast", "ridge", {"alpha": 1.0})
+    reg.log_metric(run_id, "cv_mae", measured_mae)
+    reg.save_model(run_id, model_obj, "model.pkl")
     reg.set_tag(run_id, "stage", "production")
 """
 
-import sqlite3
 import json
 import pickle
-import hashlib
+import sqlite3
+from datetime import datetime, timezone
 from pathlib import Path
-from datetime import datetime
-from typing import Any, Dict, List, Optional
+from typing import Any
 
 
 class ModelRegistry:
@@ -34,7 +33,7 @@ class ModelRegistry:
         self.db_path = Path(db_path)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self.artifact_dir = self.db_path.parent / "models"
-        self.artifact_dir.mkdir(exist_ok=True)
+        self.artifact_dir.mkdir(parents=True, exist_ok=True)
         self._init_db()
 
     def _init_db(self) -> None:
@@ -95,7 +94,7 @@ class ModelRegistry:
             row = cur.fetchone()
             if row:
                 return row[0]
-            now = datetime.utcnow().isoformat()
+            now = datetime.now(timezone.utc).isoformat()
             cur = conn.execute(
                 "INSERT INTO experiments (name, created_at) VALUES (?, ?)",
                 (name, now)
@@ -103,7 +102,7 @@ class ModelRegistry:
             conn.commit()
             return cur.lastrowid
 
-    def list_experiments(self) -> List[Dict[str, Any]]:
+    def list_experiments(self) -> list[dict[str, Any]]:
         with sqlite3.connect(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             rows = conn.execute("SELECT * FROM experiments ORDER BY created_at DESC")
@@ -115,13 +114,13 @@ class ModelRegistry:
         self,
         experiment_name: str,
         model_name: str,
-        params: Optional[Dict[str, Any]] = None,
-        run_name: Optional[str] = None,
+        params: dict[str, Any] | None = None,
+        run_name: str | None = None,
     ) -> int:
         """Start a new run. Returns run_id. Auto-increments version."""
         exp_id = self.get_or_create_experiment(experiment_name)
         version = self._next_version(experiment_name, model_name)
-        now = datetime.utcnow().isoformat()
+        now = datetime.now(timezone.utc).isoformat()
         params_json = json.dumps(params or {})
         with sqlite3.connect(self.db_path) as conn:
             cur = conn.execute(
@@ -149,7 +148,7 @@ class ModelRegistry:
         return ".".join(str(p) for p in parts)
 
     def log_metric(self, run_id: int, metric_name: str, value: float) -> None:
-        now = datetime.utcnow().isoformat()
+        now = datetime.now(timezone.utc).isoformat()
         with sqlite3.connect(self.db_path) as conn:
             conn.execute(
                 "INSERT INTO metrics (run_id, metric_name, value, timestamp) VALUES (?, ?, ?, ?)",
@@ -157,7 +156,7 @@ class ModelRegistry:
             )
             conn.commit()
 
-    def log_metrics(self, run_id: int, metrics: Dict[str, float]) -> None:
+    def log_metrics(self, run_id: int, metrics: dict[str, float]) -> None:
         for k, v in metrics.items():
             self.log_metric(run_id, k, v)
 
@@ -169,7 +168,7 @@ class ModelRegistry:
             )
             conn.commit()
 
-    def get_run(self, run_id: int) -> Optional[Dict[str, Any]]:
+    def get_run(self, run_id: int) -> dict[str, Any] | None:
         with sqlite3.connect(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             cur = conn.execute("SELECT * FROM runs WHERE id = ?", (run_id,))
@@ -186,7 +185,7 @@ class ModelRegistry:
             run["tags"] = {r["tag_key"]: r["tag_value"] for r in tcur.fetchall()}
             return run
 
-    def list_runs(self, experiment_name: Optional[str] = None) -> List[Dict[str, Any]]:
+    def list_runs(self, experiment_name: str | None = None) -> list[dict[str, Any]]:
         with sqlite3.connect(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             if experiment_name:
@@ -205,7 +204,7 @@ class ModelRegistry:
                 results.append(run)
             return results
 
-    def get_best_run(self, experiment_name: str, metric: str = "accuracy", mode: str = "max") -> Optional[Dict[str, Any]]:
+    def get_best_run(self, experiment_name: str, metric: str = "cv_mae", mode: str = "min") -> dict[str, Any] | None:
         """Get the run with best metric value."""
         order = "DESC" if mode == "max" else "ASC"
         with sqlite3.connect(self.db_path) as conn:
@@ -256,20 +255,20 @@ class ModelRegistry:
         with open(path, "rb") as f:
             return pickle.load(f)
 
-    def save_json(self, run_id: int, data: Dict[str, Any], filename: str) -> str:
+    def save_json(self, run_id: int, data: dict[str, Any], filename: str) -> str:
         path = self._artifact_path(run_id, filename)
         with open(path, "w") as f:
             json.dump(data, f, indent=2)
         return str(path)
 
-    def load_json(self, run_id: int, filename: str) -> Dict[str, Any]:
+    def load_json(self, run_id: int, filename: str) -> dict[str, Any]:
         path = self._artifact_path(run_id, filename)
         with open(path, "r") as f:
             return json.load(f)
 
     # ── Deployment & Promotion ───────────────────────────────────────────
 
-    def get_production_run(self, experiment_name: str) -> Optional[Dict[str, Any]]:
+    def get_production_run(self, experiment_name: str) -> dict[str, Any] | None:
         """Get the run currently tagged as 'production' for an experiment."""
         with sqlite3.connect(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
@@ -296,7 +295,7 @@ class ModelRegistry:
         reason: str = "",
     ) -> None:
         """Promote a run to production. Demotes previous production run."""
-        now = datetime.utcnow().isoformat()
+        now = datetime.now(timezone.utc).isoformat()
         # Get current production run
         prev = self.get_production_run(experiment_name)
         prev_id = prev["id"] if prev else None
@@ -324,7 +323,7 @@ class ModelRegistry:
         """Rollback production to a previous run."""
         self.promote(experiment_name, to_run_id, promoted_by="rollback", reason=reason)
 
-    def get_promotion_history(self, experiment_name: str) -> List[Dict[str, Any]]:
+    def get_promotion_history(self, experiment_name: str) -> list[dict[str, Any]]:
         with sqlite3.connect(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             rows = conn.execute(
@@ -332,26 +331,3 @@ class ModelRegistry:
                 (experiment_name,),
             )
             return [dict(r) for r in rows.fetchall()]
-
-
-# ── CLI Demo ───────────────────────────────────────────────────────────
-
-if __name__ == "__main__":
-    print("🗄️  Model Registry Demo")
-    reg = ModelRegistry("data/registry.db")
-
-    # Demo: census experiment
-    exp = "census-demographics"
-    rid = reg.start_run(exp, "census_classifier", {"n_estimators": 100, "max_depth": 10})
-    print(f"Started run {rid} for {exp}")
-    reg.log_metrics(rid, {"accuracy": 0.87, "f1": 0.84, "latency_ms": 45.2})
-    reg.set_tag(rid, "stage", "production")
-    print(f"Run details: {reg.get_run(rid)}")
-
-    # Best run query
-    best = reg.get_best_run(exp, metric="accuracy")
-    print(f"Best run: {best['version']} with accuracy={best['metrics'].get('accuracy')}")
-
-    # List experiments
-    print(f"Experiments: {[e['name'] for e in reg.list_experiments()]}")
-    print("Registry demo complete.")

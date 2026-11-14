@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+message: "If you use this repository, please cite it as below."
+title: "genai-engineering"
+type: software
+authors:
+  - family-names: Napier
+    given-names: Sierra
+license: MIT
+repository-code: "https://github.com/snapaiarchitect/genai-engineering"
+url: "https://github.com/snapaiarchitect/genai-engineering"
+version: 0.1.0
+date-released: 2026-11-14

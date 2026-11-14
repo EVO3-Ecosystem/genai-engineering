@@ -2,11 +2,12 @@
 Standardized plotting engine for all sierra-genai-engineering projects.
 Consistent styling, fonts, colors, and export paths.
 """
+import logging
 import os
+from typing import Any
+
 import matplotlib.pyplot as plt
 import seaborn as sns
-from typing import Optional, Tuple, Dict, Any
-import logging
 
 logger = logging.getLogger("genai_plots")
 
@@ -58,10 +59,10 @@ def save_figure(
     fig: plt.Figure,
     filename: str,
     project_root: str,
-    formats: Tuple[str, ...] = ("png",),
+    formats: tuple[str, ...] = ("png",),
     bbox_inches: str = "tight",
     pad_inches: float = 0.2,
-) -> Dict[str, str]:
+) -> dict[str, str]:
     """
     Save a matplotlib figure to the project's figures/ directory.
     Returns a dict mapping format to saved path.
@@ -81,12 +82,12 @@ def save_figure(
 
 
 def plot_horizontal_bar(
-    data: Dict[str, Any],
+    data: dict[str, Any],
     title: str,
     xlabel: str = "Count",
     ylabel: str = "",
     color: str = PALETTE[0],
-    figsize: Tuple[int, int] = (10, 6),
+    figsize: tuple[int, int] = (10, 6),
 ) -> plt.Figure:
     """Create a standardized horizontal bar chart."""
     fig, ax = plt.subplots(figsize=figsize)
@@ -122,7 +123,7 @@ def plot_timeline(
     xlabel: str = "Date",
     ylabel: str = "Count",
     color: str = PALETTE[0],
-    figsize: Tuple[int, int] = (12, 6),
+    figsize: tuple[int, int] = (12, 6),
 ) -> plt.Figure:
     """Create a standardized timeline / time-series chart."""
     fig, ax = plt.subplots(figsize=figsize)
@@ -137,9 +138,9 @@ def plot_timeline(
 
 
 def plot_pie(
-    data: Dict[str, Any],
+    data: dict[str, Any],
     title: str,
-    figsize: Tuple[int, int] = (8, 8),
+    figsize: tuple[int, int] = (8, 8),
 ) -> plt.Figure:
     """Create a standardized pie chart."""
     fig, ax = plt.subplots(figsize=figsize)
@@ -147,7 +148,7 @@ def plot_pie(
     values = list(data.values())
     colors = PALETTE[: len(labels)]
 
-    wedges, texts, autotexts = ax.pie(
+    _wedges, _texts, autotexts = ax.pie(
         values,
         labels=labels,
         autopct="%1.1f%%",

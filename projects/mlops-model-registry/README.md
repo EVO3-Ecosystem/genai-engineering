@@ -5,7 +5,7 @@
 **Dataset:**
 - [U.S. Census ACS API](https://www.census.gov/data/developers/data-sets/acs-5year.html) — American Community Survey 5-Year Estimates
 - **Coverage:** 3,222 U.S. counties with demographic and economic features
-- **Features:** Population, college attainment rate, labor force participation, median rent, commute time, homeownership rate
+- **Features:** Population, bachelor's-or-higher rate, labor force participation, median rent, mean commute time, homeownership rate
 - **Target:** Median household income (regression)
 
 **Objective:** Build a reproducible MLOps pipeline that demonstrates model registry, automated drift detection, A/B testing, and performance monitoring on real government data.
@@ -27,19 +27,21 @@
 
 ---
 
-## 📊 Key Figures
+## Key Figures
+
+All numbers are computed by `src/train_model.py` and `src/generate_figures.py` and stored in `reports/metrics.json` (ACS 2024 5-year, 3,214 counties modeled, 643 held out).
 
 ![Registry Versions](figures/01_registry_versions.png)
-*Model registry comparison — Random Forest v1 outperforms Ridge v1 with 29% lower RMSE ($8,911 vs $12,523) and 46% higher R² (0.756 vs 0.518).*
+*random_forest_v1 has 3% lower RMSE than ridge_v1 ($7,605 vs $7,875; R2 0.838 vs 0.826) on 643 held-out counties, ACS 2024 5-year.*
 
 ![Drift Detection](figures/02_drift_detection.png)
-*Population Stability Index across all features shows PSI < 0.1 (green) — indicating stable data distributions between random batch splits. Production threshold: >0.25 triggers retraining alert.*
+*PSI between the train and held-out splits is below 0.1 for every feature (max 0.029), as expected for a random split. It is a baseline for the mechanism, not evidence of real-world drift. Alert thresholds: >0.1 watch, >0.25 retrain.*
 
 ![A/B Testing](figures/03_ab_testing.png)
-*A/B test on 10% holdout — Random Forest shows tighter prediction clustering around the diagonal and lower MAE ($6,426 vs $8,646). Error distribution confirms statistical significance of performance gap.*
+*Both models scored on the same held-out counties: MAE $5,567 (Random Forest) vs $5,748 (Ridge).*
 
 ![Monitoring Overview](figures/04_monitoring_overview.png)
-*Four-panel monitoring dashboard: (top-left) Feature importance shows median rent dominates predictions; (top-right) Residuals centered near zero with slight positive skew; (bottom-left) Income distribution right-skewed with median ~$55K; (bottom-right) Simulated 4-week performance tracking showing RMSE decline and R² improvement.*
+*Feature importance (top: median_rent), residuals, income distribution (median $65,356) and error by county population quintile, all computed from the real data.*
 
 ---
 
@@ -51,11 +53,13 @@
 - `src/drift_detector.py` — PSI-based drift detection
 - `src/ab_test.py` — A/B testing framework
 - `src/monitor.py` — Performance monitoring
-- `data/acs_county_data.csv` — 3,222 real county records
-- `models/` — Versioned model artifacts and metadata
+- `data/acs_county_data.csv` — 3,222 real county records (see reports/metrics.json)
+- `models/` — Registry manifest, per-model metadata and model cards (`models/model_cards/`). Binaries are not committed: `python src/train_model.py` reproduces them into gitignored `artifacts/`
+- `reports/metrics.json` — Counts, vintage, endpoint and metrics from the last run
+- `DATA_SOURCES.md` — Endpoint, route, fetch date and data-quality notes
 - `figures/` — Generated visualizations
 
-**Status:** ✅ Complete
+**Status:** Complete. Reproduce: `python src/fetch_acs_data.py && python src/train_model.py && python src/generate_figures.py`.
 
 ---
 

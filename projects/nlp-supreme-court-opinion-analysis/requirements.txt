@@ -1,0 +1,8 @@
+courtlistener-api-client==1.3.0
+requests
+pandas
+numpy
+matplotlib
+seaborn
+pytest
+streamlit

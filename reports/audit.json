@@ -1,0 +1,25 @@
+{
+  "projects": {
+    "llm-document-classification": {
+      "gates": {
+        "G1 data": true,
+        "G2 numbers": true,
+        "G3 figures": true,
+        "G4 docs": true,
+        "G5 license": true,
+        "G6 indexed": true,
+        "G7 tests": true,
+        "G8 app": true,
+        "G9 refresh": true,
+        "G10 clean": true
+      },
+      "reasons": {},
+      "score": 10
+    }
+  },
+  "summary": {
+    "n_projects": 1,
+    "gates_passed": 10,
+    "gates_total": 10
+  }
+}

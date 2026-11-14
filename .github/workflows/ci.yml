@@ -1,0 +1,49 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: Install dependencies
+        run: |
+          # CPU-only torch: the default build pulls ~3 GB of CUDA wheels and fills the runner disk
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt
+          # every project pins its own dependencies (e.g. courtlistener-api-client)
+          for req in projects/*/requirements.txt; do
+            [ -f "$req" ] && pip install -r "$req"
+          done
+          pip install pytest ruff==0.17.5
+      - name: Lint (new code only; legacy code is not linted)
+        run: |
+          targets=""
+          for d in scripts tests src; do [ -d "$d" ] && targets="$targets $d"; done
+          if [ -n "$targets" ]; then ruff check $targets; else echo "no lint targets"; fi
+      - name: Cache Hugging Face models
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-${{ hashFiles('projects/rag-knowledge-base/src/config.py') }}
+      - name: Build RAG index (the eval reproducibility test needs it; no silent skip)
+        run: python projects/rag-knowledge-base/src/build_index.py
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+      - name: Test
+        run: pytest
+      - name: Test repo tooling (rate.py, run_refresh.py)
+        run: pytest -q scripts
+      - name: README numbers are generated from metrics (not typed)
+        run: python scripts/render_readme.py --check
+      - name: Relative links and images resolve
+        run: python scripts/check_links.py

@@ -10,10 +10,8 @@ Usage:
 import argparse
 import json
 from pathlib import Path
-from datetime import datetime
 
 from src.model_registry import ModelRegistry
-
 
 BASE = Path(__file__).parent.parent
 DATA_DIR = BASE / "data"
@@ -70,7 +68,7 @@ def status(experiment_name: str):
     print(f"   Tags: {json.dumps(prod.get('tags', {}), indent=4)}")
 
     history = reg.get_promotion_history(experiment_name)
-    print(f"\n   Recent promotions:")
+    print("\n   Recent promotions:")
     for h in history[:5]:
         print(f"     {h['promoted_at']}: → run {h['to_run_id']} by {h['promoted_by']}")
 

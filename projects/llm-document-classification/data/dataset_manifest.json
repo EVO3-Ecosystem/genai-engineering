@@ -1,0 +1,64 @@
+{
+  "total_documents": 1200,
+  "fetched_at_utc": "2026-11-14T19:48:54Z",
+  "per_class_target": 80,
+  "by_source": {
+    "arxiv": 400,
+    "pubmed": 400,
+    "wikipedia": 400
+  },
+  "by_label": {
+    "arxiv/cs.CL": 80,
+    "arxiv/cs.CR": 80,
+    "arxiv/cs.CV": 80,
+    "arxiv/cs.LG": 80,
+    "arxiv/cs.RO": 80,
+    "pubmed/Cardiovascular Diseases": 80,
+    "pubmed/Diabetes Mellitus": 80,
+    "pubmed/Mental Disorders": 80,
+    "pubmed/Neoplasms": 80,
+    "pubmed/Respiratory Tract Diseases": 80,
+    "wikipedia/Chemical elements": 80,
+    "wikipedia/Mammals of Europe": 80,
+    "wikipedia/Mountains of Switzerland": 80,
+    "wikipedia/Operas": 80,
+    "wikipedia/Programming languages": 80
+  },
+  "endpoints": {
+    "arxiv": "https://export.arxiv.org/api/query",
+    "pubmed": [
+      "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi",
+      "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/efetch.fcgi"
+    ],
+    "wikipedia": "https://en.wikipedia.org/w/api.php"
+  },
+  "queries": {
+    "arxiv": [
+      "cat:cs.CL (kept only when arxiv:primary_category == cs.CL)",
+      "cat:cs.CV (kept only when arxiv:primary_category == cs.CV)",
+      "cat:cs.LG (kept only when arxiv:primary_category == cs.LG)",
+      "cat:cs.RO (kept only when arxiv:primary_category == cs.RO)",
+      "cat:cs.CR (kept only when arxiv:primary_category == cs.CR)"
+    ],
+    "pubmed": [
+      "\"Neoplasms\"[MeSH Major Topic] AND hasabstract AND english, pdat 2023/01/01-2025/12/31",
+      "\"Cardiovascular Diseases\"[MeSH Major Topic] AND hasabstract AND english, pdat 2023/01/01-2025/12/31",
+      "\"Diabetes Mellitus\"[MeSH Major Topic] AND hasabstract AND english, pdat 2023/01/01-2025/12/31",
+      "\"Mental Disorders\"[MeSH Major Topic] AND hasabstract AND english, pdat 2023/01/01-2025/12/31",
+      "\"Respiratory Tract Diseases\"[MeSH Major Topic] AND hasabstract AND english, pdat 2023/01/01-2025/12/31"
+    ],
+    "wikipedia": [
+      "list=categorymembers Category:Programming languages",
+      "list=categorymembers Category:Chemical elements",
+      "list=categorymembers Category:Mountains of Switzerland",
+      "list=categorymembers Category:Operas",
+      "list=categorymembers Category:Mammals of Europe"
+    ]
+  },
+  "label_rules": {
+    "arxiv": "arxiv:primary_category of the entry",
+    "pubmed": "MeSH major-topic subtree whose query returned the PMID; PMIDs matching >1 group are dropped",
+    "wikipedia": "direct member of a fixed Wikipedia category"
+  },
+  "sha256": "5638f20bc32d05a19aefc5de52667ae73bdd417e8581bcbbac78c35bb272a9de"
+}
