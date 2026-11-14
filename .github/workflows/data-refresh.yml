@@ -27,7 +27,7 @@ concurrency:
 jobs:
   refresh:
     runs-on: ubuntu-latest
-    timeout-minutes: 120
+    timeout-minutes: 240
     env:
       CONGRESS_API_KEY: ${{ secrets.CONGRESS_API_KEY }}
       COURTLISTENER_API_TOKEN: ${{ secrets.COURTLISTENER_API_TOKEN }}
@@ -64,7 +64,7 @@ jobs:
       - name: Run all fetchers and regenerate figures
         id: refresh
         continue-on-error: true
-        run: python scripts/run_refresh.py ${{ github.event.inputs.only && format('--only {0}', github.event.inputs.only) || '' }}
+        run: python scripts/run_refresh.py --timeout 5400 ${{ github.event.inputs.only && format('--only {0}', github.event.inputs.only) || '' }}
 
       - name: Data-contract tests
         id: contract

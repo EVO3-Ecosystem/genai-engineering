@@ -93,6 +93,10 @@ def refresh(root: Path, args: argparse.Namespace) -> dict:
             for p in (
                 pdir / "src" / "compute_metrics.py",
                 pdir / "src" / "analyze.py",
+                pdir / "src" / "train_classifier.py",
+                pdir / "src" / "build_index.py",
+                pdir / "evals" / "run_evals.py",
+                pdir / "src" / "render_docs.py",
                 pdir / "generate_figures.py",
                 pdir / "src" / "generate_figures.py",
             )
