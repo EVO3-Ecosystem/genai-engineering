@@ -1,0 +1,20 @@
+{
+  "total_documents": 950,
+  "by_source": {
+    "arxiv": 402,
+    "pubmed": 535,
+    "wikipedia": 13
+  },
+  "by_category": {
+    "financial": 17,
+    "legal": 3,
+    "medical": 535,
+    "scientific": 395
+  },
+  "inputs": [
+    "projects/arxiv-classifier-research-engine/data/arxiv_papers.csv",
+    "projects/pubmed-research-engine/data/pubmed_abstracts.csv",
+    "projects/llm-document-classification/data/sample/demo_100.csv"
+  ],
+  "notes": "Built offline by src/build_dataset.py from real committed records; no synthetic rows. arXiv sibling rows are all labelled 'scientific' (cs.LG/cs.AI/cs.CL); PubMed rows 'medical'; financial/legal rows come only from demo_100.csv."
+}

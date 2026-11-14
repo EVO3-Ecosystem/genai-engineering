@@ -25,7 +25,11 @@ Result = tuple[bool, str]
 
 GENAI_PROJECTS = ["rag-knowledge-base", "llm-document-classification"]
 MULTISTAGE_PROJECTS = ["ai-ready-mlops", "mlops-model-registry"]
-FORBIDDEN_DIRS = ["projects/pubmed-research", "projects/scotus-opinions", "sierra-genai-engineering"]
+FORBIDDEN_DIRS = [
+    "projects/pubmed-research",
+    "projects/scotus-opinions",
+    "sierra-genai-engineering",
+]
 MAKE_TARGETS = ["setup", "test", "lint", "audit", "demo"]
 
 
@@ -34,7 +38,7 @@ class Repo:
 
     def __init__(self, root: Path, today: dt.date | None = None):
         self.root = root
-        self.today = today or dt.date.today()
+        self.today = today or dt.datetime.now(tz=dt.UTC).date()
         self._files: list[str] | None = None
 
     def p(self, rel: str) -> Path:
@@ -61,6 +65,7 @@ class Repo:
                     capture_output=True,
                     text=True,
                     timeout=60,
+                    check=False,
                 )
                 if r.returncode == 0 and r.stdout.strip():
                     out = r.stdout.splitlines()
@@ -70,7 +75,9 @@ class Repo:
                 out = [
                     str(f.relative_to(self.root))
                     for f in self.root.rglob("*")
-                    if f.is_file() and ".git" not in f.parts and "__pycache__" not in f.parts
+                    if f.is_file()
+                    and ".git" not in f.parts
+                    and "__pycache__" not in f.parts
                 ]
             self._files = sorted(f for f in out if (self.root / f).exists())
         return self._files
@@ -79,7 +86,9 @@ class Repo:
         d = self.p("projects")
         if not d.is_dir():
             return []
-        return sorted(x.name for x in d.iterdir() if x.is_dir() and not x.name.startswith("."))
+        return sorted(
+            x.name for x in d.iterdir() if x.is_dir() and not x.name.startswith(".")
+        )
 
     def workflows(self) -> list[str]:
         d = self.p(".github/workflows")
@@ -87,12 +96,23 @@ class Repo:
             return []
         return sorted(x.name for x in d.iterdir() if x.suffix in {".yml", ".yaml"})
 
-    def run(self, cmd: list[str], timeout: int = 600, env_extra: dict[str, str] | None = None):
+    def run(
+        self,
+        cmd: list[str],
+        timeout: int = 600,
+        env_extra: dict[str, str] | None = None,
+    ):
         env = dict(os.environ)
         env["PYTHONDONTWRITEBYTECODE"] = "1"
         env.update(env_extra or {})
         return subprocess.run(
-            cmd, cwd=self.root, capture_output=True, text=True, timeout=timeout, env=env
+            cmd,
+            cwd=self.root,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            env=env,
+            check=False,
         )
 
 
@@ -113,7 +133,10 @@ def c_license_badge(r: Repo) -> Result:
     if not m:
         return False, "README.md has no License-<name> badge"
     if f"{m.group(1)} License" not in r.text("LICENSE"):
-        return False, f"README badge says '{m.group(1)}' but LICENSE does not contain '{m.group(1)} License'"
+        return (
+            False,
+            f"README badge says '{m.group(1)}' but LICENSE does not contain '{m.group(1)} License'",
+        )
     return True, ""
 
 
@@ -130,7 +153,10 @@ def _exists_nonempty(name: str) -> Callable[[Repo], Result]:
 
 def c_ci_pytest(r: Repo) -> Result:
     if not r.exists(".github/workflows/ci.yml"):
-        return False, ".github/workflows/ci.yml missing: add a PR/push workflow that runs pytest"
+        return (
+            False,
+            ".github/workflows/ci.yml missing: add a PR/push workflow that runs pytest",
+        )
     if "pytest" not in r.text(".github/workflows/ci.yml"):
         return False, "ci.yml does not invoke pytest"
     return True, ""
@@ -152,17 +178,29 @@ def c_no_push(r: Repo) -> Result:
 
 
 def c_refresh_pr(r: Repo) -> Result:
-    body = r.text(".github/workflows/data_refresh.yml") or r.text(".github/workflows/data-refresh.yml")
+    body = r.text(".github/workflows/data_refresh.yml") or r.text(
+        ".github/workflows/data-refresh.yml"
+    )
     if not body:
-        return False, "data-refresh workflow missing (data_refresh.yml / data-refresh.yml)"
+        return (
+            False,
+            "data-refresh workflow missing (data_refresh.yml / data-refresh.yml)",
+        )
     if "create-pull-request" not in body:
-        return False, "data refresh workflow does not use peter-evans/create-pull-request"
+        return (
+            False,
+            "data refresh workflow does not use peter-evans/create-pull-request",
+        )
     return True, ""
 
 
 def c_refresh_paths(r: Repo) -> Result:
     name = next(
-        (n for n in ("data_refresh.yml", "data-refresh.yml") if r.exists(f".github/workflows/{n}")),
+        (
+            n
+            for n in ("data_refresh.yml", "data-refresh.yml")
+            if r.exists(f".github/workflows/{n}")
+        ),
         None,
     )
     if not name:
@@ -170,34 +208,56 @@ def c_refresh_paths(r: Repo) -> Result:
     body = r.text(f".github/workflows/{name}")
     paths = sorted(set(re.findall(r"projects/[\w.\-]+/data/[\w.\-/]+", body)))
     if not paths:
-        return False, f"{name} writes no projects/<p>/data/<file> paths (nothing to verify)"
+        return (
+            False,
+            f"{name} writes no projects/<p>/data/<file> paths (nothing to verify)",
+        )
     tracked = set(r.files)
     missing = [p for p in paths if p not in tracked]
     if missing:
-        return False, f"{name} writes paths that are not tracked files: {', '.join(missing)}"
+        return (
+            False,
+            f"{name} writes paths that are not tracked files: {', '.join(missing)}",
+        )
     return True, ""
 
 
 def c_pytest_runs(r: Repo) -> Result:
     try:
-        res = r.run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider"], timeout=600)
+        res = r.run(
+            [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider"],
+            timeout=600,
+        )
     except subprocess.TimeoutExpired:
         return False, "pytest timed out after 600s"
     if res.returncode == 0:
         return True, ""
-    tail = (res.stdout.strip().splitlines() or res.stderr.strip().splitlines() or ["no output"])[-1]
-    hint = " (exit 5 = no tests collected: convert print-style scripts to def test_*)" if res.returncode == 5 else ""
+    tail = (
+        res.stdout.strip().splitlines()
+        or res.stderr.strip().splitlines()
+        or ["no output"]
+    )[-1]
+    hint = (
+        " (exit 5 = no tests collected: convert print-style scripts to def test_*)"
+        if res.returncode == 5
+        else ""
+    )
     return False, f"`python -m pytest -q` exited {res.returncode}: {tail}{hint}"
 
 
 def c_has_pytest_tests(r: Repo) -> Result:
     for f in r.files:
         name = Path(f).name
-        if name.startswith("test_") and name.endswith(".py") and re.search(
-            r"^def test_", r.text(f), re.M
+        if (
+            name.startswith("test_")
+            and name.endswith(".py")
+            and re.search(r"^def test_", r.text(f), re.MULTILINE)
         ):
             return True, ""
-    return False, "no test_*.py defines a top-level `def test_...` (print-style scripts are not pytest)"
+    return (
+        False,
+        "no test_*.py defines a top-level `def test_...` (print-style scripts are not pytest)",
+    )
 
 
 def c_no_dup_projects(r: Repo) -> Result:
@@ -234,7 +294,7 @@ def c_readme_project_count(r: Repo) -> Result:
 
 
 def count_pngs(r: Repo) -> int:
-    pat = re.compile(r"^projects/[^/]+/(?:reports/)?figures/.*\.png$", re.I)
+    pat = re.compile(r"^projects/[^/]+/(?:reports/)?figures/.*\.png$", re.IGNORECASE)
     return sum(1 for f in r.files if pat.match(f))
 
 
@@ -245,7 +305,10 @@ def c_readme_figure_count(r: Repo) -> Result:
     actual = count_pngs(r)
     bad = sorted({c for c in claims if c != actual})
     if bad:
-        return False, f"README claims {bad} figures but projects/*/figures has {actual} PNGs"
+        return (
+            False,
+            f"README claims {bad} figures but projects/*/figures has {actual} PNGs",
+        )
     return True, ""
 
 
@@ -267,13 +330,15 @@ def c_no_inferred(r: Repo) -> Result:
         if f.startswith("scripts/") and f.endswith(".py"):
             if f == "scripts/rate.py" or "/tests/" in f:
                 continue
-            if re.search(r"inferred", r.text(f), re.I):
+            if re.search(r"inferred", r.text(f), re.IGNORECASE):
                 hits.append(f)
         elif re.fullmatch(r"(?:.*/)?10-gate-audit-[^/]*\.md", f):
-            if re.search(r"inferred", r.text(f), re.I):
+            if re.search(r"inferred", r.text(f), re.IGNORECASE):
                 hits.append(f)
     if hits:
-        return False, "'inferred' still present in: " + ", ".join(hits) + " (every gate must be executable)"
+        return False, "'inferred' still present in: " + ", ".join(
+            hits
+        ) + " (every gate must be executable)"
     if not r.exists("scripts/audit.py"):
         return False, "scripts/audit.py missing, so no audit is machine-checked"
     return True, ""
@@ -292,14 +357,20 @@ def c_pyproject(r: Repo) -> Result:
 
 
 def c_uvlock(r: Repo) -> Result:
-    return (True, "") if r.text("uv.lock").strip() else (False, "uv.lock missing or empty: run `uv lock`")
+    return (
+        (True, "")
+        if r.text("uv.lock").strip()
+        else (False, "uv.lock missing or empty: run `uv lock`")
+    )
 
 
 def c_makefile(r: Repo) -> Result:
     body = r.text("Makefile")
     if not body:
         return False, "Makefile missing"
-    missing = [t for t in MAKE_TARGETS if not re.search(rf"^{t}\s*:", body, re.M)]
+    missing = [
+        t for t in MAKE_TARGETS if not re.search(rf"^{t}\s*:", body, re.MULTILINE)
+    ]
     if missing:
         return False, "Makefile lacks targets: " + ", ".join(missing)
     return True, ""
@@ -308,18 +379,26 @@ def c_makefile(r: Repo) -> Result:
 def c_layout_script(r: Repo) -> Result:
     if not r.exists("scripts/check_layout.py"):
         return False, "scripts/check_layout.py missing"
-    res = r.run([sys.executable, "scripts/check_layout.py", "--root", str(r.root)], timeout=120)
+    res = r.run(
+        [sys.executable, "scripts/check_layout.py", "--root", str(r.root)], timeout=120
+    )
     if res.returncode == 0:
         return True, ""
     lines = [ln for ln in res.stdout.splitlines() if ln.startswith("FAIL")]
     sample = "; ".join(ln[5:] for ln in lines[:3])
-    return False, f"check_layout.py exited {res.returncode} ({len(lines)} problems): {sample}"
+    return (
+        False,
+        f"check_layout.py exited {res.returncode} ({len(lines)} problems): {sample}",
+    )
 
 
 def c_no_joblib(r: Repo) -> Result:
     bad = [f for f in r.files if f.endswith(".joblib")]
     if bad:
-        return False, f"{len(bad)} .joblib file(s) in git, e.g. {bad[0]}: move to DVC/release assets"
+        return (
+            False,
+            f"{len(bad)} .joblib file(s) in git, e.g. {bad[0]}: move to DVC/release assets",
+        )
     return True, ""
 
 
@@ -327,7 +406,13 @@ def c_model_cards(r: Repo) -> Result:
     bad = []
     for p in r.projects():
         if r.p(f"projects/{p}/models").is_dir():
-            cards = [f for f in r.files if re.match(rf"projects/{re.escape(p)}/models/model_cards/[^/]+\.md$", f)]
+            cards = [
+                f
+                for f in r.files
+                if re.match(
+                    rf"projects/{re.escape(p)}/models/model_cards/[^/]+\.md$", f
+                )
+            ]
             if not cards:
                 bad.append(p)
     if bad:
@@ -337,11 +422,20 @@ def c_model_cards(r: Repo) -> Result:
 
 def c_ruff(r: Repo) -> Result:
     targets = [t for t in ("scripts", "tests") if r.exists(t)]
-    targets += [f"projects/{p}/src" for p in r.projects() if r.exists(f"projects/{p}/src")]
+    targets += [
+        f"projects/{p}/src" for p in r.projects() if r.exists(f"projects/{p}/src")
+    ]
     if not targets:
-        return False, "nothing to lint: scripts/ tests/ and project src/ are all missing"
+        return (
+            False,
+            "nothing to lint: scripts/ tests/ and project src/ are all missing",
+        )
     exe = shutil.which("ruff")
-    cmd = [exe, "check", *targets] if exe else [sys.executable, "-m", "ruff", "check", *targets]
+    cmd = (
+        [exe, "check", "--output-format", "concise", *targets]
+        if exe
+        else [sys.executable, "-m", "ruff", "check", "--output-format", "concise", *targets]
+    )
     try:
         res = r.run(cmd, timeout=300, env_extra={"RUFF_NO_CACHE": "true"})
     except (OSError, subprocess.SubprocessError):
@@ -359,7 +453,10 @@ def c_governance(r: Repo) -> Result:
     base = "templates/governance"
     pkg = f"{base}/src/datagov/__init__.py"
     if not r.exists(pkg):
-        return False, f"{pkg} missing: governance template needs an importable datagov package"
+        return (
+            False,
+            f"{pkg} missing: governance template needs an importable datagov package",
+        )
     tests = [f for f in r.files if f.startswith(f"{base}/tests/") and f.endswith(".py")]
     if not any(re.search(r"\bdatagov\b", r.text(f)) for f in tests):
         return False, f"no test under {base}/tests/ imports datagov"
@@ -371,7 +468,10 @@ def c_governance(r: Repo) -> Result:
         env_extra={"PYTHONPATH": str(r.p(f"{base}/src"))},
     )
     if res.returncode != 0:
-        return False, "`import datagov` fails with templates/governance/src on PYTHONPATH"
+        return (
+            False,
+            "`import datagov` fails with templates/governance/src on PYTHONPATH",
+        )
     return True, ""
 
 
@@ -410,7 +510,11 @@ def c_genai(proj: str) -> Callable[[Repo], Result]:
 
 def c_adrs(r: Repo) -> Result:
     n = len([f for f in r.files if re.match(r"docs/adr/[^/]+\.md$", f)])
-    return (True, "") if n >= 3 else (False, f"docs/adr/ has {n} ADR file(s); need at least 3")
+    return (
+        (True, "")
+        if n >= 3
+        else (False, f"docs/adr/ has {n} ADR file(s); need at least 3")
+    )
 
 
 def c_mkdocs(r: Repo) -> Result:
@@ -422,11 +526,11 @@ def c_dockerfile(r: Repo) -> Result:
     if not body:
         return False, "Dockerfile missing"
     problems = []
-    if not re.search(r"^USER\s+(?!root\b|0\b)\S+", body, re.M | re.I):
+    if not re.search(r"^USER\s+(?!root\b|0\b)\S+", body, re.MULTILINE | re.IGNORECASE):
         problems.append("no non-root USER")
-    if not re.search(r"^HEALTHCHECK\b", body, re.M | re.I):
+    if not re.search(r"^HEALTHCHECK\b", body, re.MULTILINE | re.IGNORECASE):
         problems.append("no HEALTHCHECK")
-    cmd = re.findall(r"^(?:CMD|ENTRYPOINT)\s+(.*)$", body, re.M)
+    cmd = re.findall(r"^(?:CMD|ENTRYPOINT)\s+(.*)$", body, re.MULTILINE)
     if not cmd:
         problems.append("no CMD/ENTRYPOINT")
     elif any(re.search(r"python\d?\W+(\"\s*,\s*\")?-c\b", c) for c in cmd):
@@ -453,13 +557,23 @@ def c_compose(r: Repo) -> Result:
     for name, svc in services.items():
         svc = svc or {}
         build = svc.get("build")
-        ctx = build if isinstance(build, str) else (build or {}).get("context", ".") if build else None
+        ctx = (
+            build
+            if isinstance(build, str)
+            else (build or {}).get("context", ".")
+            if build
+            else None
+        )
         if build is not None:
             cdir = r.p(str(ctx))
             if not cdir.is_dir():
                 bad.append(f"{name}: build context {ctx} missing")
             else:
-                df = (build or {}).get("dockerfile", "Dockerfile") if isinstance(build, dict) else "Dockerfile"
+                df = (
+                    (build or {}).get("dockerfile", "Dockerfile")
+                    if isinstance(build, dict)
+                    else "Dockerfile"
+                )
                 if not (cdir / df).is_file():
                     bad.append(f"{name}: {df} missing in build context")
         cmd = svc.get("command") or svc.get("entrypoint") or ""
@@ -468,7 +582,9 @@ def c_compose(r: Repo) -> Result:
             if str(tok).endswith(".py") and not r.exists(str(tok)):
                 bad.append(f"{name}: command path {tok} does not exist")
     if bad:
-        return False, "; ".join(bad[:4]) + (f" (+{len(bad) - 4} more)" if len(bad) > 4 else "")
+        return False, "; ".join(bad[:4]) + (
+            f" (+{len(bad) - 4} more)" if len(bad) > 4 else ""
+        )
     return True, ""
 
 
@@ -479,9 +595,14 @@ def c_dvc(proj: str) -> Callable[[Repo], Result]:
             return False, f"{base} does not exist"
         if r.exists(f"{base}/dvc.yaml"):
             return True, ""
-        if re.search(r"dvc:\s*not used because", r.text(f"{base}/README.md"), re.I):
+        if re.search(
+            r"dvc:\s*not used because", r.text(f"{base}/README.md"), re.IGNORECASE
+        ):
             return True, ""
-        return False, f"{base}: add dvc.yaml or a README line 'dvc: not used because ...'"
+        return (
+            False,
+            f"{base}: add dvc.yaml or a README line 'dvc: not used because ...'",
+        )
 
     return check
 
@@ -579,9 +700,11 @@ def rate(root: Path, phase: int, today: dt.date | None = None) -> dict:
             continue
         try:
             ok, reason = fn(repo)
-        except Exception as exc:  # a crashing check is a failing check, never a crash
+        except Exception as exc:  # noqa: BLE001 # a crashing check is a failing check, never a crash
             ok, reason = False, f"check crashed: {type(exc).__name__}: {exc}"
-        results.append({"id": cid, "phase": ph, "passed": bool(ok), "reason": "" if ok else reason})
+        results.append(
+            {"id": cid, "phase": ph, "passed": bool(ok), "reason": "" if ok else reason}
+        )
     passed = sum(1 for x in results if x["passed"])
     total = len(results)
     score = round(1 + 4 * passed / total, 2) if total else 1.0
@@ -614,7 +737,9 @@ def main(argv: list[str] | None = None) -> int:
             print("\nFailing checks:")
             for c in fails:
                 print(f"- {c['id']}: {c['reason']}")
-        print(f"\nPhase {res['phase']} score: {res['score']:.2f} / 5.00  ({res['passed']}/{res['total']} checks)")
+        print(
+            f"\nPhase {res['phase']} score: {res['score']:.2f} / 5.00  ({res['passed']}/{res['total']} checks)"
+        )
     return 0 if res["score"] == 5.0 else 1
 
 

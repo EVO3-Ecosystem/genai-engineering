@@ -2,13 +2,16 @@
   "fetch_date": "2026-05-21T05:52:40.178327",
   "api": "Congress.gov API v3",
   "url": "https://api.congress.gov/v3/bill",
-  "api_key": "DEMO_KEY",
-  "total_records": 496,
-  "congress": 110,
+  "total_records": 62,
   "bill_types": {
-    "HCONRES": 496
+    "HCONRES": 62
   },
   "chambers": {
-    "House": 496
-  }
+    "House": 62
+  },
+  "congresses": [
+    110,
+    111
+  ],
+  "note": "Original 496-row file was 8 repeats of the same 62 rows (pagination bug); de-duplicated to 62 unique rows. Re-fetch not possible (no CONGRESS_API_KEY / no network)."
 }

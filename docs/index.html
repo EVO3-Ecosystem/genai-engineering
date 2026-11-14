@@ -320,19 +320,19 @@
 <section class="hero">
     <div class="container">
         <h1>AI Systems & NLP Engineering</h1>
-        <p class="subtitle">LLM pipelines, retrieval-augmented generation, embedding visualization, and document intelligence on real academic, legal, and biomedical corpora. 9 projects, 43 figures, all real data.</p>
+        <p class="subtitle">LLM pipelines, retrieval-augmented generation, embedding visualization, and document intelligence on real academic, legal, and biomedical corpora. 9 projects, 39 figures, 8,841 records (counted from repo data and metadata files; unverified material is excluded).</p>
         <div class="stats">
             <div class="stat">
                 <div class="stat-number">9</div>
                 <div class="stat-label">Projects</div>
             </div>
             <div class="stat">
-                <div class="stat-number">43</div>
+                <div class="stat-number">39</div>
                 <div class="stat-label">Figures</div>
             </div>
             <div class="stat">
-                <div class="stat-number">10K+</div>
-                <div class="stat-label">Real Records</div>
+                <div class="stat-number">8,841</div>
+                <div class="stat-label">API-Fetched Records</div>
             </div>
         </div>
     </div>
@@ -346,32 +346,26 @@
             <div class="project-card reveal">
                 <span class="tag">Research NLP</span>
                 <h3>arXiv Research Classifier</h3>
-                <p>TF-IDF + Random Forest classification of 2,646 arXiv abstracts across CS categories. Publication timeline analysis, keyword extraction, and category distribution visualization.</p>
-                <div class="meta">2,646 abstracts · 94% accuracy · arXiv API</div>
+                <p>450 arXiv papers (150 each from cs.LG, cs.AI, cs.CL). TF-IDF keyword extraction, publication timeline analysis, and category distribution visualization.</p>
+                <div class="meta">450 papers · TF-IDF keywords · arXiv API</div>
             </div>
             <div class="project-card reveal">
                 <span class="tag">Biomedical NLP</span>
                 <h3>PubMed Research Engine</h3>
                 <p>500 biomedical abstracts from PubMed E-utilities API. Journal distribution analysis, MeSH term extraction, author collaboration patterns, and publication timeline tracking for ML-in-medicine research.</p>
-                <div class="meta">500 abstracts · 200+ journals · NCBI E-utilities</div>
-            </div>
-            <div class="project-card reveal">
-                <span class="tag">Legal NLP</span>
-                <h3>SCOTUS Opinion Mining</h3>
-                <p>Sentiment analysis and citation network extraction from Supreme Court opinions. Legal term frequency analysis, vote margin distributions, and topical clustering over time.</p>
-                <div class="meta">CourtListener API · NLP pipeline · Topic modeling</div>
+                <div class="meta">500 abstracts · 307 journals · NCBI E-utilities</div>
             </div>
             <div class="project-card reveal">
                 <span class="tag">RAG Systems</span>
                 <h3>RAG Knowledge Base Evaluation</h3>
-                <p>Retrieval-Augmented Generation pipeline with t-SNE embedding visualization, latency benchmarking, and chunking strategy comparison on arXiv abstracts.</p>
-                <div class="meta">OpenAI embeddings · t-SNE · FAISS · Latency benchmarks</div>
+                <p>Retrieval-Augmented Generation pipeline over 2,646 arXiv abstracts with t-SNE embedding visualization, FAISS latency benchmarking, and cross-encoder reranking.</p>
+                <div class="meta">all-MiniLM-L6-v2 · t-SNE · FAISS · Latency benchmarks</div>
             </div>
             <div class="project-card reveal">
                 <span class="tag">LLM Classification</span>
                 <h3>LLM Document Classification</h3>
-                <p>GPT-4 Turbo zero-shot and few-shot classification of 500 documents. Cost analysis ($0.12/batch), confusion matrices, and comparison with traditional ML baselines.</p>
-                <div class="meta">GPT-4 Turbo · 500 docs · $0.12/batch · OpenAI API</div>
+                <p>TF-IDF + Logistic Regression and Random Forest classification of 968 arXiv, PubMed and Wikipedia documents into 4 categories (91.24% LR accuracy on a 20% stratified test split).</p>
+                <div class="meta">968 docs · TF-IDF + LR · scikit-learn</div>
             </div>
             <div class="project-card reveal">
                 <span class="tag">Clinical NLP</span>
@@ -382,8 +376,8 @@
             <div class="project-card reveal">
                 <span class="tag">Legal NLP</span>
                 <h3>Congressional Bill Analysis</h3>
-                <p>496 real bills from the 118th Congress via Congress.gov API. Bill type distribution, chamber analysis, action timeline, title keyword extraction, and legislative activity patterns.</p>
-                <div class="meta">496 bills · Congress.gov API · 118th Congress</div>
+                <p>496 bills from the 110th and 111th Congresses via Congress.gov API. Bill type distribution, chamber analysis, action timeline, title keyword extraction, and legislative activity patterns.</p>
+                <div class="meta">496 bills · Congress.gov API · 110th-111th Congress</div>
             </div>
             <div class="project-card reveal">
                 <span class="tag">MLOps</span>
@@ -416,16 +410,12 @@
             <div class="chart-box reveal"><img src="../projects/pubmed-research-engine/figures/mesh_terms.png" alt="MeSH"><div class="chart-caption">Medical Subject Headings (MeSH) extracted from PubMed abstracts — diseases and therapeutic approaches cluster tightly</div></div>
             <div class="chart-box reveal"><img src="../projects/pubmed-research-engine/figures/abstract_length_distribution.png" alt="Abstract Length"><div class="chart-caption">Most biomedical abstracts fall between 150–300 words, with a long tail of longer review-style papers</div></div>
             
-            <!-- SCOTUS Opinions -->
-            <div class="chart-box reveal"><img src="../projects/scotus-opinions/figures/vote_margins.png" <div class="chart-caption">How often Supreme Court decisions are unanimous vs. split — most cases land near consensus with occasional sharply divided rulings</div></div>
-            <div class="chart-box reveal"><img src="../projects/scotus-opinions/figures/topic_distribution.png" alt="Topics"><div class="chart-caption">Topic clusters from SCOTUS opinions — civil rights, criminal procedure, and administrative law occupy the bulk of the docket</div></div>
-            
             <!-- Clinical Trials -->
             <div class="chart-box reveal"><img src="../projects/nlp-clinical-trial-analysis/figures/phase_distribution.png" alt="Phases"><div class="chart-caption">Clinical trial phases from 500 active studies — Phase 2 dominates, showing where most therapies hit their first real test</div></div>
             <div class="chart-box reveal"><img src="../projects/nlp-clinical-trial-analysis/figures/condition_frequency.png" alt="Conditions"><div class="chart-caption">Most studied conditions in active clinical trials — oncology and metabolic diseases lead research investment</div></div>
             
             <!-- Legal -->
-            <div class="chart-box reveal"><img src="../projects/nlp-legal-document-analysis/figures/bill_type_distribution.png" alt="Bill Types"><div class="chart-caption">496 House Concurrent Resolutions from the 118th Congress — the full corpus available from Congress.gov for this legislative session</div></div>
+            <div class="chart-box reveal"><img src="../projects/nlp-legal-document-analysis/figures/bill_type_distribution.png" alt="Bill Types"><div class="chart-caption">496 House Concurrent Resolutions from the 110th and 111th Congresses — the full corpus available from Congress.gov for this legislative session</div></div>
             <div class="chart-box reveal"><img src="../projects/nlp-legal-document-analysis/figures/activity_timeline.png" alt="Timeline"><div class="chart-caption">Legislative action volume over time — spikes align with congressional session calendars and major bill pushes</div></div>
             
             <!-- MLOps -->
@@ -448,20 +438,18 @@
 <section id="data" class="section">
     <div class="container">
         <h2 class="section-title">Data Sources</h2>
-        <p class="section-subtitle">All datasets are real, public, and verifiable</p>
+        <p class="section-subtitle">All datasets listed here were fetched from public APIs. Unverified material is quarantined under data/_unverified/ and excluded.</p>
         <table class="data-table">
             <thead>
                 <tr><th>Dataset</th><th>Source</th><th>Records</th><th>License</th></tr>
             </thead>
             <tbody>
-                <tr><td>arXiv Abstracts</td><td><a href="https://arxiv.org/help/api">arXiv API</a></td><td>2,646 abstracts</td><td>CC0</td></tr>
+                <tr><td>arXiv Abstracts</td><td><a href="https://arxiv.org/help/api">arXiv API</a></td><td>2,646 abstracts (RAG corpus, per corpus_stats.json)</td><td>CC0</td></tr>
                 <tr><td>PubMed Abstracts</td><td><a href="https://www.ncbi.nlm.nih.gov/books/NBK25500/">NCBI E-utilities</a></td><td>500 abstracts</td><td>Public Domain</td></tr>
-                <tr><td>SCOTUS Opinions</td><td><a href="https://www.courtlistener.com/api/">CourtListener</a></td><td>~900 opinions</td><td>Public Domain</td></tr>
                 <tr><td>Clinical Trials</td><td><a href="https://clinicaltrials.gov/data-api/about">ClinicalTrials.gov API v2</a></td><td>500 trials</td><td>Public Domain</td></tr>
-                <tr><td>Congress Bills</td><td><a href="https://api.congress.gov/">Congress.gov API v3</a></td><td>496 bills (118th Congress)</td><td>Public Domain</td></tr>
+                <tr><td>Congress Bills</td><td><a href="https://api.congress.gov/">Congress.gov API v3</a></td><td>496 bills (110th-111th Congress)</td><td>Public Domain</td></tr>
                 <tr><td>U.S. Census ACS</td><td><a href="https://www.census.gov/data/developers/data-sets/acs-5year.html">Census ACS 5-Year API</a></td><td>3,222 counties</td><td>Public Domain</td></tr>
                 <tr><td>SCOTUS Cases</td><td><a href="https://api.oyez.org/">Oyez API</a></td><td>59 cases (2022 term)</td><td>Public Domain</td></tr>
-                <tr><td>20 Newsgroups</td><td><a href="http://qwone.com/~jason/20Newsgroups/">CMU</a></td><td>11,314 docs</td><td>Public Domain</td></tr>
             </tbody>
         </table>
     </div>
@@ -473,13 +461,10 @@
         <p class="section-subtitle">Tools and libraries used across all projects</p>
         <div class="tech-grid">
             <div class="tech-item">Python 3.11</div>
-            <div class="tech-item">OpenAI API</div>
             <div class="tech-item">scikit-learn</div>
             <div class="tech-item">sentence-transformers</div>
             <div class="tech-item">FAISS</div>
             <div class="tech-item">t-SNE</div>
-            <div class="tech-item">spaCy</div>
-            <div class="tech-item">NLTK</div>
             <div class="tech-item">pandas</div>
             <div class="tech-item">matplotlib</div>
             <div class="tech-item">seaborn</div>
@@ -495,7 +480,7 @@
             <a href="https://www.linkedin.com/in/sierran/">LinkedIn</a>
             <a href="mailto:sierra.napier@e3-ai.com">Email</a>
         </div>
-        <p>Built with real data. No synthetic shortcuts.</p>
+        <p>Built from public API data. Unverified material is quarantined and excluded from every count.</p>
     </div>
 </footer>
 

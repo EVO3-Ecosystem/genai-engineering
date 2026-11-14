@@ -35,7 +35,6 @@ from src.model_registry import ModelRegistry
 BASE = Path(__file__).parent.parent
 DATA_DIR = BASE / "data"
 DRIFT_DIR = DATA_DIR / "drift"
-DRIFT_DIR.mkdir(exist_ok=True)
 
 
 def calculate_psi(expected: np.ndarray, actual: np.ndarray, bins: int = 10) -> float:
@@ -152,6 +151,7 @@ class DriftDetector:
 
         # Save drift report
         report_path = DRIFT_DIR / f"{experiment_name}_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+        DRIFT_DIR.mkdir(parents=True, exist_ok=True)
         with open(report_path, "w") as f:
             json.dump(results, f, indent=2)
         print(f"[Drift] Report saved: {report_path}")

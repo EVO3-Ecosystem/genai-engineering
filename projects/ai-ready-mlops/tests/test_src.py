@@ -55,3 +55,19 @@ def test_classify_thresholds(src_pkg):
     assert classify_psi(0.3) == "critical"
     assert classify_ks(0.01) == "drift"
     assert classify_ks(0.5) == "stable"
+
+
+@pytest.mark.parametrize("module", MODULES)
+def test_import_has_no_filesystem_side_effects(project_root, tmp_path, module):
+    import subprocess
+
+    env = {**__import__("os").environ, "PYTHONPATH": str(project_root), "PYTHONDONTWRITEBYTECODE": "1"}
+    before = {p for p in project_root.rglob("*") if "__pycache__" not in p.parts}
+    r = subprocess.run(
+        [sys.executable, "-c", f"import src.{module}"],
+        cwd=tmp_path, env=env, capture_output=True, text=True,
+    )
+    assert r.returncode == 0, r.stderr
+    assert list(tmp_path.iterdir()) == []
+    after = {p for p in project_root.rglob("*") if "__pycache__" not in p.parts}
+    assert after == before

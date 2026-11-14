@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
 """
+WARNING: every number plotted below is a hard-coded ILLUSTRATIVE value, not an output
+of src/ and not a measurement. Do not publish these figures as results.
+
 generate_figures.py — Generate MLOps infrastructure visualization figures.
 
 Run this after `python src/drift_detector.py` or `python src/model_registry.py`
@@ -28,6 +31,8 @@ from src.ab_test import ABTestFramework
 # Setup
 plt.style.use('seaborn-v0_8-whitegrid')
 fig_dir = 'figures'
+import os
+os.makedirs(fig_dir, exist_ok=True)
 
 # ===== FIGURE 1: Model Registry Version Timeline =====
 fig, axes = plt.subplots(1, 2, figsize=(14, 5))

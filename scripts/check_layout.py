@@ -43,12 +43,17 @@ def _all_files(root: Path) -> list[str]:
             capture_output=True,
             text=True,
             timeout=60,
+            check=False,
         )
         if r.returncode == 0 and r.stdout.strip():
             return r.stdout.splitlines()
     except (OSError, subprocess.SubprocessError):
         pass
-    return [str(p.relative_to(root)) for p in root.rglob("*") if p.is_file() and ".git" not in p.parts]
+    return [
+        str(p.relative_to(root))
+        for p in root.rglob("*")
+        if p.is_file() and ".git" not in p.parts
+    ]
 
 
 def check(root: Path = DEFAULT_ROOT) -> list[str]:
@@ -58,13 +63,15 @@ def check(root: Path = DEFAULT_ROOT) -> list[str]:
         n = proj.name
         errors += [f"{n}: missing {r}" for r in REQUIRED if not (proj / r).exists()]
         data = proj / "data"
-        sources = (proj / "DATA_SOURCES.md")
+        sources = proj / "DATA_SOURCES.md"
         documented = sources.is_file() and "data/" in sources.read_text(errors="ignore")
         if not (data / "raw").is_dir() and not (data.is_dir() and documented):
-            errors.append(f"{n}: needs data/raw/ or a data/ directory documented in DATA_SOURCES.md")
-        if (proj / "models").exists():
-            if not list((proj / "models" / "model_cards").glob("*.md")):
-                errors.append(f"{n}: models/ requires models/model_cards/*.md")
+            errors.append(
+                f"{n}: needs data/raw/ or a data/ directory documented in DATA_SOURCES.md"
+            )
+        has_cards = bool(list((proj / "models" / "model_cards").glob("*.md")))
+        if (proj / "models").exists() and not has_cards:
+            errors.append(f"{n}: models/ requires models/model_cards/*.md")
         if (proj / "evals").exists() and not (proj / "evals/golden.jsonl").exists():
             errors.append(f"{n}: evals/ requires evals/golden.jsonl")
         prefix = f"projects/{n}/"

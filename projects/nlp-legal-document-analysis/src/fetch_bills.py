@@ -9,11 +9,28 @@ import os
 # https://api.congress.gov/v3/bill
 # Real legislative documents: bills, resolutions, amendments
 
-API_KEY = "DEMO_KEY"
+API_KEY = os.environ.get("CONGRESS_API_KEY", "DEMO_KEY")
 BASE_URL = "https://api.congress.gov/v3/bill"
 
-def fetch_bills(congress=118, limit=500):
-    """Fetch real bills from Congress.gov API."""
+
+def dedupe_bills(bills):
+    """Drop repeated bills, keeping the first occurrence of each (congress, type, number)."""
+    seen = set()
+    unique = []
+    for b in bills:
+        key = (str(b.get("congress", "")), str(b.get("type", "")), str(b.get("number", "")))
+        if key in seen:
+            continue
+        seen.add(key)
+        unique.append(b)
+    return unique
+
+def fetch_bills(congress=118, limit=500, min_records=None):
+    """Fetch real bills from Congress.gov API.
+
+    Results are de-duplicated by (congress, type, number). If fewer than
+    ``min_records`` unique bills remain, raise instead of padding the data.
+    """
     all_bills = []
     
     # Fetch multiple bill types for diversity
@@ -30,13 +47,12 @@ def fetch_bills(congress=118, limit=500):
             params = {
                 "api_key": API_KEY,
                 "format": "json",
-                "type": bill_type,
                 "limit": min(250, per_type - len(type_bills)),
                 "offset": offset,
             }
             
             try:
-                response = requests.get(BASE_URL, params=params, timeout=30)
+                response = requests.get(f"{BASE_URL}/{congress}/{bill_type.lower()}", params=params, timeout=30)
                 response.raise_for_status()
                 data = response.json()
                 
@@ -70,10 +86,15 @@ def fetch_bills(congress=118, limit=500):
                 print(f"  Error fetching {bill_type}: {e}")
                 break
         
-        all_bills.extend(type_bills)
+        all_bills.extend(dedupe_bills(type_bills))
         print(f"  {bill_type}: {len(type_bills)} bills (total: {len(all_bills)})")
     
-    return all_bills[:limit]
+    all_bills = dedupe_bills(all_bills)[:limit]
+    if min_records is not None and len(all_bills) < min_records:
+        raise RuntimeError(
+            f"Only {len(all_bills)} unique bills fetched, below required minimum {min_records}"
+        )
+    return all_bills
 
 def save_bills(bills, filepath=None):
     """Save bills to CSV."""
@@ -86,6 +107,8 @@ def save_bills(bills, filepath=None):
     if not bills:
         print("No bills to save")
         return
+
+    bills = dedupe_bills(bills)
     
     keys = bills[0].keys()
     with open(filepath, "w", newline="", encoding="utf-8") as f:
@@ -108,9 +131,8 @@ def save_bills(bills, filepath=None):
         "fetch_date": datetime.now().isoformat(),
         "api": "Congress.gov API v3",
         "url": BASE_URL,
-        "api_key": API_KEY,
         "total_records": len(bills),
-        "congress": bills[0].get("congress", "") if bills else "",
+        "congresses": sorted({b.get("congress", "") for b in bills}),
         "bill_types": type_counts,
         "chambers": chamber_counts,
     }
@@ -121,6 +143,6 @@ def save_bills(bills, filepath=None):
     print(f"Saved metadata")
 
 if __name__ == "__main__":
-    bills = fetch_bills(congress=118, limit=500)
+    bills = fetch_bills(congress=118, limit=500, min_records=400)
     save_bills(bills)
     print(f"\nFetch complete. Total bills: {len(bills)}")

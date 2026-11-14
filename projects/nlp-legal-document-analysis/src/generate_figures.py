@@ -26,7 +26,7 @@ for bar, val in zip(bars, type_counts.values):
     ax.text(val + 2, bar.get_y() + bar.get_height()/2, f'{val} ({val/len(df)*100:.1f}%)', 
             va='center', fontsize=10)
 ax.set_xlabel('Number of Bills')
-ax.set_title('Bill Type Distribution (118th Congress)', fontsize=14, fontweight='bold')
+ax.set_title('Bill Type Distribution (110th–111th Congress)', fontsize=14, fontweight='bold')
 ax.set_xlim(0, max(type_counts.values) * 1.3)
 plt.tight_layout()
 plt.savefig(get_path('figures', 'bill_type_distribution.png'), dpi=150, bbox_inches='tight')

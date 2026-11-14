@@ -26,17 +26,9 @@
 
 ## 📈 System Architecture
 
-![Model Registry Version Timeline](figures/01_registry_versions.png)
-
-*Figure 1: Model registry tracking accuracy and latency across staging and production versions*
-
 ---
 
 ## 🔍 Drift Detection Engine
-
-![Drift Detection Dashboard](figures/02_drift_detection.png)
-
-*Figure 2: Population Stability Index (PSI) and Kolmogorov-Smirnov tests across features, with 7-day alert timeline*
 
 - **PSI < 0.1:** Stable (green)
 - **PSI 0.1–0.25:** Warning (yellow) 
@@ -46,17 +38,11 @@
 
 ## 🧪 A/B Testing Router
 
-![A/B Testing](figures/03_ab_testing.png)
-
-*Figure 3: Gradual traffic rollout with metric comparison between control and candidate models*
-
 ---
 
 ## 📡 Monitoring Dashboard
 
-![Monitoring Overview](figures/04_monitoring_overview.png)
-
-*Figure 4: System health gauges, request volume, error rates, latency percentiles, and model promotion pipeline*
+> **Figures:** none are published. `generate_figures.py` plots hard-coded illustrative values (not outputs of `src/`, not measurements), so its charts must not be read as results.
 
 ---
 
@@ -87,7 +73,6 @@ streamlit run dashboard.py
 ├── notebooks/
 │   └── 01_model_registry_demo.ipynb  # Interactive registry walkthrough
 ├── dashboard.py               # Streamlit monitoring UI
-├── figures/                   # Generated visualizations
 └── data/                      # SQLite registry + drift logs
 ```
 

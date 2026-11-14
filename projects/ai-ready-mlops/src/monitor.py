@@ -26,7 +26,6 @@ from src.model_registry import ModelRegistry
 BASE = Path(__file__).parent.parent
 DATA_DIR = BASE / "data"
 METRICS_DIR = DATA_DIR / "metrics"
-METRICS_DIR.mkdir(exist_ok=True)
 
 
 class InferenceMonitor:
@@ -221,6 +220,7 @@ def main():
 
     # Save dashboard snapshot
     snapshot_path = METRICS_DIR / f"monitor_snapshot_{datetime.utcnow().strftime('%Y%m%d_%H%M%S')}.json"
+    METRICS_DIR.mkdir(parents=True, exist_ok=True)
     with open(snapshot_path, "w") as f:
         json.dump(data, f, indent=2)
     print(f"\nSnapshot saved: {snapshot_path}")

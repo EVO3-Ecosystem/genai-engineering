@@ -3,8 +3,8 @@ title: Sierra GenAI Engineering
 author: Sierra Napier
 email: sierra.napier430@gmail.com
 description: >-
-  Real arXiv abstracts, real PubMed trials, real SCOTUS opinions —
-  zero synthetic records. 9 projects, 43 figures, 10,000+ real documents.
+  Public-API arXiv, PubMed, ClinicalTrials.gov, Congress.gov, Census and Oyez data.
+  9 projects, 39 figures, 8,841 records. Unverified material is quarantined and excluded.
 baseurl: "/genai-engineering"
 url: "https://snapaiarchitect.github.io"
 show_downloads: true

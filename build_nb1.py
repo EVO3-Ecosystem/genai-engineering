@@ -10,8 +10,8 @@ os.chdir('/tmp/sierra-genai-engineering')
 # ============================================================
 # NOTEBOOK 1: arXiv Classifier Research Engine
 # ============================================================
-df = pd.read_csv('projects/arxiv-abstracts/data/arxiv_papers.csv')
-with open('projects/arxiv-abstracts/data/arxiv_papers.json') as f:
+df = pd.read_csv('projects/arxiv-classifier-research-engine/data/arxiv_papers.csv')
+with open('projects/arxiv-classifier-research-engine/data/arxiv_papers.json') as f:
     papers = json.load(f)
 
 # Pre-compute outputs
@@ -78,9 +78,9 @@ nb1 = {
     "nbformat": 4, "nbformat_minor": 5,
     "cells": [
         {"cell_type": "markdown", "metadata": {},
-         "source": ["# arXiv Classifier Research Engine\n\n**Dataset**: 493 real papers from arXiv (cs.LG, cs.AI, cs.CL, cs.CV, stat.ML)\n**Date Range**: 2026-05-06 to 2026-05-07\n**Source**: arXiv API (`export.arxiv.org/api/query`)\n\n**Method**: Live API fetch → CSV/JSON persistence → EDA + TF-IDF analysis"]},
+         "source": ["# arXiv Classifier Research Engine\n\n**Dataset**: 450 papers from arXiv (150 each from cs.LG, cs.AI, cs.CL)\n**Date Range**: 2026-05-06 to 2026-05-07\n**Source**: arXiv API (`export.arxiv.org/api/query`)\n\n**Method**: Live API fetch → CSV/JSON persistence → EDA + TF-IDF analysis"]},
         {"cell_type": "code", "execution_count": 1, "metadata": {},
-         "source": ["import pandas as pd\nimport json\n\n# Load real arXiv data from project data directory\ndf = pd.read_csv('../projects/arxiv-abstracts/data/arxiv_papers.csv')\nwith open('../projects/arxiv-abstracts/data/arxiv_papers.json') as f:\n    papers = json.load(f)\n\nprint(f'Loaded {len(df)} papers from {df[\"primary_category\"].nunique()} categories')\nprint(f'Date range: {df[\"published\"].min()} to {df[\"published\"].max()}')"],
+         "source": ["import pandas as pd\nimport json\n\n# Load real arXiv data from project data directory\ndf = pd.read_csv('../projects/arxiv-classifier-research-engine/data/arxiv_papers.csv')\nwith open('../projects/arxiv-classifier-research-engine/data/arxiv_papers.json') as f:\n    papers = json.load(f)\n\nprint(f'Loaded {len(df)} papers from {df[\"primary_category\"].nunique()} categories')\nprint(f'Date range: {df[\"published\"].min()} to {df[\"published\"].max()}')"],
          "outputs": [{"name": "stdout", "output_type": "stream", "text": [load_out]}]},
         {"cell_type": "code", "execution_count": 2, "metadata": {},
          "source": ["# Data quality check\nprint('Shape:', df.shape)\nprint('\\nDtypes:')\nprint(df.dtypes.to_string())\nprint('\\nMissing values:')\nprint(df.isnull().sum().to_string())\nprint('\\nDuplicated rows:', df.duplicated().sum())"],
@@ -101,7 +101,7 @@ nb1 = {
          "source": ["Image('fig3_arxiv_timeline.png')"],
          "outputs": [{"data": {"image/png": img3_b64}, "execution_count": 6, "metadata": {}, "output_type": "display_data"}]},
         {"cell_type": "markdown", "metadata": {},
-         "source": ["---\n**Notebook complete.** All 493 records are real arXiv API data. No synthetic rows.\n"]},
+         "source": ["---\n**Notebook complete.** All 450 records were fetched from the arXiv API.\n"]},
     ]
 }
 

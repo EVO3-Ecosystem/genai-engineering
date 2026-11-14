@@ -10,7 +10,7 @@ from collections import Counter
 st.set_page_config(page_title="Congressional Document Analysis", layout="wide")
 
 st.title("🏛️ Congressional Document NLP Dashboard")
-st.markdown("496 House Concurrent Resolutions from [Congress.gov](https://congress.gov)")
+st.markdown("62 House Concurrent Resolutions from [Congress.gov](https://congress.gov)")
 
 @st.cache_data
 def load_data():

@@ -36,7 +36,6 @@ from src.model_registry import ModelRegistry
 
 BASE = Path(__file__).parent.parent
 DATA_DIR = BASE / "data"
-DATA_DIR.mkdir(exist_ok=True)
 
 
 # ══════════════════════════════════════════════════════════════════════════

@@ -34,7 +34,7 @@ class ModelRegistry:
         self.db_path = Path(db_path)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self.artifact_dir = self.db_path.parent / "models"
-        self.artifact_dir.mkdir(exist_ok=True)
+        self.artifact_dir.mkdir(parents=True, exist_ok=True)
         self._init_db()
 
     def _init_db(self) -> None:

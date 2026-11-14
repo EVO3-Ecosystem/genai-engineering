@@ -1,4 +1,4 @@
-"""Ten executable gates per project. No gate is inferred; each one runs a real check.
+"""Ten executable gates per project; each one runs a real check.
 
 Usage: python scripts/audit.py [--root DIR] [--project NAME] [--no-write]
 Writes reports/audit.json and prints a table. Exit 1 if any gate fails.
@@ -31,23 +31,34 @@ GATES = [
     "G10 clean",
 ]
 
-PLACEHOLDER = re.compile(r"\b(TODO|TBD|FIXME|lorem ipsum)\b", re.I)
+PLACEHOLDER = re.compile(r"\b(TODO|TBD|FIXME|lorem ipsum)\b", re.IGNORECASE)
 SECRET = re.compile(
     r"(sk-[A-Za-z0-9]{20,}|AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{30,}"
     r"|api[_-]?key\s*=\s*['\"][A-Za-z0-9]{12,})",
-    re.I,
+    re.IGNORECASE,
 )
-UNITS = (
-    "records|papers|abstracts|trials|bills|cases|counties|documents|opinions|articles|studies"
-)
+UNITS = "records|papers|abstracts|trials|bills|cases|counties|documents|opinions|articles|studies"
 CLAIM = re.compile(
     rf"(?<![\w.,])(\d{{1,3}}(?:,\d{{3}})+|\d{{3,}})\s+(?:[\w.\-]+\s+){{0,2}}?(?:{UNITS})\b",
-    re.I,
+    re.IGNORECASE,
 )
-COUNT_KEYS = {"total_records", "n_records", "record_count", "records", "total_docs", "n_rows"}
+COUNT_KEYS = {
+    "total_records",
+    "n_records",
+    "record_count",
+    "records",
+    "total_docs",
+    "n_rows",
+}
 MAX_JSON_BYTES = 5_000_000
 TEXT_SUFFIXES = {".py", ".md", ".yaml", ".yml", ".toml", ".txt", ".cfg"}
-SKIP_DIRS = {"__pycache__", ".ipynb_checkpoints", ".pytest_cache", ".git", "node_modules"}
+SKIP_DIRS = {
+    "__pycache__",
+    ".ipynb_checkpoints",
+    ".pytest_cache",
+    ".git",
+    "node_modules",
+}
 
 
 def _read(path: Path) -> str:
@@ -62,9 +73,13 @@ def _files(base: Path, suffixes: set[str] | None = None) -> list[Path]:
         return []
     out = []
     for p in sorted(base.rglob("*")):
-        if p.is_file() and not (set(p.relative_to(base).parts) & SKIP_DIRS):
-            if suffixes is None or p.suffix.lower() in suffixes:
-                out.append(p)
+        skipped = set(p.relative_to(base).parts) & SKIP_DIRS
+        if (
+            p.is_file()
+            and not skipped
+            and (suffixes is None or p.suffix.lower() in suffixes)
+        ):
+            out.append(p)
     return out
 
 
@@ -123,34 +138,49 @@ def gate_g1(proj: Path) -> tuple[bool, str]:
     rows = {f: csv_rows(f) for f in csvs}
     declared: list[tuple[Path, int]] = []
     for f in data:
-        if f.suffix == ".json" and "metadata" in f.name or f.name.endswith("_stats.json"):
+        if f.suffix == ".json" and (
+            "metadata" in f.name or f.name.endswith("_stats.json")
+        ):
             obj = _load_json(f)
             if isinstance(obj, dict):
                 for k, v in obj.items():
-                    if k in COUNT_KEYS and isinstance(v, int) and not isinstance(v, bool):
+                    if (
+                        k in COUNT_KEYS
+                        and isinstance(v, int)
+                        and not isinstance(v, bool)
+                    ):
                         declared.append((f, v))
     if declared and not csvs:
         return True, "data files exist (counts declared but no CSV to compare)"
     for f, n in declared:
         if csvs and n not in rows.values() and n != sum(rows.values()):
-            return False, f"{f.name} declares {n} records; CSV rows are {sorted(rows.values())}"
+            return (
+                False,
+                f"{f.name} declares {n} records; CSV rows are {sorted(rows.values())}",
+            )
     return True, f"{len(data)} data files"
 
 
 def gate_g2(proj: Path) -> tuple[bool, str]:
     readme = _read(proj / "README.md")
-    claims = {int(m.group(1).replace(",", "")): m.group(0) for m in CLAIM.finditer(readme)}
+    claims = {
+        int(m.group(1).replace(",", "")): m.group(0) for m in CLAIM.finditer(readme)
+    }
     if not claims:
         return True, "no numeric record claims in README"
     known = known_counts(proj)
     bad = [text for n, text in claims.items() if n not in known]
     if bad:
-        return False, "README claims not backed by data/metadata/DATA_SOURCES: " + "; ".join(bad[:3])
+        return (
+            False,
+            "README claims not backed by data/metadata/DATA_SOURCES: "
+            + "; ".join(bad[:3]),
+        )
     return True, f"{len(claims)} README claims verified"
 
 
 IMG_MD = re.compile(r"!\[[^\]]*\]\(([^)\s]+)")
-IMG_HTML = re.compile(r"<img[^>]+src=[\"']([^\"']+)[\"']", re.I)
+IMG_HTML = re.compile(r"<img[^>]+src=[\"']([^\"']+)[\"']", re.IGNORECASE)
 RAW_GH = re.compile(r"https?://raw\.githubusercontent\.com/[^/]+/[^/]+/[^/]+/(.+)$")
 
 
@@ -176,7 +206,10 @@ def gate_g3(proj: Path, root: Path) -> tuple[bool, str]:
 
 def gate_g4(proj: Path) -> tuple[bool, str]:
     absent = [f for f in ("README.md", "DATA_SOURCES.md") if not (proj / f).is_file()]
-    return (not absent, "missing " + ", ".join(absent) if absent else "README + DATA_SOURCES")
+    return (
+        not absent,
+        "missing " + ", ".join(absent) if absent else "README + DATA_SOURCES",
+    )
 
 
 def license_matches(root: Path) -> tuple[bool, str]:
@@ -188,7 +221,10 @@ def license_matches(root: Path) -> tuple[bool, str]:
         return False, "root README has no License-<name> badge"
     name = badge.group(1)
     if f"{name} License" not in lic:
-        return False, f"README badge says {name} but LICENSE does not contain '{name} License'"
+        return (
+            False,
+            f"README badge says {name} but LICENSE does not contain '{name} License'",
+        )
     return True, f"{name}"
 
 
@@ -211,12 +247,21 @@ def gate_g7(proj: Path, root: Path) -> tuple[bool, str]:
         return False, "no tests/ directory with test_*.py"
     try:
         r = subprocess.run(
-            [sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", str(tests)],
+            [
+                sys.executable,
+                "-m",
+                "pytest",
+                "-q",
+                "-p",
+                "no:cacheprovider",
+                str(tests),
+            ],
             cwd=root,
             capture_output=True,
             text=True,
             timeout=600,
             env=_pyenv(),
+            check=False,
         )
     except subprocess.TimeoutExpired:
         return False, "pytest timed out"
@@ -236,7 +281,9 @@ def _compiles(path: Path) -> bool:
 
 def _app_candidates(proj: Path) -> list[Path]:
     names = {"dashboard.py", "streamlit_app.py", "app.py"}
-    return [f for f in _files(proj, {".py"}) if f.name in names and "tests" not in f.parts]
+    return [
+        f for f in _files(proj, {".py"}) if f.name in names and "tests" not in f.parts
+    ]
 
 
 def gate_g8(proj: Path) -> tuple[bool, str]:
@@ -244,16 +291,26 @@ def gate_g8(proj: Path) -> tuple[bool, str]:
     if not apps:
         return False, "no dashboard.py / streamlit_app.py found"
     bad = [a.name for a in apps if not _compiles(a)]
-    return (not bad, f"does not compile: {bad}" if bad else f"{len(apps)} app file(s) compile")
+    return (
+        not bad,
+        f"does not compile: {bad}" if bad else f"{len(apps)} app file(s) compile",
+    )
 
 
 def gate_g9(proj: Path) -> tuple[bool, str]:
-    pat = re.compile(r"(fetch|ingest|download)", re.I)
-    cands = [f for f in _files(proj, {".py"}) if pat.search(f.name) and "tests" not in f.parts]
+    pat = re.compile(r"(fetch|ingest|download)", re.IGNORECASE)
+    cands = [
+        f
+        for f in _files(proj, {".py"})
+        if pat.search(f.name) and "tests" not in f.parts
+    ]
     if not cands:
         return False, "no fetch*/ingest*/download* script"
     bad = [c.name for c in cands if not _compiles(c)]
-    return (not bad, f"does not compile: {bad}" if bad else f"{len(cands)} script(s) compile")
+    return (
+        not bad,
+        f"does not compile: {bad}" if bad else f"{len(cands)} script(s) compile",
+    )
 
 
 def gate_g10(proj: Path) -> tuple[bool, str]:
@@ -302,7 +359,11 @@ def run_audit(root: Path, only: str | None = None) -> dict:
     total = sum(v["score"] for v in table.values())
     return {
         "projects": table,
-        "summary": {"n_projects": len(table), "gates_passed": total, "gates_total": 10 * len(table)},
+        "summary": {
+            "n_projects": len(table),
+            "gates_passed": total,
+            "gates_total": 10 * len(table),
+        },
     }
 
 
@@ -319,12 +380,16 @@ def main(argv: list[str] | None = None) -> int:
         out.mkdir(exist_ok=True)
         (out / "audit.json").write_text(json.dumps(result, indent=2) + "\n")
     for name, v in result["projects"].items():
-        marks = " ".join(("PASS " if v["gates"][g] else "FAIL ") + g.split()[0] for g in GATES)
+        marks = " ".join(
+            ("PASS " if v["gates"][g] else "FAIL ") + g.split()[0] for g in GATES
+        )
         print(f"{name:<42} {v['score']:>2}/10  {marks}")
         for g, why in v["reasons"].items():
             print(f"    {g}: {why}")
     s = result["summary"]
-    print(f"\n{s['gates_passed']}/{s['gates_total']} gates passed across {s['n_projects']} projects")
+    print(
+        f"\n{s['gates_passed']}/{s['gates_total']} gates passed across {s['n_projects']} projects"
+    )
     return 0 if s["n_projects"] and s["gates_passed"] == s["gates_total"] else 1
 
 
