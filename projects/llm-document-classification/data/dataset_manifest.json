@@ -1,11 +1,11 @@
 {
-  "total_documents": 1013,
-  "fetched_at_utc": "2026-11-14T17:20:43Z",
+  "total_documents": 1200,
+  "fetched_at_utc": "2026-11-14T19:48:54Z",
   "per_class_target": 80,
   "by_source": {
     "arxiv": 400,
     "pubmed": 400,
-    "wikipedia": 213
+    "wikipedia": 400
   },
   "by_label": {
     "arxiv/cs.CL": 80,
@@ -19,10 +19,10 @@
     "pubmed/Neoplasms": 80,
     "pubmed/Respiratory Tract Diseases": 80,
     "wikipedia/Chemical elements": 80,
-    "wikipedia/Impressionist painters": 18,
-    "wikipedia/Programming languages": 80,
-    "wikipedia/Roman emperors": 12,
-    "wikipedia/Volcanoes of Italy": 23
+    "wikipedia/Mammals of Europe": 80,
+    "wikipedia/Mountains of Switzerland": 80,
+    "wikipedia/Operas": 80,
+    "wikipedia/Programming languages": 80
   },
   "endpoints": {
     "arxiv": "https://export.arxiv.org/api/query",
@@ -48,11 +48,11 @@
       "\"Respiratory Tract Diseases\"[MeSH Major Topic] AND hasabstract AND english, pdat 2023/01/01-2025/12/31"
     ],
     "wikipedia": [
-      "list=categorymembers Category:Impressionist painters",
-      "list=categorymembers Category:Roman emperors",
+      "list=categorymembers Category:Programming languages",
       "list=categorymembers Category:Chemical elements",
-      "list=categorymembers Category:Volcanoes of Italy",
-      "list=categorymembers Category:Programming languages"
+      "list=categorymembers Category:Mountains of Switzerland",
+      "list=categorymembers Category:Operas",
+      "list=categorymembers Category:Mammals of Europe"
     ]
   },
   "label_rules": {
@@ -60,5 +60,5 @@
     "pubmed": "MeSH major-topic subtree whose query returned the PMID; PMIDs matching >1 group are dropped",
     "wikipedia": "direct member of a fixed Wikipedia category"
   },
-  "sha256": "6ba0568eb8ffec6bed6776f57a5d433ac55e2b90b5c389d6f28a868b4ea51298"
+  "sha256": "5638f20bc32d05a19aefc5de52667ae73bdd417e8581bcbbac78c35bb272a9de"
 }

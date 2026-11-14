@@ -249,7 +249,7 @@ def write_outputs(df: pd.DataFrame, fetched_at: str, per_class: int) -> dict:
     sample = pd.concat(parts).head(100)
     sample.sort_values("doc_id").to_csv(SAMPLE, index=False)
     manifest = {
-        "total_documents": int(len(df)),
+        "total_documents": len(df),
         "fetched_at_utc": fetched_at,
         "per_class_target": per_class,
         "by_source": {k: int(v) for k, v in df["source"].value_counts().sort_index().items()},

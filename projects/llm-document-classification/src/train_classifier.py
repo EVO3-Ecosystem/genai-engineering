@@ -98,9 +98,9 @@ def main() -> int:
     manifest = json.loads(MANIFEST.read_text())
     best = max(models, key=lambda m: models[m]["macro_f1"])
     metrics = {
-        "n_records": int(len(df)),
-        "n_train": int(len(train)),
-        "n_test": int(len(test)),
+        "n_records": len(df),
+        "n_train": len(train),
+        "n_test": len(test),
         "n_classes": len(labels),
         "endpoint": manifest["endpoints"],
         "query": manifest["queries"],

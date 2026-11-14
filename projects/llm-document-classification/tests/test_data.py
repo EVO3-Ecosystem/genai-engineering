@@ -6,7 +6,7 @@ import pandas as pd
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
-import fetch_documents as fd  # noqa: E402
+import fetch_documents as fd
 
 FIX = Path(__file__).parent / "fixtures"
 
