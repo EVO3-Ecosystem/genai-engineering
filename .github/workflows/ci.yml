@@ -20,6 +20,10 @@ jobs:
           # CPU-only torch: the default build pulls ~3 GB of CUDA wheels and fills the runner disk
           pip install torch --index-url https://download.pytorch.org/whl/cpu
           pip install -r requirements.txt
+          # every project pins its own dependencies (e.g. courtlistener-api-client)
+          for req in projects/*/requirements.txt; do
+            [ -f "$req" ] && pip install -r "$req"
+          done
           pip install pytest ruff==0.17.5
       - name: Lint (new code only; legacy code is not linted)
         run: |
