@@ -1,0 +1,223 @@
+{
+ "studies": [
+  {
+   "protocolSection": {
+    "identificationModule": {
+     "nctId": "NCT06805825",
+     "briefTitle": "A Study of the c-Kit Specific Antibody-Drug Conjugate NN3201 for Advanced and/or Metastatic Solid Tumors Known to Express c-Kit"
+    },
+    "statusModule": {
+     "overallStatus": "RECRUITING",
+     "startDateStruct": {
+      "date": "2025-02-03"
+     },
+     "completionDateStruct": {
+      "date": "2027-12-31"
+     }
+    },
+    "sponsorCollaboratorsModule": {
+     "leadSponsor": {
+      "name": "Novelty Nobility, Inc.",
+      "class": "INDUSTRY"
+     }
+    },
+    "conditionsModule": {
+     "conditions": [
+      "Gastrointestinal Stromal Tumors",
+      "Small-cell Lung Cancer",
+      "Adenoid Cystic Carcinoma",
+      "Uveal Melanoma",
+      "Neuroendocrine Tumors",
+      "Chromophobe Renal Cell Carcinoma",
+      "Clear Cell Renal Cell Carcinoma"
+     ]
+    },
+    "designModule": {
+     "studyType": "INTERVENTIONAL",
+     "phases": [
+      "PHASE1"
+     ],
+     "enrollmentInfo": {
+      "count": 67,
+      "type": "ESTIMATED"
+     }
+    },
+    "armsInterventionsModule": {
+     "interventions": [
+      {
+       "type": "DRUG"
+      }
+     ]
+    },
+    "contactsLocationsModule": {
+     "locations": [
+      {
+       "country": "United States"
+      },
+      {
+       "country": "United States"
+      },
+      {
+       "country": "United States"
+      },
+      {
+       "country": "United States"
+      },
+      {
+       "country": "United States"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "protocolSection": {
+    "identificationModule": {
+     "nctId": "NCT03934372",
+     "briefTitle": "Safety and Efficacy of Ponatinib for Treatment of Pediatric Recurrent or Refractory Leukemias, Lymphomas or Solid Tumors"
+    },
+    "statusModule": {
+     "overallStatus": "RECRUITING",
+     "startDateStruct": {
+      "date": "2020-01-29"
+     },
+     "completionDateStruct": {
+      "date": "2028-02-01"
+     }
+    },
+    "sponsorCollaboratorsModule": {
+     "leadSponsor": {
+      "name": "Incyte Biosciences International S\u00e0rl",
+      "class": "INDUSTRY"
+     }
+    },
+    "conditionsModule": {
+     "conditions": [
+      "Acute Myeloid Leukemia",
+      "Accelerated Phase Chronic Myeloid Leukemia",
+      "Blast Phase Chronic Myeloid Leukemia",
+      "Chronic Phase Chronic Myeloid Leukemia",
+      "Acute Lymphoblastic Leukemia",
+      "Acute Lymphocytic Leukemia",
+      "Leukemia",
+      "Lymphoma",
+      "Solid Tumors"
+     ]
+    },
+    "designModule": {
+     "studyType": "INTERVENTIONAL",
+     "phases": [
+      "PHASE1",
+      "PHASE2"
+     ],
+     "enrollmentInfo": {
+      "count": 70,
+      "type": "ESTIMATED"
+     }
+    },
+    "armsInterventionsModule": {
+     "interventions": [
+      {
+       "type": "DRUG"
+      }
+     ]
+    },
+    "contactsLocationsModule": {
+     "locations": [
+      {
+       "country": "Belgium"
+      },
+      {
+       "country": "France"
+      },
+      {
+       "country": "France"
+      },
+      {
+       "country": "France"
+      },
+      {
+       "country": "France"
+      },
+      {
+       "country": "Italy"
+      },
+      {
+       "country": "Italy"
+      },
+      {
+       "country": "Italy"
+      },
+      {
+       "country": "Italy"
+      },
+      {
+       "country": "Italy"
+      },
+      {
+       "country": "Italy"
+      },
+      {
+       "country": "Italy"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "protocolSection": {
+    "identificationModule": {
+     "nctId": "NCT04846309",
+     "briefTitle": "Hypoxia Imaging for Esophageal Cancer to Guide Personalized Radiation Therapy"
+    },
+    "statusModule": {
+     "overallStatus": "RECRUITING",
+     "startDateStruct": {
+      "date": "2021-10-12"
+     },
+     "completionDateStruct": {
+      "date": "2028-01"
+     }
+    },
+    "sponsorCollaboratorsModule": {
+     "leadSponsor": {
+      "name": "University of Utah",
+      "class": "OTHER"
+     }
+    },
+    "conditionsModule": {
+     "conditions": [
+      "Esophageal Cancer"
+     ]
+    },
+    "designModule": {
+     "studyType": "INTERVENTIONAL",
+     "phases": [
+      "PHASE1"
+     ],
+     "enrollmentInfo": {
+      "count": 16,
+      "type": "ESTIMATED"
+     }
+    },
+    "armsInterventionsModule": {
+     "interventions": [
+      {
+       "type": "RADIATION"
+      },
+      {
+       "type": "DRUG"
+      }
+     ]
+    },
+    "contactsLocationsModule": {
+     "locations": [
+      {
+       "country": "United States"
+      }
+     ]
+    }
+   }
+  }
+ ]
+}

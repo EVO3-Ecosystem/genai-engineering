@@ -35,7 +35,13 @@ def make_project(root: Path, name: str, rows: int = 3) -> Path:
     write(base, "tests/test_data.py", "def test_ok():\n    assert True\n")
     write(base, "src/__init__.py", "")
     write(base, "references/data_dictionary.md", "# dict\n")
-    write(base, "reports/metrics.json", "{}")
+    write(base, "src/fetch_items.py", "print('fetch')\n")
+    write(
+        base,
+        "reports/metrics.json",
+        '{"n_records": %d, "endpoint": "https://example.org/api", '
+        '"fetched_at_utc": "2026-11-14T00:00:00Z"}' % rows,
+    )
     return base
 
 
@@ -50,8 +56,11 @@ def make_phase1_repo(root: Path) -> Path:
     write(
         root,
         ".github/workflows/data_refresh.yml",
-        "steps:\n  - run: echo > projects/alpha/data/items.csv\n"
-        "  - uses: peter-evans/create-pull-request@v6\n",
+        "env:\n  CONGRESS_API_KEY: x\n  COURTLISTENER_API_TOKEN: x\n"
+        "  NCBI_API_KEY: x\n  CENSUS_API_KEY: x\n"
+        "steps:\n  - run: python scripts/run_refresh.py\n"
+        "  - uses: peter-evans/create-pull-request@v6\n"
+        "    with:\n      add-paths: projects/alpha/data/items.csv\n",
     )
     for n in ("alpha", "beta"):
         make_project(root, n)

@@ -1,13 +1,14 @@
-import requests
-import json
 import csv
+import json
+import os
 import time
 from datetime import datetime
-import os
+
+import requests
 
 # Oyez API — Supreme Court case data with justice voting records
 # https://api.oyez.org/
-# Focus: 2022 term cases with complete decisions (the former scotus-opinions text-NLP project is quarantined under data/_unverified)
+# Focus: 2022 term cases with complete decisions. Live API only; on error returns no records (no fallback data).
 
 BASE_URL = "https://api.oyez.org/cases"
 

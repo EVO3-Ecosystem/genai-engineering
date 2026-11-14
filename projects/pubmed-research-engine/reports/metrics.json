@@ -1,0 +1,9 @@
+{
+  "n_records": 500,
+  "endpoint": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi + efetch.fcgi (db=pubmed, rettype=xml)",
+  "query": "(machine learning) AND hasabstract AND publication date <= fetch date",
+  "fetched_at_utc": "2026-11-14T17:08:48+00:00",
+  "date_min": "2026-03-27",
+  "date_max": "2026-11-10",
+  "headline": "500 most recent PubMed articles with abstracts for 'machine learning', published 2026-03-27 to 2026-11-10."
+}

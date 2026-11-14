@@ -94,6 +94,21 @@ MUTATIONS = {
     "P1.readme_figure_count": lambda r: (r / "projects/alpha/figures/a.png").unlink(),
     "P1.audit_script_G1-G10": lambda r: write(r, "scripts/audit.py", "GATES = ['G1 data']\n"),
     "P1.no_inferred_gates": lambda r: write(r, "10-gate-audit-x.md", "G2 inferred from G1\n"),
+    "P1b.no_fabricated_data_in_code": lambda r: write(
+        r, "projects/alpha/src/load.py", "def fallback_records():\n    return []\n"
+    ),
+    "P1b.no_unverified_dirs": lambda r: write(r, "projects/alpha/data/_unverified/x.csv"),
+    "P1b.fetchers_and_metrics": lambda r: (r / "projects/alpha/src/fetch_items.py").unlink(),
+    "P1b.refresh_runs_all_fetchers": lambda r: write(
+        r,
+        ".github/workflows/data_refresh.yml",
+        "create-pull-request\nrun: python scripts/run_refresh.py projects/alpha/data/items.csv\n",
+    ),
+    "P1b.refresh_no_push": lambda r: write(
+        r,
+        ".github/workflows/data_refresh.yml",
+        (r / ".github/workflows/data_refresh.yml").read_text() + "  - run: git push\n",
+    ),
 }
 
 
@@ -278,3 +293,70 @@ def test_rate_py_is_self_clean():
     """The rater itself must not contain 'inferred' in logic outside its own check."""
     src = (SCRIPTS / "audit.py").read_text()
     assert not re.search(r"inferred", src, re.IGNORECASE)
+
+
+# ---- phase 1b details ------------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "code",
+    [
+        "# synthetic sample\n",
+        "x = 'Placeholder text'\n",
+        "print('generated data')\n",
+        "def fallback_papers():\n    pass\n",
+    ],
+)
+def test_p1b_fake_patterns_detected(repo1, code):
+    write(repo1, "projects/alpha/src/mod.py", code)
+    assert not result(repo1, "P1b.no_fabricated_data_in_code")["passed"]
+
+
+def test_p1b_fake_patterns_ignored_in_tests_and_markdown(repo1):
+    write(repo1, "projects/alpha/tests/fixtures/f.py", "x = 'synthetic'\n")
+    write(repo1, "projects/alpha/tests/test_y.py", "# placeholder\n")
+    write(repo1, "projects/alpha/NOTES.md", "synthetic placeholder\n")
+    assert result(repo1, "P1b.no_fabricated_data_in_code")["passed"]
+
+
+def test_p1b_metrics_keys_and_pending_rule(repo1):
+    cid = "P1b.fetchers_and_metrics"
+    write(repo1, "projects/alpha/reports/metrics.json", '{"n_records": 3, "source": "s"}')
+    assert "fetched_at_utc" in result(repo1, cid)["reason"]
+    write(repo1, "projects/alpha/reports/metrics.json", "not json")
+    assert not result(repo1, cid)["passed"]
+    pend = '{"n_records": "pending", "endpoint": "pending", "fetched_at_utc": "pending"%s}'
+    sc = "projects/nlp-supreme-court-opinion-analysis"
+    make_scotus = lambda extra: (  # noqa: E731
+        write(repo1, f"{sc}/data/x.csv"),
+        write(repo1, f"{sc}/src/fetch_opinions.py"),
+        write(repo1, f"{sc}/reports/metrics.json", pend % extra),
+    )
+    make_scotus("")
+    assert "nlp-supreme-court-opinion-analysis" in result(repo1, cid)["reason"]
+    make_scotus(', "pending_ci_refresh": "awaiting token"')
+    assert "supreme" not in result(repo1, cid)["reason"]
+    # pending is never allowed for other projects, even with the note
+    write(repo1, "projects/alpha/reports/metrics.json", pend % ', "pending_ci_refresh": "x"')
+    assert "alpha" in result(repo1, cid)["reason"]
+
+
+def test_p1b_unverified_dir_detected_even_when_empty(repo1):
+    (repo1 / "projects/alpha/data/_unverified").mkdir()
+    assert not result(repo1, "P1b.no_unverified_dirs")["passed"]
+
+
+@pytest.mark.parametrize("secret", rate.REFRESH_SECRETS)
+def test_p1b_each_secret_required(repo1, secret):
+    wf = repo1 / ".github/workflows/data_refresh.yml"
+    wf.write_text(wf.read_text().replace(secret, "REMOVED"))
+    r = result(repo1, "P1b.refresh_runs_all_fetchers")
+    assert not r["passed"] and secret in r["reason"]
+
+
+def test_refresh_glob_paths_match_tracked_files(repo1):
+    wf = repo1 / ".github/workflows/data_refresh.yml"
+    wf.write_text("create-pull-request\nadd-paths: projects/*/data/**\n")
+    assert result(repo1, "P1.refresh_paths_tracked")["passed"]
+    wf.write_text("create-pull-request\nadd-paths: projects/*/nodata/**\nprojects/*/data/**\n")
+    assert result(repo1, "P1.refresh_paths_tracked")["passed"]

@@ -1,0 +1,31 @@
+{
+  "n_records": 500,
+  "endpoint": "https://clinicaltrials.gov/api/v2/studies",
+  "query": {
+    "query.cond": "cancer",
+    "filter.overallStatus": "RECRUITING",
+    "sort": "LastUpdatePostDate:desc",
+    "fields": [
+      "NCTId",
+      "BriefTitle",
+      "OverallStatus",
+      "Phase",
+      "Condition",
+      "InterventionType",
+      "EnrollmentCount",
+      "EnrollmentType",
+      "LeadSponsorName",
+      "LeadSponsorClass",
+      "StartDate",
+      "CompletionDate",
+      "StudyType",
+      "LocationCountry"
+    ]
+  },
+  "fetched_at_utc": "2026-11-14T17:08:37+00:00",
+  "date_min": "1996-06",
+  "date_max": "2032-02",
+  "date_field": "start_date",
+  "dropped_incomplete_records": 19,
+  "headline": "500 recruiting cancer trials from ClinicalTrials.gov; 37.2% industry-sponsored"
+}

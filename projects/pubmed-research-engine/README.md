@@ -4,8 +4,8 @@
 
 **Dataset:**
 - [NCBI E-utilities API](https://www.ncbi.nlm.nih.gov/books/NBK25500/) — PubMed search and retrieval
-- **Coverage:** 500 abstracts from machine learning research in biomedicine
-- **Fields:** PMID, title, abstract, journal, year, authors, MeSH terms, author count
+- **Coverage:** the 500 most recent PubMed articles with abstracts matching "machine learning"
+- **Fields:** PMID, title, abstract, journal, year, month, pub_date, authors, MeSH terms, author count, DOI, fetched_at
 
 **Objective:** Build a research engine that demonstrates PubMed data extraction, medical text NLP, journal impact analysis, and MeSH term classification — serving as a template for biomedical literature mining pipelines.
 
@@ -25,37 +25,38 @@
 
 ---
 
-## 📊 Key Figures
+## Key Figures
+
+All numbers below are computed from `data/pubmed_abstracts.csv` and `reports/metrics.json` (fetched 2026-11-14 UTC, 500 records, publication dates 2026-03-27 to 2026-11-10). Re-run `python src/fetch_pubmed.py && python src/generate_figures.py` to refresh them.
 
 ![Publication Timeline](figures/publication_timeline.png)
-*500 articles span 2025–2026, with peak volume in 2026 (497 articles) — reflecting the recent surge in machine learning applications in biomedical research.*
+*The 500 most recent matching articles cluster in recent months: 179 in 2026-09, 128 in 2026-10 and 121 in 2026-08. A few earlier-dated records are late indexing of older publications.*
 
 ![Journal Distribution](figures/journal_distribution.png)
-*Scientific Reports leads with 50 articles (10%), followed by PLOS ONE (26) and Frontiers journals. The distribution spans 200+ unique journals, indicating broad interdisciplinary adoption.*
+*64 unique journals. "Neural networks" contributes 175 articles (35%), followed by Spectrochimica Acta Part A (51) and Talanta (41). Because results are sorted by publication date, a journal that publishes many articles on the same day can dominate the most recent slice.*
 
 ![Abstract Length](figures/abstract_length_distribution.png)
-*Median abstract length of 1,701 characters — consistent with PubMed's structured abstract format (Background/Methods/Results/Conclusion). The tight distribution around the median indicates standardized journal formatting.*
+*Median abstract length is 1,726 characters.*
 
 ![Author Count](figures/author_count_distribution.png)
-*Median 6 authors per article with a right-skewed distribution — biomedical research is highly collaborative, with some consortium papers reaching 20+ authors. Peak at 4–6 authors reflects typical research group sizes.*
+*Median 6 authors per article.*
 
 ![MeSH Terms](figures/mesh_terms.png)
-*"Humans" dominates (116 occurrences, 23.2%) — reflecting clinical focus. "Algorithms" (78), "Machine Learning" (60), and "Neural Networks" (42) confirm the query's technical orientation. "Diagnosis" and "Therapeutics" show translational intent.*
+*463 of 500 records carry MeSH headings. Top terms: Humans (351), Algorithms (164), Machine Learning (143), Neural Networks, Computer (102), Deep Learning (97).*
 
 ![Title Keywords](figures/title_keywords.png)
-*"Prediction" (53) and "deep" (48) lead — signaling the predictive modeling and deep learning emphasis in current biomedical ML research. "Risk" (37) and "cancer" (29) reflect high-impact clinical application domains.*
+*Most frequent title keywords (after stop-word removal): multi (59), detection (46), framework (34), aware (34), prediction (33).*
 
 ---
 
 **Files:**
-- `notebooks/` — Analysis notebooks
-- `src/fetch_pubmed.py` — Live data fetch from NCBI E-utilities
-- `src/generate_figures.py` — Figure generation
-- `src/dashboard.py` — Interactive Streamlit dashboard
-- `data/pubmed_abstracts.csv` — 500 real biomedical abstracts
-- `figures/` — Generated visualizations
-
-**Status:** ✅ Complete
+- `src/fetch_pubmed.py` - live fetch from NCBI E-utilities (`--dry-run`, `--max-results`; exits 1 on too few results; honors `NCBI_API_KEY`)
+- `src/generate_figures.py` - figure generation
+- `src/dashboard.py` - interactive Streamlit dashboard
+- `data/pubmed_abstracts.csv` - 500 real PubMed records (see `DATA_SOURCES.md`)
+- `reports/metrics.json` - record count, query, fetch time, date range
+- `tests/` - data-contract tests and an efetch XML parser test on a real fixture
+- `figures/` - generated visualizations
 
 ---
 

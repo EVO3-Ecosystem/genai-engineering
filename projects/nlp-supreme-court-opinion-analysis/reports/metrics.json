@@ -1,0 +1,51 @@
+{
+  "oyez": {
+    "source": "Oyez API",
+    "endpoint": "https://api.oyez.org/",
+    "fetched_at": "2026-05-21T06:01:03.776784",
+    "term": "2022",
+    "n_cases": 59,
+    "n_justices": 9,
+    "unanimous_9_0": 22,
+    "split_5_4": 9,
+    "no_recorded_majority_0_0": 3,
+    "margin_counts": {
+      "9-0": 22,
+      "6-3": 11,
+      "5-4": 9,
+      "7-2": 7,
+      "8-1": 5,
+      "0-0": 3,
+      "6-2": 1,
+      "8-0": 1
+    },
+    "median_days_argued_to_decided": 113.0,
+    "n_cases_with_argument_date": 57,
+    "justice_case_opinion_observations": 503,
+    "opinion_type_counts": {
+      "none": 361,
+      "majority": 56,
+      "dissent": 38,
+      "concurrence": 35,
+      "special concurrence": 11,
+      "coauthored dissent": 2
+    },
+    "highest_pair_agreement": {
+      "pair": [
+        "Elena_Kagan",
+        "Sonia_Sotomayor"
+      ],
+      "rate": 0.946
+    },
+    "lowest_pair_agreement": {
+      "pair": [
+        "Elena_Kagan",
+        "Samuel_A._Alito,_Jr."
+      ],
+      "rate": 0.518
+    }
+  },
+  "courtlistener": {
+    "status": "pending first CI refresh; no data committed"
+  }
+}

@@ -1,11 +1,10 @@
-import streamlit as st
-import pandas as pd
-import matplotlib.pyplot as plt
-import seaborn as sns
-import numpy as np
-from collections import Counter
 from pathlib import Path
-import re
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+import seaborn as sns
+import streamlit as st
 
 st.set_page_config(page_title="SCOTUS Case Analysis", layout="wide")
 
@@ -68,7 +67,7 @@ col_left, col_right = st.columns(2)
 with col_left:
     margins = df['majority_votes'] - df['minority_votes']
     fig, ax = plt.subplots(figsize=(8, 5))
-    ax.hist(margins, bins=range(0, 10), color='steelblue', edgecolor='white')
+    ax.hist(margins, bins=range(10), color='steelblue', edgecolor='white')
     ax.set_xlabel('Vote Margin (Majority - Minority)')
     ax.set_ylabel('Number of Cases')
     st.pyplot(fig)

@@ -11,6 +11,7 @@ from __future__ import annotations
 
 import argparse
 import datetime as dt
+import fnmatch
 import json
 import os
 import re
@@ -206,14 +207,23 @@ def c_refresh_paths(r: Repo) -> Result:
     if not name:
         return False, "data-refresh workflow missing"
     body = r.text(f".github/workflows/{name}")
-    paths = sorted(set(re.findall(r"projects/[\w.\-]+/data/[\w.\-/]+", body)))
+    paths = sorted(set(re.findall(r"projects/[\w.\-*]+/data/[\w.\-/*]+", body)))
     if not paths:
         return (
             False,
             f"{name} writes no projects/<p>/data/<file> paths (nothing to verify)",
         )
     tracked = set(r.files)
-    missing = [p for p in paths if p not in tracked]
+    # a glob such as projects/*/data/** is satisfied when it matches any tracked file
+    missing = [
+        p
+        for p in paths
+        if not (
+            any(fnmatch.fnmatchcase(t, p) for t in tracked)
+            if "*" in p
+            else p in tracked
+        )
+    ]
     if missing:
         return (
             False,
@@ -341,6 +351,111 @@ def c_no_inferred(r: Repo) -> Result:
         ) + " (every gate must be executable)"
     if not r.exists("scripts/audit.py"):
         return False, "scripts/audit.py missing, so no audit is machine-checked"
+    return True, ""
+
+
+# ---------------------------------------------------------------- phase 1b
+# Real data only: no fabricated records, every dataset re-fetched by CI.
+
+FAKE_CODE_SUFFIXES = {".py", ".ipynb", ".sh", ".js", ".ts", ".sql", ".yml", ".yaml", ".toml"}
+FAKE_PATTERNS = [
+    (re.compile(r"def\s+_?fallback_\w*"), "fallback_ function"),
+    (re.compile(r"\bsynthetic\b", re.I), "'synthetic'"),
+    (re.compile(r"\bplaceholder\b", re.I), "'placeholder'"),
+    (re.compile(r"\bgenerated\s+data\b", re.I), "'generated data'"),
+]
+SCOTUS_PROJECT = "nlp-supreme-court-opinion-analysis"
+REFRESH_SECRETS = ["CONGRESS_API_KEY", "COURTLISTENER_API_TOKEN", "NCBI_API_KEY", "CENSUS_API_KEY"]
+
+
+def _refresh_body(r: Repo) -> str:
+    return r.text(".github/workflows/data-refresh.yml") or r.text(
+        ".github/workflows/data_refresh.yml"
+    )
+
+
+def c_no_fake_data(r: Repo) -> Result:
+    hits = []
+    for f in r.files:
+        parts = f.split("/")
+        if parts[0] != "projects" or Path(f).suffix not in FAKE_CODE_SUFFIXES:
+            continue
+        if {"tests", "fixtures"} & set(parts):
+            continue
+        body = r.text(f)
+        for pat, label in FAKE_PATTERNS:
+            if pat.search(body):
+                hits.append(f"{f} ({label})")
+                break
+    if hits:
+        shown = ", ".join(hits[:8]) + (f" (+{len(hits) - 8} more)" if len(hits) > 8 else "")
+        return False, f"fabricated-data markers in code: {shown}"
+    return True, ""
+
+
+def c_no_unverified(r: Repo) -> Result:
+    found = sorted(
+        str(d.relative_to(r.root))
+        for d in r.p("projects").rglob("_unverified")
+        if d.is_dir() or d.is_file()
+    ) if r.p("projects").is_dir() else []
+    if found:
+        return False, f"delete quarantine dirs (real data only): {', '.join(found)}"
+    return True, ""
+
+
+def c_fetchers_and_metrics(r: Repo) -> Result:
+    projs = [p for p in r.projects() if r.p(f"projects/{p}/data").is_dir()]
+    if not projs:
+        return False, "no projects with a data/ directory"
+    bad = []
+    files = set(r.files)
+    for p in projs:
+        if not any(
+            re.fullmatch(rf"projects/{re.escape(p)}/src/fetch_[\w\-]+\.py", f) for f in files
+        ):
+            bad.append(f"{p}: no src/fetch_*.py")
+        mpath = f"projects/{p}/reports/metrics.json"
+        try:
+            m = json.loads(r.text(mpath))
+            if not isinstance(m, dict):
+                raise ValueError("not an object")
+        except ValueError:
+            bad.append(f"{p}: reports/metrics.json missing or invalid")
+            continue
+        pending_ok = p == SCOTUS_PROJECT and "pending_ci_refresh" in m
+        for key, alts in (
+            ("n_records", ("n_records",)),
+            ("endpoint|source", ("endpoint", "source")),
+            ("fetched_at_utc", ("fetched_at_utc",)),
+        ):
+            vals = [m[a] for a in alts if a in m]
+            if not vals:
+                bad.append(f"{p}: metrics.json lacks {key}")
+            elif not pending_ok and all(v in (None, "", "pending") for v in vals):
+                bad.append(f"{p}: metrics.json {key} is empty/pending")
+    if bad:
+        return False, "; ".join(bad)
+    return True, ""
+
+
+def c_refresh_complete(r: Repo) -> Result:
+    body = _refresh_body(r)
+    if not body:
+        return False, "data-refresh workflow missing"
+    miss = [s for s in ["scripts/run_refresh.py", *REFRESH_SECRETS] if s not in body]
+    if miss:
+        return False, f"data-refresh workflow does not reference: {', '.join(miss)}"
+    return True, ""
+
+
+def c_refresh_no_push(r: Repo) -> Result:
+    body = _refresh_body(r)
+    if not body:
+        return False, "data-refresh workflow missing"
+    bad = [p for p in ("git push", "git add -A", "git add --all") if p in body]
+    if bad:
+        return False, f"data-refresh workflow contains {', '.join(bad)}"
     return True, ""
 
 
@@ -666,6 +781,11 @@ CHECKS: list[Check] = [
     ("P1.readme_figure_count", 1, c_readme_figure_count),
     ("P1.audit_script_G1-G10", 1, c_audit_script),
     ("P1.no_inferred_gates", 1, c_no_inferred),
+    ("P1b.no_fabricated_data_in_code", 1, c_no_fake_data),
+    ("P1b.no_unverified_dirs", 1, c_no_unverified),
+    ("P1b.fetchers_and_metrics", 1, c_fetchers_and_metrics),
+    ("P1b.refresh_runs_all_fetchers", 1, c_refresh_complete),
+    ("P1b.refresh_no_push", 1, c_refresh_no_push),
     ("P2.pyproject_workspace", 2, c_pyproject),
     ("P2.uv_lock", 2, c_uvlock),
     ("P2.pre_commit_config", 2, _exists_nonempty(".pre-commit-config.yaml")),

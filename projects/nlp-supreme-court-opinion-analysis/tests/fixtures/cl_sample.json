@@ -1,0 +1,25 @@
+{
+  "_note": "schema fixture, not data. Field names/shapes follow the CourtListener REST v4 docs; values are obviously fake placeholders used only to test parsing.",
+  "cluster": {
+    "id": 900001,
+    "absolute_url": "/opinion/900001/schema-fixture-v-example/",
+    "case_name": "SCHEMA FIXTURE v. EXAMPLE",
+    "date_filed": "2000-01-01",
+    "docket_id": "https://www.courtlistener.com/api/rest/v4/dockets/800001/",
+    "judges": "FIXTURE, J.",
+    "precedential_status": "Published",
+    "scdb_votes_majority": 9,
+    "scdb_votes_minority": 0,
+    "citations": [{"volume": 1, "reporter": "U.S.", "page": "1", "type": 1}],
+    "sub_opinions": ["https://www.courtlistener.com/api/rest/v4/opinions/700001/"]
+  },
+  "docket": {"id": 800001, "docket_number": "00-0000"},
+  "opinion": {
+    "id": 700001,
+    "type": "020lead",
+    "author_str": "Fixture",
+    "per_curiam": false,
+    "plain_text": "Fixture text for parsing.  Second sentence.",
+    "html_with_citations": ""
+  }
+}

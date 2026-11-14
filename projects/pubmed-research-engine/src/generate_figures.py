@@ -1,9 +1,9 @@
-import pandas as pd
-import matplotlib.pyplot as plt
-import seaborn as sns
-import numpy as np
-from collections import Counter
 import os
+from collections import Counter
+
+import matplotlib.pyplot as plt
+import pandas as pd
+import seaborn as sns
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -16,18 +16,19 @@ plt.style.use('seaborn-v0_8-whitegrid')
 df = pd.read_csv(get_path('data', 'pubmed_abstracts.csv'))
 print(f'Total articles: {len(df)}')
 
-# 1. Publication Year Distribution
-year_counts = df['year'].value_counts().sort_index()
+# 1. Publication timeline (by month: the fetch covers < 1 year of recent articles)
+df['pub_month'] = df['pub_date'].astype(str).str[:7]
+month_counts = df['pub_month'].value_counts().sort_index()
 fig, ax = plt.subplots(figsize=(12, 5))
-ax.bar(year_counts.index.astype(str), year_counts.values, color='steelblue', edgecolor='white')
-ax.set_xlabel('Year')
+ax.bar(month_counts.index.astype(str), month_counts.values, color='steelblue', edgecolor='white')
+ax.set_xlabel('Publication month')
 ax.set_ylabel('Number of Articles')
 ax.set_title('PubMed Article Publication Timeline (Machine Learning)', fontsize=14, fontweight='bold')
 plt.xticks(rotation=45)
 plt.tight_layout()
 plt.savefig(get_path('figures', 'publication_timeline.png'), dpi=150, bbox_inches='tight')
 plt.close()
-print(f'1. Timeline: {len(year_counts)} years, peak={year_counts.max()} in {year_counts.idxmax()}')
+print(f'1. Timeline: {len(month_counts)} months, peak={month_counts.max()} in {month_counts.idxmax()}')
 
 # 2. Top Journals
 journal_counts = df['journal'].value_counts().head(15)
@@ -60,7 +61,7 @@ print(f'3. Abstract length: median={df["abstract_length"].median():.0f}, mean={d
 
 # 4. Author Count Distribution
 fig, ax = plt.subplots(figsize=(8, 5))
-ax.hist(df['author_count'], bins=range(0, df['author_count'].max()+2), color='seagreen', edgecolor='white')
+ax.hist(df['author_count'], bins=range(df['author_count'].max()+2), color='seagreen', edgecolor='white')
 ax.axvline(df['author_count'].median(), color='red', linestyle='--', label=f'Median: {df["author_count"].median():.0f}')
 ax.set_xlabel('Number of Authors')
 ax.set_ylabel('Number of Articles')
@@ -96,6 +97,7 @@ print(f'5. Top MeSH: {mesh_counts[0] if mesh_counts else "N/A"}')
 
 # 6. Title Keyword Analysis
 import re
+
 all_words = []
 for title in df['title'].dropna():
     words = re.findall(r'\b[A-Za-z]{5,}\b', title.lower())
