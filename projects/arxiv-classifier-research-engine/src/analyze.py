@@ -73,8 +73,9 @@ def update_readme(m: dict) -> None:
         f"- Classifier ({c['model']}) on primary category {', '.join(c['classes'])}: "
         f"accuracy {c['accuracy']:.1%}, macro-F1 {c['macro_f1']:.2f} on a {c['n_test']}-paper hold-out "
         f"(majority-class baseline {c['majority_baseline_accuracy']:.1%}).\n"
-        f"- Caveat: the sample covers only a couple of days of submissions, so it shows "
-        f"a snapshot, not a trend."
+        f"- Sampling: one query per UTC day over {len(h['daily_counts'])} days with an equal daily "
+        f"quota (newest submissions first within each day), so the sample is balanced across days "
+        f"but is not a random sample of all papers."
     )
     path = ROOT / "README.md"
     text = path.read_text()
@@ -152,7 +153,7 @@ def main() -> int:
         "n_unique_ids": int(df["id"].nunique()),
         "source": "arXiv API (export.arxiv.org), Atom XML",
         "endpoint": ENDPOINT,
-        "query": "cat:cs.LG OR cat:cs.AI OR cat:cs.CL, sortBy=submittedDate, sortOrder=descending",
+        "query": "(cat:cs.LG OR cat:cs.AI OR cat:cs.CL) AND submittedDate daily windows (28 days x 20 papers/day, newest first within day)",
         "fetched_at_utc": str(df["fetched_at"].max()),
         "date_min": df["published_dt"].min().strftime("%Y-%m-%d"),
         "date_max": df["published_dt"].max().strftime("%Y-%m-%d"),

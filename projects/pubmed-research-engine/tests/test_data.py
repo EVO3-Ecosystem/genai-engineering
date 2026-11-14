@@ -99,3 +99,11 @@ def test_select_sample_caps_journals_and_fills_shortfall():
     assert max(c.values()) <= 4
     assert len(out) == 11  # 4 A + 4 B (cap) + 3 C; no padding beyond available candidates
     assert len({r["pmid"] for r in out}) == len(out)
+
+
+def test_mesh_count_claim_backed_by_metrics(df):
+    import json
+
+    m = json.loads((PROJECT_ROOT / "reports" / "metrics.json").read_text())
+    assert m["n_with_mesh_headings"] == int((df["mesh_count"] > 0).sum())
+    assert m["n_unique_journals"] == df["journal"].nunique()

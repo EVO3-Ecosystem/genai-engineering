@@ -122,3 +122,20 @@ def test_metrics_report_matches_data(df, project_root):
     m = json.loads((project_root / "reports" / "metrics.json").read_text())
     assert m["n_records"] == len(df)
     assert m["endpoint"].startswith("https://clinicaltrials.gov/api/v2")
+
+
+def test_breakdowns_match_csv():
+    import json
+    import os
+
+    import pandas as pd
+
+    root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    m = json.load(open(os.path.join(root, "reports", "metrics.json")))
+    df = pd.read_csv(os.path.join(root, "data", "clinical_trials.csv"))
+    b = m["breakdowns"]
+    assert sum(b["phase"].values()) == len(df)
+    assert b["phase"]["(none)"] == int(df["phase"].isna().sum())
+    assert b["phase"]["PHASE2"] == int((df["phase"] == "PHASE2").sum())
+    assert b["intervention_type"]["DRUG"] == int((df["intervention_type"] == "DRUG").sum())
+    assert b["study_type"]["INTERVENTIONAL"] == int((df["study_type"] == "INTERVENTIONAL").sum())

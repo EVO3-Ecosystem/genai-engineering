@@ -136,6 +136,24 @@ def fetch_trials(max_results=500, condition=CONDITION, max_pages=30):
     return rows[:max_results], fetched_at, dropped
 
 
+def compute_breakdowns(rows):
+    """Category counts behind the README figure captions, recomputed from the rows."""
+    def count(key):
+        out = {}
+        for r in rows:
+            v = r.get(key)
+            v = "" if v is None or v != v else str(v)
+            out[v or "(none)"] = out.get(v or "(none)", 0) + 1
+        return dict(sorted(out.items(), key=lambda kv: -kv[1]))
+
+    return {
+        "phase": count("phase"),
+        "sponsor_class": count("sponsor_class"),
+        "study_type": count("study_type"),
+        "intervention_type": count("intervention_type"),
+    }
+
+
 def save_trials(rows, fetched_at, dropped, root=PROJECT_ROOT):
     os.makedirs(os.path.join(root, "data"), exist_ok=True)
     os.makedirs(os.path.join(root, "reports"), exist_ok=True)
@@ -156,6 +174,7 @@ def save_trials(rows, fetched_at, dropped, root=PROJECT_ROOT):
         "date_max": starts[-1],
         "date_field": "start_date",
         "dropped_incomplete_records": dropped,
+        "breakdowns": compute_breakdowns(rows),
         "headline": f"{len(rows)} recruiting cancer trials from ClinicalTrials.gov; "
                     f"{industry}% industry-sponsored",
     }

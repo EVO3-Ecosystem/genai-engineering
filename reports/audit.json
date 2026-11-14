@@ -47,7 +47,7 @@
       },
       "reasons": {
         "G3 figures": "4 README image(s) missing, e.g. figures/class_distribution.png",
-        "G7 tests": "pytest exit 1: 1 failed, 8 passed in 0.37s"
+        "G7 tests": "pytest exit 1: 4 failed, 8 passed in 1.42s"
       },
       "score": 8
     },
@@ -70,7 +70,7 @@
     "nlp-clinical-trial-analysis": {
       "gates": {
         "G1 data": true,
-        "G2 numbers": false,
+        "G2 numbers": true,
         "G3 figures": true,
         "G4 docs": true,
         "G5 license": true,
@@ -80,10 +80,8 @@
         "G9 refresh": true,
         "G10 clean": true
       },
-      "reasons": {
-        "G2 numbers": "README claims not backed by data/metadata/DATA_SOURCES: 112 trials; 135 trials; 212 trials"
-      },
-      "score": 9
+      "reasons": {},
+      "score": 10
     },
     "nlp-legal-document-analysis": {
       "gates": {
@@ -120,7 +118,7 @@
     "pubmed-research-engine": {
       "gates": {
         "G1 data": true,
-        "G2 numbers": false,
+        "G2 numbers": true,
         "G3 figures": true,
         "G4 docs": true,
         "G5 license": true,
@@ -130,14 +128,12 @@
         "G9 refresh": true,
         "G10 clean": true
       },
-      "reasons": {
-        "G2 numbers": "README claims not backed by data/metadata/DATA_SOURCES: 420 of 500 records"
-      },
-      "score": 9
+      "reasons": {},
+      "score": 10
     },
     "rag-knowledge-base": {
       "gates": {
-        "G1 data": false,
+        "G1 data": true,
         "G2 numbers": true,
         "G3 figures": false,
         "G4 docs": true,
@@ -149,16 +145,15 @@
         "G10 clean": true
       },
       "reasons": {
-        "G1 data": "no files under data/",
         "G3 figures": "5 README image(s) missing, e.g. figures/abstract_length_distribution.png",
-        "G7 tests": "pytest exit 1: 5 failed, 4 passed, 4 errors in 0.44s"
+        "G7 tests": "pytest exit 1: 4 failed, 5 passed, 4 errors in 1.21s"
       },
-      "score": 7
+      "score": 8
     }
   },
   "summary": {
     "n_projects": 9,
-    "gates_passed": 83,
+    "gates_passed": 86,
     "gates_total": 90
   }
 }

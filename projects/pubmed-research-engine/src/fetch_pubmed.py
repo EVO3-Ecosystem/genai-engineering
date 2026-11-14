@@ -261,6 +261,8 @@ def build_metrics(records: list[dict], query: str) -> dict:
         "query": f'({query}) AND {ABSTRACT_FILTER}, {N_WINDOWS} x 30-day [dp] windows ending on the fetch date',
         "sampling": (f"equal quota per window ({N_WINDOWS} windows), newest first within each; "
                      f"max {int(JOURNAL_CAP_FRACTION * 100)}% of records per journal"),
+        "n_with_mesh_headings": sum(1 for r in records if int(r["mesh_count"]) > 0),
+        "n_unique_journals": len({r["journal"] for r in records}),
         "max_records_per_journal": int(max(Counter(r["journal"] for r in records).values())) if records else 0,
         "fetched_at_utc": records[0]["fetched_at"] if records else "",
         "date_min": dates[0] if dates else None,

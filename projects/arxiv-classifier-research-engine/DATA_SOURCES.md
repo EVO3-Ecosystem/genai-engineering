@@ -8,11 +8,11 @@ Every record is fetched live from the public arXiv API. No synthetic, placeholde
 |-------|-------|
 | Provider | arXiv (Cornell University) |
 | Endpoint | `https://export.arxiv.org/api/query` (Atom XML) |
-| Query | `search_query=cat:cs.LG OR cat:cs.AI OR cat:cs.CL`, `sortBy=submittedDate`, `sortOrder=descending`, 100 per page, paginated with `start` |
-| Fetcher | `src/fetch_arxiv.py` (descriptive User-Agent, 3 s between pages, retries with backoff) |
-| Last fetch (UTC) | 2026-11-14T17:10:36Z (see `reports/metrics.json` -> `fetched_at_utc`) |
-| Records | 480 unique papers (see `reports/metrics.json` -> `n_records`) |
-| Submission dates | 2026-11-11 to 2026-11-12 |
+| Query | `search_query=(cat:cs.LG OR cat:cs.AI OR cat:cs.CL) AND submittedDate:[YYYYMMDD0000 TO YYYYMMDD2359]`, one request per UTC day for 28 days ending at the newest day the API serves, equal quota of 20 per day (`max_results=20`, `sortBy=submittedDate` descending within the day) |
+| Fetcher | `src/fetch_arxiv.py` (descriptive User-Agent, 3 s between requests, retries with backoff) |
+| Last fetch (UTC) | 2026-11-14T17:21:43Z (see `reports/metrics.json` -> `fetched_at_utc`) |
+| Records | 560 unique papers (28 days x 20) (see `reports/metrics.json` -> `n_records`) |
+| Submission dates | 2026-10-16 to 2026-11-12 |
 
 ## Fields (`data/arxiv_papers.csv`)
 
@@ -24,4 +24,4 @@ Metadata is provided by arXiv under its API Terms of Use (https://info.arxiv.org
 
 ## Refresh
 
-`python src/fetch_arxiv.py && python src/analyze.py` re-fetches the newest papers and regenerates figures, `reports/metrics.json` and the README summary. Each refresh replaces the snapshot with the then-newest papers.
+`python src/fetch_arxiv.py && python src/analyze.py` re-fetches the newest papers and regenerates figures, `reports/metrics.json` and the README summary. Each refresh replaces the snapshot with the then-latest 28 days. The daily quota gives equal weight to each day regardless of volume (about 240 matching papers/day), so the sample is day-balanced, not a random sample; arXiv's index may lag the calendar date, so the window ends at the newest day served.

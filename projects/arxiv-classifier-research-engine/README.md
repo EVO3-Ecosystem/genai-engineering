@@ -4,7 +4,7 @@
 
 **Dataset:**
 - [arXiv API](https://export.arxiv.org/api/query) — open access academic papers, fetched live by `src/fetch_arxiv.py`
-- **Query:** `cat:cs.LG OR cat:cs.AI OR cat:cs.CL`, newest submissions first (cross-listed papers keep their true primary category)
+- **Query:** `cat:cs.LG OR cat:cs.AI OR cat:cs.CL`, one query per UTC day over the last 28 days with an equal quota of 20 papers per day, `submittedDate:[YYYYMMDD0000 TO YYYYMMDD2359]` (cross-listed papers keep their true primary category)
 - Counts, dates and findings below are generated from `data/arxiv_papers.csv` into `reports/metrics.json` by `src/analyze.py`
 
 **Objective:** Automatically classify research papers by primary category, track trending topics, and surface relevant papers for literature review.
@@ -26,13 +26,13 @@
 ## Key Figures
 
 <!-- METRICS:START -->
-Snapshot: **480** unique papers fetched 2026-11-14T17:10:36Z (submitted 2026-11-11 to 2026-11-12).
+Snapshot: **560** unique papers fetched 2026-11-14T17:21:43Z (submitted 2026-10-16 to 2026-11-12).
 
-- Top primary categories: cs.LG 157, cs.AI 90, cs.CL 71, cs.CV 48, cs.RO 13. cs.LG is 32.7% of the sample.
-- Mean abstract length 203.0 words (std 46.6).
-- 23.5% of abstracts mention LLMs; 7.3% mention transformers. Most common abstract term: "training" (30.4% of abstracts).
-- Classifier (TF-IDF(1-2gram) + LogisticRegression(class_weight=balanced)) on primary category cs.AI, cs.CL, cs.CV, cs.LG: accuracy 65.2%, macro-F1 0.59 on a 92-paper hold-out (majority-class baseline 42.4%).
-- Caveat: the sample covers only a couple of days of submissions, so it shows a snapshot, not a trend.
+- Top primary categories: cs.LG 200, cs.AI 115, cs.CL 85, cs.CV 27, stat.ML 17. cs.LG is 35.7% of the sample.
+- Mean abstract length 198.8 words (std 45.1).
+- 30.0% of abstracts mention LLMs; 6.8% mention transformers. Most common abstract term: "training" (30.4% of abstracts).
+- Classifier (TF-IDF(1-2gram) + LogisticRegression(class_weight=balanced)) on primary category cs.AI, cs.CL, cs.CV, cs.LG: accuracy 63.5%, macro-F1 0.52 on a 107-paper hold-out (majority-class baseline 46.7%).
+- Sampling: one query per UTC day over 28 days with an equal daily quota (newest submissions first within each day), so the sample is balanced across days but is not a random sample of all papers.
 <!-- METRICS:END -->
 
 ![Publication Timeline](figures/publication_timeline.png)

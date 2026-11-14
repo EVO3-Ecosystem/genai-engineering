@@ -7,5 +7,7 @@
   "fetched_at_utc": "2026-11-14T17:20:08+00:00",
   "date_min": "2026-05-20",
   "date_max": "2026-11-13",
-  "headline": "500 PubMed articles with abstracts for 'machine learning', sampled evenly across 6 30-day windows (published 2026-05-20 to 2026-11-13), journal-capped."
+  "headline": "500 PubMed articles with abstracts for 'machine learning', sampled evenly across 6 30-day windows (published 2026-05-20 to 2026-11-13), journal-capped.",
+  "n_with_mesh_headings": 420,
+  "n_unique_journals": 149
 }
