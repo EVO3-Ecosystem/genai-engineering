@@ -9,8 +9,11 @@ import sys
 from pathlib import Path
 
 import pytest
-import rate
-from conftest import SCRIPTS, write
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _helpers import SCRIPTS, write  # noqa: E402
+
+import rate  # noqa: E402
 
 P1 = [c for c in rate.CHECKS if c[1] == 1]
 
@@ -140,7 +143,7 @@ def test_unit_figure_count_matches_reports_figures(repo1):
 
 
 def test_untracked_ignored_files_not_counted_when_git(repo1):
-    from conftest import git_init
+    from _helpers import git_init
 
     write(repo1, ".gitignore", "*.png\n")
     git_init(repo1)

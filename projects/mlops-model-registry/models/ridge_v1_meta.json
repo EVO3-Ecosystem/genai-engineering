@@ -1,7 +1,7 @@
 {
   "model_name": "ridge_v1",
   "version": "1.0.0",
-  "timestamp": "2026-05-21T05:55:00.051209",
+  "trained_at_utc": "2026-11-14T17:10:02+00:00",
   "features": [
     "population",
     "college_rate",
@@ -13,13 +13,13 @@
   ],
   "target": "median_income",
   "metrics": {
-    "rmse": 12522.517210798978,
-    "mae": 8646.045219935024,
-    "r2": 0.5180622344889854,
-    "n_samples": 645
+    "rmse": 7875.394747044607,
+    "mae": 5748.354668647429,
+    "r2": 0.8259575881460874,
+    "n_test": 643
   },
-  "training_samples": 2576,
-  "test_samples": 645,
+  "n_train": 2571,
+  "n_test": 643,
   "algorithm": "Ridge",
   "hyperparameters": {
     "alpha": 1.0,
@@ -30,5 +30,9 @@
     "random_state": null,
     "solver": "auto",
     "tol": 0.0001
-  }
+  },
+  "seed": 42,
+  "data_sha256": "6e18d68d500e17e959b6de8bef65895af6ffdc1360b1cac69960b26852609b8a",
+  "data_vintage": 2024,
+  "artifact_path": "artifacts/ridge_v1.joblib (gitignored; reproduce with src/train_model.py)"
 }

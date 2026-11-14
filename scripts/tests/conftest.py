@@ -3,23 +3,13 @@
 from __future__ import annotations
 
 import datetime as dt
-import subprocess
 import sys
 from pathlib import Path
 
 import pytest
 
-SCRIPTS = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(SCRIPTS))
-
-BADGE = "![License](https://img.shields.io/badge/License-MIT-green)"
-
-
-def write(root: Path, rel: str, text: str = "x\n") -> Path:
-    p = root / rel
-    p.parent.mkdir(parents=True, exist_ok=True)
-    p.write_text(text)
-    return p
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from _helpers import BADGE, SCRIPTS, git_init, write  # noqa: E402,F401
 
 
 def make_project(root: Path, name: str, rows: int = 3) -> Path:
@@ -83,8 +73,3 @@ def repo1(tmp_path: Path) -> Path:
 @pytest.fixture
 def today() -> dt.date:
     return dt.date(2026, 11, 14)
-
-
-def git_init(root: Path) -> None:
-    subprocess.run(["git", "init", "-q"], cwd=root, check=True)
-    subprocess.run(["git", "add", "-A"], cwd=root, check=True)

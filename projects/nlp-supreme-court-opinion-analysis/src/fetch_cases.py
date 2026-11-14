@@ -64,7 +64,7 @@ def fetch_cases_with_decisions(term=2022, max_cases=100):
                 event_name = event.get("event", "").lower()
                 dates = event.get("dates", [])
                 if dates:
-                    timestamp = datetime.fromtimestamp(dates[0]).isoformat()
+                    timestamp = datetime.fromtimestamp(dates[0]).isoformat()  # noqa: DTZ006 (keeps existing data format)
                     if "granted" in event_name:
                         case_data["date_granted"] = timestamp
                     elif "argued" in event_name:
@@ -144,12 +144,12 @@ def save_cases(cases, filepath=None):
                 justices.add(key.replace("vote_", "").replace("_", " "))
     
     meta = {
-        "fetch_date": datetime.now().isoformat(),
+        "fetch_date": datetime.now().isoformat(),  # noqa: DTZ005
         "api": "Oyez API",
         "url": "https://api.oyez.org/",
         "term": cases[0].get("term", "") if cases else "",
         "total_cases": len(cases),
-        "justices_observed": sorted(list(justices)),
+        "justices_observed": sorted(justices),
         "date_range": {
             "earliest_argued": min([c.get("date_argued", "") for c in cases if c.get("date_argued")], default=""),
             "latest_decided": max([c.get("date_decided", "") for c in cases if c.get("date_decided")], default=""),

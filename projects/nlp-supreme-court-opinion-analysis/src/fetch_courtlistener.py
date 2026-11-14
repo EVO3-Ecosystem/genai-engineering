@@ -20,7 +20,7 @@ import os
 import re
 import sys
 import time
-from datetime import date, datetime, timezone
+from datetime import datetime, timezone
 
 ENV_VAR = "COURTLISTENER_API_TOKEN"
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
@@ -115,8 +115,7 @@ def iter_clusters(client, since, sleep=time.sleep):
     it = client.clusters.list(docket__court="scotus", date_filed__gte=since, order_by="-date_filed")
     page = with_backoff(it.get_results, sleep=sleep)
     while True:
-        for item in page:
-            yield item
+        yield from page
         if not with_backoff(it.has_next, sleep=sleep):
             return
         with_backoff(it.next, sleep=sleep)
@@ -125,7 +124,7 @@ def iter_clusters(client, since, sleep=time.sleep):
 
 def fetch(client, max_results=300, since=None, sleep=time.sleep, pause=0.2):
     """Return (rows, n_clusters). Deduplicates by cluster id."""
-    since = since or f"{date.today().year - 3}-01-01"
+    since = since or f"{datetime.now(timezone.utc).year - 3}-01-01"
     rows, seen = [], set()
     for cluster in iter_clusters(client, since, sleep=sleep):
         cid = cluster.get("id")
@@ -183,7 +182,7 @@ def main(argv=None):
             file=sys.stderr,
         )
         return 1
-    since = args.since or f"{date.today().year - 3}-01-01"
+    since = args.since or f"{datetime.now(timezone.utc).year - 3}-01-01"
     if args.dry_run:
         print(f"dry-run OK: token present; would fetch up to {args.max_results} scotus clusters since {since}")
         return 0

@@ -1,7 +1,7 @@
 {
   "model_name": "random_forest_v1",
   "version": "1.0.0",
-  "timestamp": "2026-05-21T05:55:00.036651",
+  "trained_at_utc": "2026-11-14T17:10:02+00:00",
   "features": [
     "population",
     "college_rate",
@@ -13,13 +13,13 @@
   ],
   "target": "median_income",
   "metrics": {
-    "rmse": 8911.321903837323,
-    "mae": 6426.320341085271,
-    "r2": 0.7559426174959765,
-    "n_samples": 645
+    "rmse": 7604.692116490724,
+    "mae": 5567.498693623639,
+    "r2": 0.8377167481343085,
+    "n_test": 643
   },
-  "training_samples": 2576,
-  "test_samples": 645,
+  "n_train": 2571,
+  "n_test": 643,
   "algorithm": "RandomForestRegressor",
   "hyperparameters": {
     "bootstrap": true,
@@ -40,5 +40,9 @@
     "random_state": 42,
     "verbose": 0,
     "warm_start": false
-  }
+  },
+  "seed": 42,
+  "data_sha256": "6e18d68d500e17e959b6de8bef65895af6ffdc1360b1cac69960b26852609b8a",
+  "data_vintage": 2024,
+  "artifact_path": "artifacts/random_forest_v1.joblib (gitignored; reproduce with src/train_model.py)"
 }

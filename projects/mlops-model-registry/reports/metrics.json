@@ -1,0 +1,24 @@
+{
+  "n_records": 3222,
+  "n_modeled": 3214,
+  "vintage": 2024,
+  "endpoint": "https://api.census.gov/data/2024/acs/acs5",
+  "route": "USAFacts Government Data Connector, source census_acs, tool getAcs5 (proxies https://api.census.gov/data/2024/acs/acs5; accessed 2026-11-14)",
+  "fetched_at_utc": "2026-11-14T17:09:24+00:00",
+  "data_sha256": "6e18d68d500e17e959b6de8bef65895af6ffdc1360b1cac69960b26852609b8a",
+  "models": {
+    "random_forest_v1": {
+      "rmse": 7604.692116490724,
+      "mae": 5567.498693623639,
+      "r2": 0.8377167481343085,
+      "n_test": 643
+    },
+    "ridge_v1": {
+      "rmse": 7875.394747044607,
+      "mae": 5748.354668647429,
+      "r2": 0.8259575881460874,
+      "n_test": 643
+    }
+  },
+  "headline": "random_forest_v1 has 3% lower RMSE than ridge_v1 ($7,605 vs $7,875; R2 0.838 vs 0.826) on 643 held-out counties, ACS 2024 5-year."
+}
