@@ -30,6 +30,15 @@ jobs:
           targets=""
           for d in scripts tests src; do [ -d "$d" ] && targets="$targets $d"; done
           if [ -n "$targets" ]; then ruff check $targets; else echo "no lint targets"; fi
+      - name: Cache Hugging Face models
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/huggingface
+          key: hf-${{ hashFiles('projects/rag-knowledge-base/src/config.py') }}
+      - name: Build RAG index (the eval reproducibility test needs it; no silent skip)
+        run: python projects/rag-knowledge-base/src/build_index.py
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
       - name: Test
         run: pytest
       - name: Test repo tooling (rate.py, run_refresh.py)

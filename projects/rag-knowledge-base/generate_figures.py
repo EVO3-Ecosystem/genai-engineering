@@ -15,12 +15,12 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import pandas as pd  # noqa: E402
+import matplotlib.pyplot as plt
+import pandas as pd
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
-from config import CORPUS_CSV, FIGURES, METRICS  # noqa: E402
+from config import CORPUS_CSV, FIGURES, METRICS
 
 
 def metrics_fresh(corpus: pd.DataFrame) -> bool:
@@ -97,6 +97,7 @@ def main() -> int:
     ax.set(ylabel="ms per query (CPU)", title="Latency p50 (blue) / p95 (red)")
     savefig(fig, "latency.png")
 
+    run("src/model_cards.py")
     run("src/update_readme.py")
     return 0
 

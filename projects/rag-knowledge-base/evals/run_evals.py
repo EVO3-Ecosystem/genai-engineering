@@ -12,6 +12,7 @@ and re-embeds only the masked papers; it is held in memory and not saved.
 
 from __future__ import annotations
 
+import argparse
 import json
 import platform
 import sys
@@ -26,8 +27,8 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from build_index import embed, load_embedder  # noqa: E402
-from config import (  # noqa: E402
+from build_index import embed, load_embedder
+from config import (
     ARTIFACTS,
     CORPUS_CSV,
     EMBEDDING_MODEL,
@@ -39,8 +40,8 @@ from config import (  # noqa: E402
     RERANK_REVISION,
     doc_text,
 )
-from fetch_arxiv import CAT_QUERY, ENDPOINT  # noqa: E402
-from retriever import Retriever  # noqa: E402
+from fetch_arxiv import CAT_QUERY, ENDPOINT
+from retriever import Retriever
 
 KS = (1, 5, 10)
 
@@ -68,7 +69,7 @@ def summarize(ranks: list[int | None], cat_hits: dict[int, list[float]], lat_ms:
     return out
 
 
-def main() -> int:
+def main(limit: int | None = None) -> int:
     corpus = pd.read_csv(CORPUS_CSV, dtype=str).fillna("")
     golden = load_golden()
     pos = {pid: i for i, pid in enumerate(corpus["id"])}
@@ -98,26 +99,34 @@ def main() -> int:
     r.dense("warm-up", RERANK_CANDIDATES)
     r.rerank("warm-up", [(0, 0.0)], masked)
 
+    queries = golden[:limit] if limit else golden
+    per_query: dict[str, dict[str, int | None]] = {}
+    raw: dict[str, list[dict]] = {}
+    for mode in ("dense", "dense+rerank"):
+        raw[mode] = []
+        for g in queries:
+            target = pos[g["expected_doc_ids"][0]]
+            t0 = time.perf_counter()
+            hits = r.dense(g["query"], RERANK_CANDIDATES)
+            if mode == "dense+rerank":
+                hits = r.rerank(g["query"], hits, masked)
+            lat = (time.perf_counter() - t0) * 1000
+            order = [i for i, _ in hits]
+            rank = order.index(target) + 1 if target in order[:10] else None
+            others = [i for i in order if i != target]
+            cat = {k: float(np.mean([primary[i] == g["primary_category"] for i in others[:k]])) if others else 0.0
+                   for k in KS}
+            raw[mode].append({"qtype": g["query_type"], "rank": rank, "lat": lat, "cat": cat})
+            per_query.setdefault(mode, {})[g["id"]] = rank
+
     results: dict[str, dict] = {}
     for qtype in ("title", "sentence", "all"):
-        subset = [g for g in golden if qtype == "all" or g["query_type"] == qtype]
-        for mode in ("dense", "dense+rerank"):
-            ranks, lat = [], []
-            cat = {k: [] for k in KS}
-            for g in subset:
-                target = pos[g["expected_doc_ids"][0]]
-                t0 = time.perf_counter()
-                hits = r.dense(g["query"], RERANK_CANDIDATES)
-                if mode == "dense+rerank":
-                    hits = r.rerank(g["query"], hits, masked)
-                lat.append((time.perf_counter() - t0) * 1000)
-                order = [i for i, _ in hits]
-                ranks.append(order.index(target) + 1 if target in order[:10] else None)
-                others = [i for i in order if i != target]
-                for k in KS:
-                    top = others[:k]
-                    cat[k].append(float(np.mean([primary[i] == g["primary_category"] for i in top])) if top else 0.0)
-            results.setdefault(qtype, {})[mode] = summarize(ranks, cat, lat)
+        for mode, rows in raw.items():
+            sub = [x for x in rows if qtype == "all" or x["qtype"] == qtype]
+            if not sub:
+                continue
+            results.setdefault(qtype, {})[mode] = summarize(
+                [x["rank"] for x in sub], {k: [x["cat"][k] for x in sub] for k in KS}, [x["lat"] for x in sub])
             print(f"{qtype:9s} {mode:13s} {results[qtype][mode]}", file=sys.stderr)
 
     fetched = corpus["fetched_at"].max()
@@ -127,7 +136,7 @@ def main() -> int:
     headline = (f"Self-retrieval recall@5 {all_d['recall@5']:.3f} dense -> {all_rr['recall@5']:.3f} reranked "
                 f"on {all_d['n_queries']} queries over {len(corpus)} arXiv papers")
     metrics = {
-        "n_records": int(len(corpus)),
+        "n_records": len(corpus),
         "endpoint": ENDPOINT,
         "query": f"{CAT_QUERY} AND submittedDate window, one-day windows, newest first",
         "fetched_at_utc": fetched,
@@ -148,6 +157,7 @@ def main() -> int:
             "environment": {"python": platform.python_version(), "torch": torch.__version__,
                             "faiss": faiss.__version__, "device": "cpu", "cpu_threads": torch.get_num_threads()},
             "results": results,
+            "per_query_rank": per_query,
         },
     }
     METRICS.parent.mkdir(parents=True, exist_ok=True)
@@ -157,4 +167,6 @@ def main() -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--limit", type=int, default=None, help="only evaluate the first N golden rows")
+    sys.exit(main(ap.parse_args().limit))

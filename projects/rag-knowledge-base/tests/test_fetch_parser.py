@@ -1,9 +1,21 @@
 """Parser test against a real, trimmed arXiv Atom response (tests/fixtures/arxiv_feed_sample.xml)."""
 
+import importlib.util
+from datetime import UTC
 from pathlib import Path
 
 import pytest
-from fetch_arxiv import COLUMNS, parse_feed, strip_version, window_query
+
+# Two projects ship a src/fetch_arxiv.py; load this one by path under a unique name so the
+# sys.modules entry for the bare name `fetch_arxiv` cannot be shared between projects.
+_SPEC = importlib.util.spec_from_file_location(
+    "rag_knowledge_base_fetch_arxiv",
+    Path(__file__).resolve().parents[1] / "src" / "fetch_arxiv.py",
+)
+_MOD = importlib.util.module_from_spec(_SPEC)
+_SPEC.loader.exec_module(_MOD)
+COLUMNS, parse_feed = _MOD.COLUMNS, _MOD.parse_feed
+strip_version, window_query = _MOD.strip_version, _MOD.window_query
 
 FIXTURE = Path(__file__).parent / "fixtures" / "arxiv_feed_sample.xml"
 
@@ -33,7 +45,7 @@ def test_strip_version():
 
 
 def test_window_query_format():
-    from datetime import datetime, timezone
+    from datetime import datetime
 
-    q = window_query(datetime(2026, 11, 1, 0, 5, tzinfo=timezone.utc), datetime(2026, 11, 2, 0, 5, tzinfo=timezone.utc))
+    q = window_query(datetime(2026, 11, 1, 0, 5, tzinfo=UTC), datetime(2026, 11, 2, 0, 5, tzinfo=UTC))
     assert "submittedDate:[202611010005 TO 202611020005]" in q and "cat:cs.CL" in q

@@ -11,7 +11,6 @@ import re
 import sys
 
 import pandas as pd
-
 from config import CORPUS_CSV, METRICS, ROOT
 
 START, END = "<!-- METRICS:START -->", "<!-- METRICS:END -->"
@@ -37,26 +36,34 @@ def render(metrics: dict, summary: dict) -> str:
                         f"{r['latency_ms_p50']:.1f} | {r['latency_ms_p95']:.1f} |")
     top = ", ".join(f"{c} ({n})" for c, n in summary["primary_top"].items())
     return "\n".join([
-        f"- **Corpus**: {metrics['n_records']} unique arXiv papers submitted {metrics['date_min']} to "
-        f"{metrics['date_max']}, fetched {metrics['fetched_at_utc']} from `{metrics['endpoint']}`",
+        (
+            f"- **Corpus**: {metrics['n_records']} unique arXiv papers submitted {metrics['date_min']} to "
+            f"{metrics['date_max']}, fetched {metrics['fetched_at_utc']} from `{metrics['endpoint']}`"
+        ),
         f"- **Query**: `{metrics['query']}`",
         f"- **Abstract length**: mean {summary['words_mean']:.1f} words, median {summary['words_median']:.0f}",
         f"- **Top primary categories**: {top}",
-        f"- **Embedding model**: `{m['embedding']['id']}` @ `{m['embedding']['revision'][:12]}` "
-        f"(dim {m['embedding']['dim']}, {m['embedding']['index']})",
-        f"- **Reranker**: `{m['reranker']['id']}` @ `{m['reranker']['revision'][:12]}` "
-        f"(top-{m['reranker']['candidates']} candidates)",
+        (
+            f"- **Embedding model**: `{m['embedding']['id']}` @ `{m['embedding']['revision'][:12]}` "
+            f"(dim {m['embedding']['dim']}, {m['embedding']['index']})"
+        ),
+        (
+            f"- **Reranker**: `{m['reranker']['id']}` @ `{m['reranker']['revision'][:12]}` "
+            f"(top-{m['reranker']['candidates']} candidates)"
+        ),
         f"- **Headline**: {metrics['headline']}",
         "",
-        f"Benchmark: {metrics['eval']['benchmark']}. Evaluated {metrics['eval']['evaluated_at_utc']} on CPU "
-        f"(torch {metrics['eval']['environment']['torch']}, {metrics['eval']['environment']['cpu_threads']} threads).",
+        (
+            f"Benchmark: {metrics['eval']['benchmark']}. Evaluated {metrics['eval']['evaluated_at_utc']} on CPU "
+            f"(torch {metrics['eval']['environment']['torch']}, {metrics['eval']['environment']['cpu_threads']} threads)."
+        ),
         "",
         *rows,
     ])
 
 
 def splice(text: str, block: str) -> str:
-    pattern = re.compile(re.escape(START) + r".*?" + re.escape(END), re.S)
+    pattern = re.compile(re.escape(START) + r".*?" + re.escape(END), re.DOTALL)
     if not pattern.search(text):
         raise SystemExit("METRICS markers not found")
     return pattern.sub(lambda _: f"{START}\n{block}\n{END}", text)

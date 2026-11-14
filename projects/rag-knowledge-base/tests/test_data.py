@@ -1,65 +1,56 @@
-import json
+"""Contract tests for the live arXiv corpus (data/corpus.csv) and the generated figures."""
 
+import re
+
+import pandas as pd
 import pytest
+
+COLUMNS = ["id", "title", "abstract", "categories", "published", "fetched_at"]
+# Thresholds from the real 2026-11-14 fetch: 2746 papers over 54 days. Margins: fetch can return
+# fewer on quiet days, so 1500 papers / 21 days still prove a multi-week, non-trivial corpus.
+MIN_PAPERS = 1500
+MIN_SPAN_DAYS = 21
 
 
 @pytest.fixture
-def stats(data_dir):
-    path = data_dir / "corpus_stats.json"
-    assert path.exists(), "Data file missing"
-    return json.loads(path.read_text())
+def corpus(data_dir):
+    path = data_dir / "corpus.csv"
+    assert path.exists(), "data/corpus.csv missing: run `python src/fetch_arxiv.py`"
+    return pd.read_csv(path, dtype=str).fillna("")
 
 
-def test_data_file_exists(data_dir):
-    assert (data_dir / "corpus_stats.json").exists(), "Data file missing"
+def test_columns(corpus):
+    assert list(corpus.columns) == COLUMNS
 
 
-def test_data_has_records(stats):
-    assert stats.get("total_docs", 0) > 100, f"Expected >100 docs, got {stats.get('total_docs', 0)}"
+def test_enough_unique_papers(corpus):
+    assert corpus["id"].is_unique, "duplicate arXiv ids"
+    assert len(corpus) >= MIN_PAPERS, f"only {len(corpus)} papers"
 
 
-def test_data_quality(stats):
-    assert "top_categories" in stats, "Corpus stats must have top_categories"
+def test_no_empty_fields(corpus):
+    for col in COLUMNS:
+        assert (corpus[col].str.strip() != "").all(), f"empty values in {col}"
+
+
+def test_id_and_category_format(corpus):
+    assert corpus["id"].str.fullmatch(r"\d{4}\.\d{4,5}|[a-z\-]+(\.[A-Z]{2})?/\d{7}").all()
+    wanted = {"cs.CL", "cs.IR", "cs.LG", "cs.AI"}
+    assert all(wanted & set(c.split(";")) for c in corpus["categories"]), "paper outside the queried categories"
+
+
+def test_date_span_is_weeks_not_days(corpus):
+    pub = pd.to_datetime(corpus["published"])
+    assert (pub.max() - pub.min()).days >= MIN_SPAN_DAYS
+    assert re.fullmatch(r"\d{4}-\d\d-\d\dT\d\d:\d\d:\d\dZ", corpus["fetched_at"].iloc[0])
+
+
+def test_abstract_lengths_plausible(corpus):
+    words = corpus["abstract"].str.split().str.len()
+    assert words.median() > 80 and words.min() >= 5
 
 
 def test_figures_exist(figures_dir):
-    for fig in ["tsne_embeddings.png", "category_distribution.png"]:
-        assert (figures_dir / fig).exists(), f"Missing figure: {fig}"
-
-
-def test_corpus_stats_schema(stats):
-    required = ["total_docs", "unique_categories", "avg_length", "median_length", "std_length",
-                "min_length", "max_length", "top_categories", "year_distribution"]
-    missing = [k for k in required if k not in stats]
-    assert not missing, f"corpus_stats.json missing keys: {missing}"
-    assert stats["min_length"] <= stats["median_length"] <= stats["max_length"]
-
-
-def test_corpus_stats_consistent(stats):
-    cats = stats["top_categories"]
-    assert len(cats) > 0
-    # docs can carry several categories, so only each single count is bounded by total_docs
-    assert all(c <= stats["total_docs"] for _, c in cats), "a top_categories count exceeds total_docs"
-    assert len(cats) <= stats["unique_categories"]
-    assert sum(stats["year_distribution"].values()) == stats["total_docs"], \
-        "year_distribution does not sum to total_docs"
-
-
-def test_latency_stats_schema(data_dir):
-    lat = json.loads((data_dir / "latency_stats.json").read_text())
-    for key in ["p50", "p95", "p99", "all"]:
-        assert key in lat, f"latency_stats.json missing {key}"
-    assert len(lat["all"]) > 0
-    assert lat["p50"] <= lat["p95"] <= lat["p99"], "latency percentiles not monotonic"
-
-
-def test_query_benchmarks_schema(data_dir):
-    rows = json.loads((data_dir / "query_benchmarks.json").read_text())
-    assert isinstance(rows, list) and len(rows) > 0, "query_benchmarks.json must be a non-empty list"
-    required = ["query", "retrieval_ms", "rerank_ms", "total_ms", "top_doc", "top_confidence"]
-    for i, row in enumerate(rows):
-        for key in required:
-            assert key in row, f"benchmark row {i} missing {key}"
-        assert row["query"], f"benchmark row {i} has empty query"
-    queries = [r["query"] for r in rows]
-    assert len(queries) == len(set(queries)), "duplicate benchmark queries"
+    for fig in ["abstract_length_distribution.png", "category_distribution.png", "papers_per_day.png",
+                "eval_retrieval.png", "latency.png"]:
+        assert (figures_dir / fig).stat().st_size > 1000, f"Missing figure: {fig}"

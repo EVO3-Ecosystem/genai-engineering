@@ -23,7 +23,7 @@ import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
-from config import CORPUS_CSV, GOLDEN  # noqa: E402
+from config import CORPUS_CSV, GOLDEN
 
 MIN_SENTENCE_WORDS = 10
 MIN_SENTENCES = 3

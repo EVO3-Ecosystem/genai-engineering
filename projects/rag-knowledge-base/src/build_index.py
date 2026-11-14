@@ -14,9 +14,8 @@ from datetime import datetime, timezone
 import faiss
 import numpy as np
 import pandas as pd
-from sentence_transformers import SentenceTransformer
-
 from config import ARTIFACTS, CORPUS_CSV, EMBEDDING_MODEL, EMBEDDING_REVISION, doc_text
+from sentence_transformers import SentenceTransformer
 
 
 def load_corpus() -> pd.DataFrame:

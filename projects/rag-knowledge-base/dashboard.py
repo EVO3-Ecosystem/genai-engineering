@@ -14,7 +14,7 @@ import streamlit as st
 
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT / "src"))
-from config import ARTIFACTS, CORPUS_CSV, METRICS  # noqa: E402
+from config import ARTIFACTS, CORPUS_CSV, METRICS
 
 st.set_page_config(page_title="RAG Knowledge Base", layout="wide")
 st.title("RAG Knowledge Base: arXiv cs.CL / cs.IR / cs.LG / cs.AI search")

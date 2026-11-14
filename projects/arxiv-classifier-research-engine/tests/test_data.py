@@ -70,11 +70,25 @@ def test_metrics_match_data(df, project_root):
     assert m["date_min"] == pd.to_datetime(df["published"], utc=True).min().strftime("%Y-%m-%d")
 
 
-def test_parse_feed_fixture(project_root):
-    import sys
+def _load_fetcher(project_root):
+    """Load this project's src/fetch_arxiv.py under a unique module name.
 
-    sys.path.insert(0, str(project_root / "src"))
-    from fetch_arxiv import COLUMNS, parse_feed
+    The RAG project also ships a src/fetch_arxiv.py; importing both by their bare name
+    would share one sys.modules entry and make the tests order-dependent.
+    """
+    import importlib.util
+
+    spec = importlib.util.spec_from_file_location(
+        "arxiv_classifier_fetch_arxiv", project_root / "src" / "fetch_arxiv.py"
+    )
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_parse_feed_fixture(project_root):
+    fetcher = _load_fetcher(project_root)
+    COLUMNS, parse_feed = fetcher.COLUMNS, fetcher.parse_feed
 
     xml = (project_root / "tests" / "fixtures" / "arxiv_sample.xml").read_bytes()
     recs = parse_feed(xml, "2026-01-01T00:00:00Z")
@@ -98,11 +112,10 @@ def test_sample_spans_about_four_weeks_with_equal_daily_quota(df):
 
 
 def test_day_query_uses_submitted_date_window(project_root):
-    import sys
     from datetime import date
 
-    sys.path.insert(0, str(project_root / "src"))
-    from fetch_arxiv import day_query, recent_days
+    fetcher = _load_fetcher(project_root)
+    day_query, recent_days = fetcher.day_query, fetcher.recent_days
 
     q = day_query(date(2026, 11, 12))
     assert "submittedDate:[202611120000 TO 202611122359]" in q and "cat:cs.LG" in q

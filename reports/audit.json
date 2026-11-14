@@ -36,20 +36,17 @@
       "gates": {
         "G1 data": true,
         "G2 numbers": true,
-        "G3 figures": false,
+        "G3 figures": true,
         "G4 docs": true,
         "G5 license": true,
         "G6 indexed": true,
-        "G7 tests": false,
+        "G7 tests": true,
         "G8 app": true,
         "G9 refresh": true,
         "G10 clean": true
       },
-      "reasons": {
-        "G3 figures": "4 README image(s) missing, e.g. figures/class_distribution.png",
-        "G7 tests": "pytest exit 1: 4 failed, 8 passed in 1.24s"
-      },
-      "score": 8
+      "reasons": {},
+      "score": 10
     },
     "mlops-model-registry": {
       "gates": {
@@ -135,25 +132,22 @@
       "gates": {
         "G1 data": true,
         "G2 numbers": true,
-        "G3 figures": false,
+        "G3 figures": true,
         "G4 docs": true,
         "G5 license": true,
         "G6 indexed": true,
-        "G7 tests": false,
+        "G7 tests": true,
         "G8 app": true,
         "G9 refresh": true,
         "G10 clean": true
       },
-      "reasons": {
-        "G3 figures": "5 README image(s) missing, e.g. figures/abstract_length_distribution.png",
-        "G7 tests": "pytest exit 1: 4 failed, 5 passed, 4 errors in 1.19s"
-      },
-      "score": 8
+      "reasons": {},
+      "score": 10
     }
   },
   "summary": {
     "n_projects": 9,
-    "gates_passed": 86,
+    "gates_passed": 90,
     "gates_total": 90
   }
 }
