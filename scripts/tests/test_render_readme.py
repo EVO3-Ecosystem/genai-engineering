@@ -98,3 +98,16 @@ def test_dict_headline_and_missing_markers(tmp_path):
     assert "k: v; n: 3" in (root / "README.md").read_text()
     (root / "README.md").write_text("no markers")
     assert rr.main(["--root", str(root)]) == 1
+
+
+def test_docs_html_block_rendered(tmp_path):
+    root = _repo(tmp_path, {"alpha": M1})
+    (root / "docs").mkdir()
+    page = "<html><!-- PORTFOLIO:START --><!-- PORTFOLIO:END --></html>"
+    (root / "docs" / "index.html").write_text(page)
+    assert rr.main(["--root", str(root)]) == 0
+    html = (root / "docs" / "index.html").read_text()
+    assert '<div class="stat-number">1,200</div>' in html and "alpha" in html
+    assert rr.main(["--root", str(root), "--check"]) == 0
+    (root / "docs" / "index.html").write_text(html.replace("1,200", "5"))
+    assert rr.main(["--root", str(root), "--check"]) == 1

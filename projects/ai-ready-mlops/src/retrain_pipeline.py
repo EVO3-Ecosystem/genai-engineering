@@ -21,7 +21,7 @@ import shutil
 import sys
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Dict
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -32,7 +32,16 @@ from sklearn.pipeline import make_pipeline
 from sklearn.preprocessing import StandardScaler
 
 from src.ab_test import ABTestFramework
-from src.bls_data import DATA_DIR, FEATURES, TARGET, build_features, load_config, load_series, window, windows
+from src.bls_data import (
+    DATA_DIR,
+    FEATURES,
+    TARGET,
+    build_features,
+    load_config,
+    load_series,
+    window,
+    windows,
+)
 from src.drift_detector import DriftDetector, compare_windows
 from src.model_registry import ModelRegistry
 from src.monitor import ReplayMonitor
@@ -64,7 +73,7 @@ def persistence_mae(df: pd.DataFrame) -> float:
     return float(np.mean(np.abs(df["unemployment_rate"] - df[TARGET])))
 
 
-def register(reg: ModelRegistry, kind: str, train: pd.DataFrame, bounds, seed: int, note: str) -> Dict[str, Any]:
+def register(reg: ModelRegistry, kind: str, train: pd.DataFrame, bounds, seed: int, note: str) -> dict[str, Any]:
     model = make_model(kind, seed).fit(train[FEATURES], train[TARGET])
     score = cv_mae(kind, train, seed)
     rid = reg.start_run(EXPERIMENT, kind, {"seed": seed, "train_window": list(bounds), "n_train": len(train)})
@@ -78,7 +87,7 @@ def register(reg: ModelRegistry, kind: str, train: pd.DataFrame, bounds, seed: i
             "train_window": list(bounds), "n_train": len(train)}
 
 
-def write_card(info: Dict[str, Any], stage: str, holdout_mae: float, holdout_bounds, meta: dict) -> None:
+def write_card(info: dict[str, Any], stage: str, holdout_mae: float, holdout_bounds, meta: dict) -> None:
     CARDS.mkdir(parents=True, exist_ok=True)
     text = f"""# Model card: {EXPERIMENT} v{info['version']} ({info['kind']})
 

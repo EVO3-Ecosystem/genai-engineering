@@ -36,7 +36,9 @@ def test_cli_exit_codes_and_json(repo1):
     assert ok.returncode == 0
     assert json.loads(ok.stdout)["score"] == 5.0
     (repo1 / "LICENSE").unlink()
-    bad = subprocess.run([*cmd, str(repo1)], capture_output=True, text=True, check=False)
+    bad = subprocess.run(
+        [*cmd, str(repo1)], capture_output=True, text=True, check=False
+    )
     assert bad.returncode == 1
     assert json.loads(bad.stdout)["score"] < 5.0
 
@@ -64,17 +66,23 @@ def test_empty_repo_does_not_crash_and_fails_everything_sane(tmp_path):
 
 MUTATIONS = {
     "P1.license_file": lambda r: write(r, "LICENSE", "Apache 2.0\n"),
-    "P1.license_badge_matches": lambda r: write(r, "LICENSE", "BSD License\n MIT License\n")
-    and write(r, "README.md", "License-Apache badge 2 projects 2 figures\n"),
+    "P1.license_badge_matches": lambda r: (
+        write(r, "LICENSE", "BSD License\n MIT License\n")
+        and write(r, "README.md", "License-Apache badge 2 projects 2 figures\n")
+    ),
     "P1.CITATION.cff": lambda r: (r / "CITATION.cff").unlink(),
     "P1.SECURITY.md": lambda r: (r / "SECURITY.md").unlink(),
     "P1.CONTRIBUTING.md": lambda r: (r / "CONTRIBUTING.md").unlink(),
-    "P1.ci_runs_pytest": lambda r: write(r, ".github/workflows/ci.yml", "run: echo hi\n"),
+    "P1.ci_runs_pytest": lambda r: write(
+        r, ".github/workflows/ci.yml", "run: echo hi\n"
+    ),
     "P1.no_push_or_add_all": lambda r: write(
         r, ".github/workflows/x.yml", "run: git add -A && git push\n"
     ),
     "P1.refresh_opens_pr": lambda r: write(
-        r, ".github/workflows/data_refresh.yml", "run: echo projects/alpha/data/items.csv\n"
+        r,
+        ".github/workflows/data_refresh.yml",
+        "run: echo projects/alpha/data/items.csv\n",
     ),
     "P1.refresh_paths_tracked": lambda r: write(
         r,
@@ -88,19 +96,31 @@ MUTATIONS = {
         write(r, "projects/alpha/tests/test_data.py", "print('script')\n"),
         write(r, "projects/beta/tests/test_data.py", "print('script')\n"),
     ],
-    "P1.no_duplicate_projects": lambda r: write(r, "projects/pubmed-research/README.md"),
-    "P1.project_docs_present": lambda r: (r / "projects/alpha/DATA_SOURCES.md").unlink(),
+    "P1.no_duplicate_projects": lambda r: write(
+        r, "projects/pubmed-research/README.md"
+    ),
+    "P1.project_docs_present": lambda r: (
+        r / "projects/alpha/DATA_SOURCES.md"
+    ).unlink(),
     "P1.readme_project_count": lambda r: shutil.copytree(
         r / "projects/alpha", r / "projects/gamma"
     ),
     "P1.readme_figure_count": lambda r: (r / "projects/alpha/figures/a.png").unlink(),
-    "P1.audit_script_G1-G10": lambda r: write(r, "scripts/audit.py", "GATES = ['G1 data']\n"),
-    "P1.no_inferred_gates": lambda r: write(r, "10-gate-audit-x.md", "G2 inferred from G1\n"),
+    "P1.audit_script_G1-G10": lambda r: write(
+        r, "scripts/audit.py", "GATES = ['G1 data']\n"
+    ),
+    "P1.no_inferred_gates": lambda r: write(
+        r, "10-gate-audit-x.md", "G2 inferred from G1\n"
+    ),
     "P1b.no_fabricated_data_in_code": lambda r: write(
         r, "projects/alpha/src/load.py", "def fallback_records():\n    return []\n"
     ),
-    "P1b.no_unverified_dirs": lambda r: write(r, "projects/alpha/data/_unverified/x.csv"),
-    "P1b.fetchers_and_metrics": lambda r: (r / "projects/alpha/src/fetch_items.py").unlink(),
+    "P1b.no_unverified_dirs": lambda r: write(
+        r, "projects/alpha/data/_unverified/x.csv"
+    ),
+    "P1b.fetchers_and_metrics": lambda r: (
+        r / "projects/alpha/src/fetch_items.py"
+    ).unlink(),
     "P1b.refresh_runs_all_fetchers": lambda r: write(
         r,
         ".github/workflows/data_refresh.yml",
@@ -130,7 +150,11 @@ def test_phase1_mutation_fails_only_target(repo1, cid):
 
 def test_no_vacuous_pass_on_empty_projects_dir(tmp_path):
     (tmp_path / "projects").mkdir()
-    for cid in ("P1.project_docs_present", "P1.audit_script_G1-G10", "P1.readme_figure_count"):
+    for cid in (
+        "P1.project_docs_present",
+        "P1.audit_script_G1-G10",
+        "P1.readme_figure_count",
+    ):
         assert not result(tmp_path, cid)["passed"]
 
 
@@ -192,7 +216,11 @@ def test_phase2_governance_template(tmp_path):
     base = "templates/governance"
     write(tmp_path, f"{base}/src/datagov/__init__.py", "VERSION = 1\n")
     assert not result(tmp_path, "P2.governance_template")["passed"]
-    write(tmp_path, f"{base}/tests/test_x.py", "import datagov\n\ndef test_a():\n    assert datagov\n")
+    write(
+        tmp_path,
+        f"{base}/tests/test_x.py",
+        "import datagov\n\ndef test_a():\n    assert datagov\n",
+    )
     write(tmp_path, f"{base}/CODEOWNERS", "* @me\n")
     assert result(tmp_path, "P2.governance_template")["passed"]
     write(tmp_path, f"{base}/src/datagov/__init__.py", "raise RuntimeError\n")
@@ -213,7 +241,11 @@ def test_phase3_genai_eval(tmp_path):
     write(tmp_path, f"{base}/reports/metrics.json", '{"recall_at_5": 0.9}')
     r = result(tmp_path, cid)
     assert not r["passed"] and "latency" in r["reason"]
-    write(tmp_path, f"{base}/reports/metrics.json", '{"recall_at_5": 0.9, "latency_p50_ms": 4}')
+    write(
+        tmp_path,
+        f"{base}/reports/metrics.json",
+        '{"recall_at_5": 0.9, "latency_p50_ms": 4}',
+    )
     assert result(tmp_path, cid)["passed"]
     write(tmp_path, f"{base}/evals/golden.jsonl", "not json\n")
     assert not result(tmp_path, cid)["passed"]
@@ -246,7 +278,13 @@ def test_phase3_dockerfile(tmp_path):
     assert not result(tmp_path, cid)["passed"]
     write(tmp_path, "Dockerfile", GOOD_DOCKER.replace("HEALTHCHECK", "#H"))
     assert "HEALTHCHECK" in result(tmp_path, cid)["reason"]
-    write(tmp_path, "Dockerfile", GOOD_DOCKER.replace('["streamlit", "run", "app.py"]', '["python", "-c", "print(1)"]'))
+    write(
+        tmp_path,
+        "Dockerfile",
+        GOOD_DOCKER.replace(
+            '["streamlit", "run", "app.py"]', '["python", "-c", "print(1)"]'
+        ),
+    )
     assert "python -c" in result(tmp_path, cid)["reason"]
 
 
@@ -268,7 +306,11 @@ def test_phase3_dvc(tmp_path):
     cid = "P3.dvc_or_documented[ai-ready-mlops]"
     write(tmp_path, "projects/ai-ready-mlops/README.md", "# x\n")
     assert not result(tmp_path, cid)["passed"]
-    write(tmp_path, "projects/ai-ready-mlops/README.md", "DVC: not used because single stage\n")
+    write(
+        tmp_path,
+        "projects/ai-ready-mlops/README.md",
+        "DVC: not used because single stage\n",
+    )
     assert result(tmp_path, cid)["passed"]
     write(tmp_path, "projects/ai-ready-mlops/README.md", "# x\n")
     write(tmp_path, "projects/ai-ready-mlops/dvc.yaml", "stages: {}\n")
@@ -276,14 +318,28 @@ def test_phase3_dvc(tmp_path):
 
 
 def test_phase4(tmp_path, today):
-    for cid in ("P4.layout_check_in_ci", "P4.audit_in_ci", "P4.changelog_current", "P4.template_review_doc"):
+    for cid in (
+        "P4.layout_check_in_ci",
+        "P4.audit_in_ci",
+        "P4.changelog_current",
+        "P4.template_review_doc",
+    ):
         assert not result(tmp_path, cid, today=today)["passed"]
-    write(tmp_path, ".github/workflows/ci.yml", "run: python scripts/check_layout.py\nrun: python scripts/audit.py\n")
+    write(
+        tmp_path,
+        ".github/workflows/ci.yml",
+        "run: python scripts/check_layout.py\nrun: python scripts/audit.py\n",
+    )
     write(tmp_path, "docs/TEMPLATE_REVIEW.md", "# review\n")
     write(tmp_path, "CHANGELOG.md", "## [1.0] - 2026-11-13\n")
     assert not result(tmp_path, "P4.changelog_current", today=today)["passed"]
     write(tmp_path, "CHANGELOG.md", "## [1.0] - 2026-11-14\n")
-    for cid in ("P4.layout_check_in_ci", "P4.audit_in_ci", "P4.changelog_current", "P4.template_review_doc"):
+    for cid in (
+        "P4.layout_check_in_ci",
+        "P4.audit_in_ci",
+        "P4.changelog_current",
+        "P4.template_review_doc",
+    ):
         assert result(tmp_path, cid, today=today)["passed"]
 
 
@@ -323,11 +379,15 @@ def test_p1b_fake_patterns_ignored_in_tests_and_markdown(repo1):
 
 def test_p1b_metrics_keys_and_pending_rule(repo1):
     cid = "P1b.fetchers_and_metrics"
-    write(repo1, "projects/alpha/reports/metrics.json", '{"n_records": 3, "source": "s"}')
+    write(
+        repo1, "projects/alpha/reports/metrics.json", '{"n_records": 3, "source": "s"}'
+    )
     assert "fetched_at_utc" in result(repo1, cid)["reason"]
     write(repo1, "projects/alpha/reports/metrics.json", "not json")
     assert not result(repo1, cid)["passed"]
-    pend = '{"n_records": "pending", "endpoint": "pending", "fetched_at_utc": "pending"%s}'
+    pend = (
+        '{"n_records": "pending", "endpoint": "pending", "fetched_at_utc": "pending"%s}'
+    )
     sc = "projects/nlp-supreme-court-opinion-analysis"
     make_scotus = lambda extra: (
         write(repo1, f"{sc}/data/x.csv"),
@@ -339,7 +399,11 @@ def test_p1b_metrics_keys_and_pending_rule(repo1):
     make_scotus(', "pending_ci_refresh": "awaiting token"')
     assert "supreme" not in result(repo1, cid)["reason"]
     # pending is never allowed for other projects, even with the note
-    write(repo1, "projects/alpha/reports/metrics.json", pend % ', "pending_ci_refresh": "x"')
+    write(
+        repo1,
+        "projects/alpha/reports/metrics.json",
+        pend % ', "pending_ci_refresh": "x"',
+    )
     assert "alpha" in result(repo1, cid)["reason"]
 
 
@@ -360,5 +424,7 @@ def test_refresh_glob_paths_match_tracked_files(repo1):
     wf = repo1 / ".github/workflows/data_refresh.yml"
     wf.write_text("create-pull-request\nadd-paths: projects/*/data/**\n")
     assert result(repo1, "P1.refresh_paths_tracked")["passed"]
-    wf.write_text("create-pull-request\nadd-paths: projects/*/nodata/**\nprojects/*/data/**\n")
+    wf.write_text(
+        "create-pull-request\nadd-paths: projects/*/nodata/**\nprojects/*/data/**\n"
+    )
     assert result(repo1, "P1.refresh_paths_tracked")["passed"]

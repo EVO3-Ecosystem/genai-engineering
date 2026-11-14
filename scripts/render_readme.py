@@ -79,16 +79,11 @@ def collect(root: Path) -> list[dict]:
             )
         else:
             fetched = str(metrics.get("fetched_at_utc") or "")[:10] or PENDING
-            span = ""
-            if metrics.get("date_min") and metrics.get("date_max"):
-                span = f" (data dated {metrics['date_min']} to {metrics['date_max']})"
             row.update(
                 records=n,
                 source=str(metrics.get("endpoint") or metrics.get("source") or PENDING),
                 fetched=fetched,
-                headline=(_headline(metrics.get("headline")) or PENDING) + span
-                if metrics.get("headline")
-                else PENDING,
+                headline=_headline(metrics.get("headline")) or PENDING,
                 key=str(
                     metrics.get("dataset_id") or metrics.get("data_sha256") or proj.name
                 ),
@@ -137,18 +132,25 @@ def render_html_block(rows: list[dict]) -> str:
     """Stats and data table for docs/index.html (same numbers as the README block)."""
     total, figures = _totals(rows)
     esc = html.escape
+
+    def stat(value: object, label: str) -> str:
+        return (
+            f'<div class="stat"><div class="stat-number">{value}</div>'
+            f'<div class="stat-label">{label}</div></div>'
+        )
+
+    head = (
+        '<table class="data-table"><thead><tr><th>Project</th><th>Records</th>'
+        "<th>Source / endpoint</th><th>Fetched (UTC)</th></tr></thead><tbody>"
+    )
     out = [
         START,
         '<div class="stats">',
-        f'<div class="stat"><div class="stat-number">{len(rows)}</div>'
-        '<div class="stat-label">Projects</div></div>',
-        f'<div class="stat"><div class="stat-number">{figures}</div>'
-        '<div class="stat-label">Figures</div></div>',
-        f'<div class="stat"><div class="stat-number">{total:,}</div>'
-        '<div class="stat-label">API-Fetched Records</div></div>',
+        stat(len(rows), "Projects"),
+        stat(figures, "Figures"),
+        stat(f"{total:,}", "API-Fetched Records"),
         "</div>",
-        '<table class="data-table"><thead><tr><th>Project</th><th>Records</th>'
-        "<th>Source / endpoint</th><th>Fetched (UTC)</th></tr></thead><tbody>",
+        head,
     ]
     for r in rows:
         rec = f"{r['records']:,}" if r["records"] is not None else PENDING
@@ -190,7 +192,10 @@ def main(argv: list[str] | None = None) -> int:
             continue
         stale = True
         if args.check:
-            print(f"{path.name} is stale: run python scripts/render_readme.py", file=sys.stderr)
+            print(
+                f"{path.name} is stale: run python scripts/render_readme.py",
+                file=sys.stderr,
+            )
         else:
             path.write_text(new, encoding="utf-8")
             print(f"{path.name} updated")

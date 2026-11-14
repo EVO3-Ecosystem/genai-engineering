@@ -142,7 +142,7 @@ def main(argv=None) -> int:
         "retrieved_via": via,
         "series": cfg["series"],
         "fetched_at_utc": datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
-        "n_records": int(len(wide)),
+        "n_records": len(wide),
         "date_min": wide.index.min().strftime("%Y-%m"),
         "date_max": wide.index.max().strftime("%Y-%m"),
         "unpublished_months_left_as_nan": unpublished(wide),

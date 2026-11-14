@@ -8,7 +8,7 @@ promote the candidate only if its MAE is lower by at least min_relative_improvem
 AND a one-sided paired Wilcoxon test on absolute errors has p < alpha.
 """
 
-from typing import Any, Dict, Optional
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -24,7 +24,7 @@ class ABTestFramework:
         self.margin = min_relative_improvement
         self.alpha = alpha
 
-    def get_models_for_experiment(self, experiment_name: str, candidate_run_id: int) -> Dict[str, Any]:
+    def get_models_for_experiment(self, experiment_name: str, candidate_run_id: int) -> dict[str, Any]:
         control = self.registry.get_production_run(experiment_name)
         if not control:
             raise ValueError(f"No production model for {experiment_name}")
@@ -36,13 +36,13 @@ class ABTestFramework:
     def score(model: Any, df: pd.DataFrame) -> np.ndarray:
         return np.abs(model.predict(df[FEATURES]) - df[TARGET].to_numpy())
 
-    def analyze(self, control_err: np.ndarray, candidate_err: np.ndarray) -> Dict[str, Any]:
+    def analyze(self, control_err: np.ndarray, candidate_err: np.ndarray) -> dict[str, Any]:
         c_mae, k_mae = float(np.mean(control_err)), float(np.mean(candidate_err))
         rel = (c_mae - k_mae) / c_mae if c_mae > 0 else 0.0
         diff = control_err - candidate_err
         p = float(wilcoxon(diff, alternative="greater").pvalue) if np.any(diff != 0) else 1.0
         return {
-            "n": int(len(control_err)),
+            "n": len(control_err),
             "control_mae": round(c_mae, 4), "candidate_mae": round(k_mae, 4),
             "relative_improvement": round(rel, 4), "wilcoxon_p_one_sided": round(p, 6),
             "candidate_wins_share": round(float(np.mean(diff > 0)), 4),
@@ -51,7 +51,7 @@ class ABTestFramework:
 
     def run_ab_test(
         self, experiment_name: str, candidate_run_id: int, holdout: pd.DataFrame, auto_promote: bool = True
-    ) -> Dict[str, Any]:
+    ) -> dict[str, Any]:
         m = self.get_models_for_experiment(experiment_name, candidate_run_id)
         control_model = self.registry.load_model(m["control"]["id"])
         candidate_model = self.registry.load_model(candidate_run_id)

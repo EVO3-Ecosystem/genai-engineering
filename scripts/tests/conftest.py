@@ -15,7 +15,11 @@ from _helpers import BADGE, SCRIPTS, git_init, write  # noqa: F401
 
 def make_project(root: Path, name: str, rows: int = 3) -> Path:
     base = root / "projects" / name
-    write(base, "README.md", f"# {name}\n\n{rows} records analysed.\n\n![f](figures/a.png)\n")
+    write(
+        base,
+        "README.md",
+        f"# {name}\n\n{rows} records analysed.\n\n![f](figures/a.png)\n",
+    )
     write(base, "DATA_SOURCES.md", f"Source X. {rows} records in data/items.csv\n")
     (base / "figures").mkdir(parents=True, exist_ok=True)
     (base / "figures" / "a.png").write_bytes(b"\x89PNG")
@@ -45,7 +49,11 @@ def make_phase1_repo(root: Path) -> Path:
     """A repo that passes every phase-1 check."""
     root.mkdir(parents=True, exist_ok=True)
     write(root, "LICENSE", "MIT License\n\nCopyright\n")
-    write(root, "README.md", f"{BADGE}\n**2 projects · 2 figures**\n\n[a](projects/alpha) beta\n")
+    write(
+        root,
+        "README.md",
+        f"{BADGE}\n**2 projects · 2 figures**\n\n[a](projects/alpha) beta\n",
+    )
     for f in ("CITATION.cff", "SECURITY.md", "CONTRIBUTING.md"):
         write(root, f, "content\n")
     write(root, ".github/workflows/ci.yml", "steps:\n  - run: pytest -q\n")
@@ -67,7 +75,11 @@ def make_phase1_repo(root: Path) -> Path:
         "GATES = ['G1 data','G2 x','G3 x','G4 x','G5 x','G6 x','G7 x','G8 x','G9 x','G10 x']\n",
     )
     write(root, "10-gate-audit-x.md", "all gates executable\n")
-    write(root, "pytest.ini", "[pytest]\ntestpaths = projects\naddopts = --import-mode=importlib\n")
+    write(
+        root,
+        "pytest.ini",
+        "[pytest]\ntestpaths = projects\naddopts = --import-mode=importlib\n",
+    )
     return root
 
 

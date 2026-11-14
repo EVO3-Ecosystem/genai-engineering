@@ -18,13 +18,12 @@ Usage:
     reg.set_tag(run_id, "stage", "production")
 """
 
-import sqlite3
 import json
 import pickle
-import hashlib
-from pathlib import Path
+import sqlite3
 from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional
+from pathlib import Path
+from typing import Any
 
 
 class ModelRegistry:
@@ -103,7 +102,7 @@ class ModelRegistry:
             conn.commit()
             return cur.lastrowid
 
-    def list_experiments(self) -> List[Dict[str, Any]]:
+    def list_experiments(self) -> list[dict[str, Any]]:
         with sqlite3.connect(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             rows = conn.execute("SELECT * FROM experiments ORDER BY created_at DESC")
@@ -115,8 +114,8 @@ class ModelRegistry:
         self,
         experiment_name: str,
         model_name: str,
-        params: Optional[Dict[str, Any]] = None,
-        run_name: Optional[str] = None,
+        params: dict[str, Any] | None = None,
+        run_name: str | None = None,
     ) -> int:
         """Start a new run. Returns run_id. Auto-increments version."""
         exp_id = self.get_or_create_experiment(experiment_name)
@@ -157,7 +156,7 @@ class ModelRegistry:
             )
             conn.commit()
 
-    def log_metrics(self, run_id: int, metrics: Dict[str, float]) -> None:
+    def log_metrics(self, run_id: int, metrics: dict[str, float]) -> None:
         for k, v in metrics.items():
             self.log_metric(run_id, k, v)
 
@@ -169,7 +168,7 @@ class ModelRegistry:
             )
             conn.commit()
 
-    def get_run(self, run_id: int) -> Optional[Dict[str, Any]]:
+    def get_run(self, run_id: int) -> dict[str, Any] | None:
         with sqlite3.connect(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             cur = conn.execute("SELECT * FROM runs WHERE id = ?", (run_id,))
@@ -186,7 +185,7 @@ class ModelRegistry:
             run["tags"] = {r["tag_key"]: r["tag_value"] for r in tcur.fetchall()}
             return run
 
-    def list_runs(self, experiment_name: Optional[str] = None) -> List[Dict[str, Any]]:
+    def list_runs(self, experiment_name: str | None = None) -> list[dict[str, Any]]:
         with sqlite3.connect(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             if experiment_name:
@@ -205,7 +204,7 @@ class ModelRegistry:
                 results.append(run)
             return results
 
-    def get_best_run(self, experiment_name: str, metric: str = "cv_mae", mode: str = "min") -> Optional[Dict[str, Any]]:
+    def get_best_run(self, experiment_name: str, metric: str = "cv_mae", mode: str = "min") -> dict[str, Any] | None:
         """Get the run with best metric value."""
         order = "DESC" if mode == "max" else "ASC"
         with sqlite3.connect(self.db_path) as conn:
@@ -256,20 +255,20 @@ class ModelRegistry:
         with open(path, "rb") as f:
             return pickle.load(f)
 
-    def save_json(self, run_id: int, data: Dict[str, Any], filename: str) -> str:
+    def save_json(self, run_id: int, data: dict[str, Any], filename: str) -> str:
         path = self._artifact_path(run_id, filename)
         with open(path, "w") as f:
             json.dump(data, f, indent=2)
         return str(path)
 
-    def load_json(self, run_id: int, filename: str) -> Dict[str, Any]:
+    def load_json(self, run_id: int, filename: str) -> dict[str, Any]:
         path = self._artifact_path(run_id, filename)
         with open(path, "r") as f:
             return json.load(f)
 
     # ── Deployment & Promotion ───────────────────────────────────────────
 
-    def get_production_run(self, experiment_name: str) -> Optional[Dict[str, Any]]:
+    def get_production_run(self, experiment_name: str) -> dict[str, Any] | None:
         """Get the run currently tagged as 'production' for an experiment."""
         with sqlite3.connect(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
@@ -324,7 +323,7 @@ class ModelRegistry:
         """Rollback production to a previous run."""
         self.promote(experiment_name, to_run_id, promoted_by="rollback", reason=reason)
 
-    def get_promotion_history(self, experiment_name: str) -> List[Dict[str, Any]]:
+    def get_promotion_history(self, experiment_name: str) -> list[dict[str, Any]]:
         with sqlite3.connect(self.db_path) as conn:
             conn.row_factory = sqlite3.Row
             rows = conn.execute(

@@ -1,104 +1,70 @@
 # RAG Knowledge Base
 
-**Production-grade RAG system for scientific literature search.**
+Retrieval-augmented search over recent arXiv abstracts: dense retrieval (MiniLM embeddings + FAISS) followed by cross-encoder reranking and a cited extractive answer. Every record comes from the live arXiv API; nothing is hand-typed or padded.
 
-## Data Source
+## Results (computed, not typed)
 
-All abstracts sourced live from the **arXiv API** (`export.arxiv.org/api/query`).
-- Queries: machine learning, natural language processing, computer vision, data science, deep learning, reinforcement learning, neural networks, large language models
-- Categories: cs.LG, cs.CL, cs.AI, cs.CV, stat.ML
-- **2,646 real abstracts** with full metadata (title, authors, summary, categories, published date, URL)
+The block below is rewritten by `python src/update_readme.py` from `reports/metrics.json` and `data/corpus.csv`.
+
+<!-- METRICS:START -->
+Run `make all` to fill this block.
+<!-- METRICS:END -->
+
+The benchmark is a **self-retrieval benchmark**: the query is derived from a paper (its title, or its last abstract sentence which is removed from the indexed text), and the relevant document is that same paper. It measures whether retrieval can recover a paper from its own words. It is a proxy, not a human-judged relevance set, and title queries are easy because the title is part of the indexed text. Category-consistency@k is the share of top-k neighbours (excluding the query paper) sharing its primary arXiv category.
+
+## Figures
+
+![Abstract length distribution](figures/abstract_length_distribution.png)
+
+![Category distribution](figures/category_distribution.png)
+
+![Papers per submission day](figures/papers_per_day.png)
+
+![Retrieval metrics](figures/eval_retrieval.png)
+
+![Latency](figures/latency.png)
 
 ## Architecture
 
 ```
-ArXiv API → document chunking → embeddings (sentence-transformers all-MiniLM-L6-v2)
-→ FAISS L2 index → dense retrieval → cross-encoder reranking (ms-marco-MiniLM-L-6-v2)
-→ keyword-based answer synthesis with source citations
+arXiv API (one-day submittedDate windows) -> data/corpus.csv
+  -> title+abstract embeddings (all-MiniLM-L6-v2, pinned revision) -> FAISS IndexFlatIP (cosine)
+  -> top-20 candidates -> cross-encoder rerank (ms-marco-MiniLM-L6-v2, pinned revision)
+  -> cited extractive answer
 ```
 
-## Results
-
-- **Corpus size**: 2,646 abstracts across 8 topic queries + 5 arXiv categories
-- **Embedding dim**: 384 (all-MiniLM-L6-v2)
-- **FAISS search latency**: p50=1.37ms, p95=1.66ms, p99=1.90ms for top-10 on 2,646-document index
-- **End-to-end latency**: ~60-80ms per query (embedding + FAISS + reranking with warm models)
-- **Top categories**: cs.LG (1,032), cs.AI (767), cs.CV (527), cs.CL (512), stat.ML (500)
-- **Abstract length**: mean=182.0 words, median=182.0, std=43.2, range=[34, 299]
-- **Cross-encoder reranking**: ms-marco-MiniLM-L-6-v2 improves top-k precision by direct query-document scoring
-- **Query expansion**: synonym dictionary + HyDE pseudo-document generation for richer representations
-
-## Figures
-
-![Abstract Length Distribution](figures/abstract_length_distribution.png)
-*Distribution of abstract word counts (mean=182, median=182, std=43.2).*
-
-![Category Distribution](figures/category_distribution.png)
-*Papers per arXiv category — cs.LG dominates with 1,032 abstracts.*
-
-![t-SNE Embeddings](figures/tsne_embeddings.png)
-*2D t-SNE projection of 384-dimensional sentence embeddings, colored by category.*
-
-## Quick Start
+## Quick start
 
 ```bash
-# 1. Install dependencies
-pip install -r requirements.txt
-
-# 2. Download corpus (~15 min, fetches live ArXiv data)
-python src/download_corpus.py
-
-# 3. Build vector index (~6 min)
-python src/embeddings.py
-
-# 4. Run a query
-python src/rag_pipeline.py --query "What is attention mechanism?" --k 5
-
-# 5. Launch dashboard
+pip install -r requirements.txt     # CPU torch: pip install torch --index-url https://download.pytorch.org/whl/cpu
+make data                            # live arXiv fetch -> data/corpus.csv (about 3 min, exits 1 if too few papers)
+make eval                            # build artifacts/ index, derive evals/golden.jsonl, run evals -> reports/metrics.json
+make figures                         # figures + README/DATA_SOURCES metric blocks
+python src/rag_pipeline.py --query "retrieval augmented generation" --k 5
 streamlit run dashboard.py
 ```
 
-## Project Structure
+`HF_TOKEN` is optional (public models). The index and embeddings live in the gitignored `artifacts/` directory and are rebuilt by `make index`.
 
-| File | Purpose |
-|------|---------|
-| `src/download_corpus.py` | Fetch 2,000+ ArXiv abstracts via API |
-| `src/embeddings.py` | Embed + build FAISS index |
-| `src/retriever.py` | Query expansion + HyDE + FAISS search |
-| `src/reranker.py` | Cross-encoder re-ranking |
-| `src/generator.py` | Multi-document answer synthesis |
-| `src/rag_pipeline.py` | End-to-end CLI |
-| `dashboard.py` | Streamlit UI (Search + Corpus Stats tabs) |
-| `notebooks/01_corpus_analysis.ipynb` | Category distribution, length histogram |
-| `notebooks/02_rag_evaluation.ipynb` | 5 sample queries with retrieval + reranking + generation |
+## Layout
 
-## Screenshot
+| Path | Purpose |
+|---|---|
+| `src/fetch_arxiv.py` | Live arXiv fetch (User-Agent, 3 s spacing, Retry-After backoff) |
+| `src/build_index.py` | Embed + FAISS index into `artifacts/` |
+| `src/retriever.py`, `src/generator.py`, `src/rag_pipeline.py` | Retrieve, rerank, cite |
+| `src/update_readme.py` | Fills the metric blocks from `reports/metrics.json` |
+| `evals/build_golden.py`, `evals/golden.jsonl`, `evals/run_evals.py` | Data-derived golden set and evaluation |
+| `models/model_cards/` | Cards for the two Hugging Face models |
+| `reports/metrics.json` | Single source of truth for every number above |
+| `notebooks/` | Exploration notebooks |
 
-```
-┌─────────────────────────────────────────┐
-│  RAG Knowledge Base — Search            │
-│  Ask: "What is attention mechanism?"    │
-│  [Run RAG]                              │
-│                                         │
-│  Answer:                                │
-│  Based on [1] Attention Is All You Need │
-│  ...                                    │
-└─────────────────────────────────────────┘
-```
+## Limitations
+
+- The corpus is a sample: the newest papers per one-day window, so within-day coverage skews to the end of each UTC day, and it covers a few weeks of four categories only.
+- English abstracts only; extractive answers quote abstracts and do not reason over full text.
+- Latency is measured on CPU on the machine that ran the evals and is not a production SLO.
 
 ## License
 
-arXiv abstracts are used under arXiv.org's perpetual, nonexclusive license.
-Code: MIT.
-
-## 📈 Figure Gallery
-
-**Abstract Length Distribution**
-![Abstract Length Distribution](./figures/abstract_length_distribution.png)
-
-**Category Distribution**
-![Category Distribution](./figures/category_distribution.png)
-
-**Tsne Embeddings**
-![Tsne Embeddings](./figures/tsne_embeddings.png)
-
+Code: MIT (see repository `LICENSE`). arXiv metadata is used under arXiv's API terms; models are Apache-2.0 (see model cards).

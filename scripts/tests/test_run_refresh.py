@@ -21,7 +21,9 @@ def test_discovers_runs_all_and_fails_if_any_fails(tmp_path):
     write(tmp_path, "projects/b/src/fetch_bad.py", "import sys\nsys.exit(3)\n")
     write(tmp_path, "projects/b/generate_figures.py", "open('fig_ran','w')\n")
     write(tmp_path, "projects/a/generate_figures.py", "open('fig_ran','w')\n")
-    write(tmp_path, "projects/c/src/helper.py", "raise SystemExit(9)\n")  # not a fetcher
+    write(
+        tmp_path, "projects/c/src/helper.py", "raise SystemExit(9)\n"
+    )  # not a fetcher
     r = run(tmp_path)
     assert r.returncode == 1
     s = json.loads((tmp_path / "reports/refresh_summary.json").read_text())
@@ -37,7 +39,11 @@ def test_discovers_runs_all_and_fails_if_any_fails(tmp_path):
 
 
 def test_all_ok_exits_zero_and_forwards_flags(tmp_path):
-    write(tmp_path, "projects/a/src/fetch_x.py", "import sys\nassert sys.argv[1:] == ['--dry-run', '--max-results', '5']\n")
+    write(
+        tmp_path,
+        "projects/a/src/fetch_x.py",
+        "import sys\nassert sys.argv[1:] == ['--dry-run', '--max-results', '5']\n",
+    )
     r = run(tmp_path, "--dry-run", "--max-results", "5")
     assert r.returncode == 0, r.stdout + r.stderr
 

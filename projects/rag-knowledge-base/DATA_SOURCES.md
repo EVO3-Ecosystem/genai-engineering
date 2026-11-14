@@ -1,28 +1,25 @@
 # Data Sources
 
-## Primary Data Sources
+| Item | Value |
+|---|---|
+| Source | arXiv API (Atom XML), https://export.arxiv.org/api/query |
+| Fetcher | `src/fetch_arxiv.py` (descriptive User-Agent, 3 s between requests, retries honouring `Retry-After`) |
+| Output | `data/corpus.csv` with columns `id,title,abstract,categories,published,fetched_at` |
+| Licence / terms | arXiv metadata and abstracts are served under the arXiv API terms of use; each paper keeps its own licence |
+| Models | `sentence-transformers/all-MiniLM-L6-v2`, `cross-encoder/ms-marco-MiniLM-L6-v2` (Apache-2.0, Hugging Face Hub) |
 
-| Source | Type | Description | URL |
-|--------|------|-------------|-----|
-| arXiv API | Real-time API | 2,646 scientific abstracts with metadata | https://export.arxiv.org/api/query |
+## Computed provenance
 
-## Data Provenance
+<!-- METRICS:START -->
+Run `make all` to fill this block.
+<!-- METRICS:END -->
 
-- All abstracts fetched live from arXiv.org API via `src/download_corpus.py`
-- 8 topic queries: machine learning, NLP, computer vision, data science, deep learning, reinforcement learning, neural networks, large language models
-- Categories: cs.LG, cs.CL, cs.AI, cs.CV, stat.ML
-- Each abstract includes: title, authors, summary, categories, published date, arXiv URL
-- Fetched 2026 (recent) — all records have year=2026 in corpus_stats.json
+## Known biases
 
-## Data Files
+- Per one-day window the API returns the newest papers first, so each day is sampled from its latest submissions.
+- Only cs.CL, cs.IR, cs.LG and cs.AI (including cross-listed papers); weekends contribute fewer papers.
+- Preprints are not peer reviewed.
 
-| File | Description | Size |
-|------|-------------|------|
-| corpus_stats.json | Aggregate metadata: 2,646 docs, category counts, length stats | ~2 KB |
-| query_benchmarks.json | 10 benchmark queries with retrieved paper titles | ~5 KB |
+## Refresh
 
-## Refresh Strategy
-
-- Re-run `python src/download_corpus.py` to fetch fresh abstracts
-- arXiv API is free, no rate limit for reasonable usage
-- Corpus evolves as new preprints are published
+`python scripts/run_refresh.py --only rag-knowledge-base` at the repository root (also run weekly by the data-refresh workflow) re-fetches the corpus, then `generate_figures.py` rebuilds the index, golden set, metrics and figures when the corpus changed. The fetcher exits 1 rather than write a short corpus.

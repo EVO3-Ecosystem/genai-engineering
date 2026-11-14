@@ -9,7 +9,7 @@ measured around the real predict() call. Alert thresholds come from config.json
 """
 
 import time
-from typing import Any, Dict, List
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -24,7 +24,7 @@ class ReplayMonitor:
 
     def replay(self, model: Any, df: pd.DataFrame) -> pd.DataFrame:
         """One row per month: prediction, actual, abs_error, measured latency_ms."""
-        rows: List[Dict[str, Any]] = []
+        rows: list[dict[str, Any]] = []
         for date, row in df.iterrows():
             x = row[FEATURES].to_frame().T.astype(float)
             t0 = time.perf_counter()
@@ -38,7 +38,7 @@ class ReplayMonitor:
         out["rolling_mae"] = out["abs_error"].rolling(self.window).mean()
         return out
 
-    def alerts(self, replayed: pd.DataFrame, reference_mae: float) -> Dict[str, Any]:
+    def alerts(self, replayed: pd.DataFrame, reference_mae: float) -> dict[str, Any]:
         """Months where rolling MAE exceeds multiple x the reference (training CV) MAE."""
         limit = self.multiple * reference_mae
         breach = replayed[replayed["rolling_mae"] > limit]
@@ -46,8 +46,8 @@ class ReplayMonitor:
         return {
             "reference_mae": round(reference_mae, 4),
             "alert_threshold_mae": round(limit, 4),
-            "n_months": int(len(replayed)),
-            "n_alert_months": int(len(breach)),
+            "n_months": len(replayed),
+            "n_alert_months": len(breach),
             "first_alert_month": breach.index[0].strftime("%Y-%m") if len(breach) else None,
             "peak_rolling_mae": round(float(replayed["rolling_mae"].max()), 4),
             "latency_ms": {

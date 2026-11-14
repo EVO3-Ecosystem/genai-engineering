@@ -2,7 +2,6 @@
 
 import json
 from pathlib import Path
-from typing import Dict, List, Tuple
 
 import pandas as pd
 
@@ -11,7 +10,7 @@ DATA_DIR = BASE / "data"
 CONFIG_PATH = BASE / "config.json"
 CSV_PATH = DATA_DIR / "bls_series.csv"
 
-FEATURES: List[str] = [
+FEATURES: list[str] = [
     "unemployment_rate",
     "ur_chg_1m",
     "labor_force_participation",
@@ -45,12 +44,12 @@ def build_features(raw: pd.DataFrame) -> pd.DataFrame:
     return f
 
 
-def window(df: pd.DataFrame, bounds: Tuple[str, str], need_target: bool = False) -> pd.DataFrame:
+def window(df: pd.DataFrame, bounds: tuple[str, str], need_target: bool = False) -> pd.DataFrame:
     """Rows with month in [start, end] (inclusive, 'YYYY-MM'), complete cases only."""
     cols = FEATURES + ([TARGET] if need_target else [])
     out = df.loc[bounds[0]:bounds[1]]
     return out.dropna(subset=cols)
 
 
-def windows(cfg: dict) -> Dict[str, Tuple[str, str]]:
+def windows(cfg: dict) -> dict[str, tuple[str, str]]:
     return {k: tuple(v) for k, v in cfg["windows"].items()}

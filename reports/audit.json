@@ -9,15 +9,12 @@
         "G5 license": true,
         "G6 indexed": true,
         "G7 tests": true,
-        "G8 app": false,
-        "G9 refresh": false,
+        "G8 app": true,
+        "G9 refresh": true,
         "G10 clean": true
       },
-      "reasons": {
-        "G8 app": "does not compile: ['dashboard.py']",
-        "G9 refresh": "does not compile: ['fetch_bls.py']"
-      },
-      "score": 8
+      "reasons": {},
+      "score": 10
     },
     "arxiv-classifier-research-engine": {
       "gates": {
@@ -28,15 +25,12 @@
         "G5 license": true,
         "G6 indexed": true,
         "G7 tests": true,
-        "G8 app": false,
-        "G9 refresh": false,
+        "G8 app": true,
+        "G9 refresh": true,
         "G10 clean": true
       },
-      "reasons": {
-        "G8 app": "does not compile: ['dashboard.py']",
-        "G9 refresh": "does not compile: ['fetch_arxiv.py']"
-      },
-      "score": 8
+      "reasons": {},
+      "score": 10
     },
     "llm-document-classification": {
       "gates": {
@@ -47,17 +41,15 @@
         "G5 license": true,
         "G6 indexed": true,
         "G7 tests": false,
-        "G8 app": false,
-        "G9 refresh": false,
+        "G8 app": true,
+        "G9 refresh": true,
         "G10 clean": true
       },
       "reasons": {
         "G3 figures": "4 README image(s) missing, e.g. figures/class_distribution.png",
-        "G7 tests": "pytest exit 1: 1 failed, 8 passed in 0.44s",
-        "G8 app": "does not compile: ['dashboard.py']",
-        "G9 refresh": "does not compile: ['fetch_documents.py']"
+        "G7 tests": "pytest exit 1: 1 failed, 8 passed in 0.37s"
       },
-      "score": 6
+      "score": 8
     },
     "mlops-model-registry": {
       "gates": {
@@ -68,15 +60,12 @@
         "G5 license": true,
         "G6 indexed": true,
         "G7 tests": true,
-        "G8 app": false,
-        "G9 refresh": false,
+        "G8 app": true,
+        "G9 refresh": true,
         "G10 clean": true
       },
-      "reasons": {
-        "G8 app": "does not compile: ['dashboard.py']",
-        "G9 refresh": "does not compile: ['fetch_acs_data.py']"
-      },
-      "score": 8
+      "reasons": {},
+      "score": 10
     },
     "nlp-clinical-trial-analysis": {
       "gates": {
@@ -87,16 +76,14 @@
         "G5 license": true,
         "G6 indexed": true,
         "G7 tests": true,
-        "G8 app": false,
-        "G9 refresh": false,
+        "G8 app": true,
+        "G9 refresh": true,
         "G10 clean": true
       },
       "reasons": {
-        "G2 numbers": "README claims not backed by data/metadata/DATA_SOURCES: 112 trials; 135 trials; 212 trials",
-        "G8 app": "does not compile: ['dashboard.py']",
-        "G9 refresh": "does not compile: ['fetch_trials.py']"
+        "G2 numbers": "README claims not backed by data/metadata/DATA_SOURCES: 112 trials; 135 trials; 212 trials"
       },
-      "score": 7
+      "score": 9
     },
     "nlp-legal-document-analysis": {
       "gates": {
@@ -107,15 +94,12 @@
         "G5 license": true,
         "G6 indexed": true,
         "G7 tests": true,
-        "G8 app": false,
-        "G9 refresh": false,
+        "G8 app": true,
+        "G9 refresh": true,
         "G10 clean": true
       },
-      "reasons": {
-        "G8 app": "does not compile: ['dashboard.py']",
-        "G9 refresh": "does not compile: ['fetch_bills.py']"
-      },
-      "score": 8
+      "reasons": {},
+      "score": 10
     },
     "nlp-supreme-court-opinion-analysis": {
       "gates": {
@@ -126,15 +110,12 @@
         "G5 license": true,
         "G6 indexed": true,
         "G7 tests": true,
-        "G8 app": false,
-        "G9 refresh": false,
+        "G8 app": true,
+        "G9 refresh": true,
         "G10 clean": true
       },
-      "reasons": {
-        "G8 app": "does not compile: ['dashboard.py']",
-        "G9 refresh": "does not compile: ['fetch_cases.py', 'fetch_courtlistener.py']"
-      },
-      "score": 8
+      "reasons": {},
+      "score": 10
     },
     "pubmed-research-engine": {
       "gates": {
@@ -145,44 +126,39 @@
         "G5 license": true,
         "G6 indexed": true,
         "G7 tests": true,
-        "G8 app": false,
-        "G9 refresh": false,
+        "G8 app": true,
+        "G9 refresh": true,
         "G10 clean": true
       },
       "reasons": {
-        "G2 numbers": "README claims not backed by data/metadata/DATA_SOURCES: 420 of 500 records",
-        "G8 app": "does not compile: ['dashboard.py']",
-        "G9 refresh": "does not compile: ['fetch_pubmed.py']"
+        "G2 numbers": "README claims not backed by data/metadata/DATA_SOURCES: 420 of 500 records"
       },
-      "score": 7
+      "score": 9
     },
     "rag-knowledge-base": {
       "gates": {
         "G1 data": false,
-        "G2 numbers": false,
+        "G2 numbers": true,
         "G3 figures": false,
         "G4 docs": true,
         "G5 license": true,
         "G6 indexed": true,
         "G7 tests": false,
-        "G8 app": false,
-        "G9 refresh": false,
+        "G8 app": true,
+        "G9 refresh": true,
         "G10 clean": true
       },
       "reasons": {
         "G1 data": "no files under data/",
-        "G2 numbers": "README claims not backed by data/metadata/DATA_SOURCES: 1,032 abstracts",
-        "G3 figures": "6 README image(s) missing, e.g. figures/abstract_length_distribution.png",
-        "G7 tests": "pytest exit 1: 4 failed, 4 errors in 0.09s",
-        "G8 app": "does not compile: ['dashboard.py']",
-        "G9 refresh": "does not compile: ['fetch_arxiv.py']"
+        "G3 figures": "5 README image(s) missing, e.g. figures/abstract_length_distribution.png",
+        "G7 tests": "pytest exit 1: 5 failed, 4 passed, 4 errors in 0.44s"
       },
-      "score": 4
+      "score": 7
     }
   },
   "summary": {
     "n_projects": 9,
-    "gates_passed": 64,
+    "gates_passed": 83,
     "gates_total": 90
   }
 }

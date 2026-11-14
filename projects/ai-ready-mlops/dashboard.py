@@ -12,17 +12,13 @@ Shows:
 """
 
 import json
+from datetime import datetime
 from pathlib import Path
-from datetime import datetime, timedelta
 
-import streamlit as st
 import pandas as pd
-import numpy as np
-
+import streamlit as st
 from src.model_registry import ModelRegistry
 from src.monitor import InferenceMonitor
-from src.drift_detector import DriftDetector, classify_psi
-
 
 BASE = Path(__file__).parent
 DATA_DIR = BASE / "data"

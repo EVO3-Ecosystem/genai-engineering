@@ -1,296 +1,126 @@
 #!/usr/bin/env python3
 """
-WARNING: every number plotted below is a hard-coded ILLUSTRATIVE value, not an output
-of src/ and not a measurement. Do not publish these figures as results.
+generate_figures.py - Draw the four README figures from real pipeline outputs.
 
-generate_figures.py — Generate MLOps infrastructure visualization figures.
+Reads reports/metrics.json and reports/*.csv (written by `python -m src.retrain_pipeline`)
+and data/bls_series.csv. Fails if any input is missing; nothing is hard-coded.
 
-Run this after `python src/drift_detector.py` or `python src/model_registry.py`
-to populate the SQLite registry with demo data.
-
-Usage:
-    python generate_figures.py
-
-Outputs 4 PNG files to figures/:
-    01_registry_versions.png    — Model version timeline (accuracy + latency)
-    02_drift_detection.png      — PSI/KS drift detection dashboard
-    03_ab_testing.png           — Traffic split + metric comparison
-    04_monitoring_overview.png  — System health + request volume + latency percentiles + promotion pipeline
+Outputs figures/01_registry_versions.png .. 04_monitoring_overview.png
 """
 
+import json
 import sys
-sys.path.insert(0, 'src')
+from pathlib import Path
 
+import matplotlib
+
+matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-import matplotlib.patches as mpatches
-import numpy as np
-from src.model_registry import ModelRegistry
-from src.drift_detector import DriftDetector
-from src.ab_test import ABTestFramework
+import pandas as pd
 
-# Setup
-plt.style.use('seaborn-v0_8-whitegrid')
-fig_dir = 'figures'
-import os
-os.makedirs(fig_dir, exist_ok=True)
+BASE = Path(__file__).resolve().parent
+REPORTS, FIG = BASE / "reports", BASE / "figures"
+COLORS = {"production": "#2a9d8f", "staging/archived": "#e9c46a"}
 
-# ===== FIGURE 1: Model Registry Version Timeline =====
-fig, axes = plt.subplots(1, 2, figsize=(14, 5))
 
-# Left: Model versions over time
-versions = ['v1.0', 'v1.1', 'v1.2', 'v2.0', 'v2.1']
-accuracies = [0.82, 0.84, 0.85, 0.87, 0.88]
-latencies = [45, 42, 40, 38, 35]
-stages = ['staging', 'staging', 'production', 'staging', 'production']
-colors = ['#FFA500' if s == 'staging' else '#00AA00' for s in stages]
+def need(path: Path) -> Path:
+    if not path.exists():
+        sys.exit(f"missing {path}; run src/fetch_bls.py and `python -m src.retrain_pipeline` first")
+    return path
 
-ax1 = axes[0]
-bars = ax1.bar(versions, accuracies, color=colors, edgecolor='black', linewidth=0.5)
-ax1.set_ylabel('Accuracy', fontsize=12)
-ax1.set_title('Model Registry: Version Accuracy by Stage', fontsize=13, fontweight='bold')
-ax1.set_ylim(0.78, 0.92)
-for bar, acc in zip(bars, accuracies):
-    ax1.text(bar.get_x() + bar.get_width()/2, bar.get_height() + 0.005, 
-             f'{acc:.2f}', ha='center', va='bottom', fontsize=10, fontweight='bold')
 
-# Legend
-staging_patch = mpatches.Patch(color='#FFA500', label='Staging')
-prod_patch = mpatches.Patch(color='#00AA00', label='Production')
-ax1.legend(handles=[staging_patch, prod_patch], loc='lower right')
+def main() -> None:
+    m = json.loads(need(REPORTS / "metrics.json").read_text())
+    raw = pd.read_csv(need(BASE / "data" / "bls_series.csv"), parse_dates=["date"], index_col="date")
+    replay = pd.read_csv(need(REPORTS / "monitor_replay.csv"), parse_dates=["date"], index_col="date")
+    ab_err = pd.read_csv(need(REPORTS / "ab_errors.csv"), parse_dates=["date"], index_col="date")
+    timeline = pd.read_csv(need(REPORTS / "psi_timeline.csv"), parse_dates=["date"], index_col="date")
+    promos = pd.read_csv(need(REPORTS / "promotions.csv"))
+    FIG.mkdir(exist_ok=True)
+    plt.style.use("seaborn-v0_8-whitegrid")
+    src_note = f"Source: BLS Public Data API v2, fetched {m['fetched_at_utc']}"
 
-# Right: Latency trend
-ax2 = axes[1]
-ax2.plot(versions, latencies, marker='o', markersize=8, linewidth=2, color='#1f77b4')
-ax2.fill_between(versions, latencies, alpha=0.3, color='#1f77b4')
-ax2.set_ylabel('Latency (ms)', fontsize=12)
-ax2.set_title('Inference Latency Over Versions', fontsize=13, fontweight='bold')
-ax2.set_ylim(30, 50)
-for i, (v, l) in enumerate(zip(versions, latencies)):
-    ax2.annotate(f'{l}ms', (i, l), textcoords="offset points", xytext=(0, 10), 
-                 ha='center', fontsize=9, fontweight='bold')
+    # 1 registry versions
+    names = list(m["models"])
+    fig, ax = plt.subplots(1, 2, figsize=(14, 5))
+    x = range(len(names))
+    ax[0].bar([i - 0.2 for i in x], [m["models"][n]["cv_mae"] for n in names], 0.4, label="CV MAE (training window)", color="#8ecae6")
+    ax[0].bar([i + 0.2 for i in x], [m["models"][n]["holdout_mae"] for n in names], 0.4, label="Holdout MAE",
+              color=[COLORS[m["models"][n]["final_stage"]] for n in names], edgecolor="black")
+    ax[0].axhline(m["persistence_baseline_holdout_mae"], color="red", ls="--", label="Naive persistence (holdout)")
+    ax[0].set_xticks(list(x)); ax[0].set_xticklabels([n.replace("_", "\n", 1) for n in names], fontsize=8)
+    ax[0].set_ylabel("MAE (percentage points)"); ax[0].legend(fontsize=8)
+    ax[0].set_title("Registered versions: next-month unemployment-rate MAE", fontweight="bold")
+    ax[1].axis("off")
+    rows = [[n, f"{m['models'][n]['train_window'][0]}..{m['models'][n]['train_window'][1]}", m["models"][n]["n_train"],
+             m["models"][n]["final_stage"]] for n in names]
+    t = ax[1].table(cellText=rows, colLabels=["version", "train window", "rows", "stage"], loc="center")
+    t.auto_set_font_size(False); t.set_fontsize(9); t.scale(1, 1.8)
+    ax[1].set_title("Registry lineage", fontweight="bold")
+    fig.text(0.01, 0.01, src_note, fontsize=7)
+    plt.tight_layout(); plt.savefig(FIG / "01_registry_versions.png", dpi=150); plt.close()
 
-plt.tight_layout()
-plt.savefig(f'{fig_dir}/01_registry_versions.png', dpi=150, bbox_inches='tight')
-print('Saved: 01_registry_versions.png')
-plt.close()
+    # 2 drift
+    fig, ax = plt.subplots(2, 2, figsize=(14, 10))
+    feats = list(m["drift"]["covid_shock"]["psi"])
+    pos = range(len(feats))
+    ax[0, 0].barh([i + 0.2 for i in pos], [m["drift"]["train_era"]["psi"][f] for f in feats], 0.4, label="within training era (2016-17 vs 2018-19)", color="#8ecae6")
+    ax[0, 0].barh([i - 0.2 for i in pos], [m["drift"]["covid_shock"]["psi"][f] for f in feats], 0.4, label="COVID window vs training", color="#e76f51")
+    ax[0, 0].set_yticks(list(pos)); ax[0, 0].set_yticklabels(feats, fontsize=8)
+    for v, c in ((m["thresholds"]["drift"]["psi_warning"], "orange"), (m["thresholds"]["drift"]["psi_critical"], "red")):
+        ax[0, 0].axvline(v, color=c, ls="--")
+    ax[0, 0].set_xlabel("PSI"); ax[0, 0].legend(fontsize=7); ax[0, 0].set_title("PSI by feature", fontweight="bold")
+    ax[0, 1].barh([i for i in pos], [max(m["drift"]["covid_shock"]["ks_p_value"][f], 1e-6) for f in feats], color="#e76f51")
+    ax[0, 1].set_xscale("log")
+    ax[0, 1].axvline(m["thresholds"]["drift"]["ks_alpha"], color="red", ls="--", label="alpha")
+    ax[0, 1].set_yticks(list(pos)); ax[0, 1].set_yticklabels(feats, fontsize=8)
+    ax[0, 1].set_xlabel("KS p-value, log scale (floored at 1e-6)"); ax[0, 1].legend(); ax[0, 1].set_title("KS test", fontweight="bold")
+    ur = raw["unemployment_rate"]
+    ax[1, 0].plot(ur.index, ur, color="#1f77b4")
+    ax[1, 0].axvspan(pd.Timestamp("2016-02-01"), pd.Timestamp("2019-12-31"), color="#8ecae6", alpha=0.3, label="training window")
+    ax[1, 0].axvspan(pd.Timestamp("2020-03-01"), pd.Timestamp("2021-12-31"), color="#e76f51", alpha=0.25, label="COVID window")
+    ax[1, 0].set_ylabel("Unemployment rate (%)"); ax[1, 0].legend(); ax[1, 0].set_title("BLS LNS14000000, monthly", fontweight="bold")
+    ax[1, 1].plot(timeline.index, timeline["mean_psi"], label="mean PSI (trailing 12 months)")
+    ax[1, 1].plot(timeline.index, timeline["max_psi"], label="max PSI", alpha=0.7)
+    ax[1, 1].axhline(m["thresholds"]["drift"]["psi_critical"], color="red", ls="--")
+    ax[1, 1].set_yscale("symlog", linthresh=0.5); ax[1, 1].legend(); ax[1, 1].set_title("Trailing-window PSI vs training baseline", fontweight="bold")
+    fig.text(0.01, 0.005, src_note, fontsize=7)
+    plt.tight_layout(); plt.savefig(FIG / "02_drift_detection.png", dpi=150); plt.close()
 
-# ===== FIGURE 2: Drift Detection Dashboard =====
-fig, axes = plt.subplots(2, 2, figsize=(14, 10))
+    # 3 A/B
+    ab = m["ab_test"]
+    fig, ax = plt.subplots(1, 2, figsize=(14, 5))
+    ax[0].plot(ab_err.index, ab_err["control_abs_error"], label=f"control v{ab['control_version']}")
+    ax[0].plot(ab_err.index, ab_err["candidate_abs_error"], label=f"candidate v{ab['candidate_version']}")
+    ax[0].set_ylabel("Absolute error (pp)"); ax[0].legend(); ax[0].set_title(f"Held-out months, n={ab['n']} (same real inputs to both)", fontweight="bold")
+    ax[1].bar(["control", "candidate", "naive persistence"], [ab["control_mae"], ab["candidate_mae"], m["persistence_baseline_holdout_mae"]],
+              color=["#1f77b4", "#ff7f0e", "#999999"], edgecolor="black")
+    ax[1].set_ylabel("MAE (pp)")
+    ax[1].set_title(f"Decision: promoted={ab['promoted']} (rel. improvement {ab['relative_improvement']:.2f}, Wilcoxon p={ab['wilcoxon_p_one_sided']:.3f})", fontsize=10, fontweight="bold")
+    fig.text(0.01, 0.01, src_note, fontsize=7)
+    plt.tight_layout(); plt.savefig(FIG / "03_ab_testing.png", dpi=150); plt.close()
 
-# Top-left: PSI scores per feature
-features = ['feature_A', 'feature_B', 'feature_C', 'feature_D', 'feature_E']
-psi_scores = [0.03, 0.12, 0.28, 0.05, 0.15]
-colors_psi = ['#00AA00' if p < 0.1 else '#FFA500' if p < 0.25 else '#FF0000' for p in psi_scores]
+    # 4 monitoring
+    mon = m["monitor"]
+    fig, ax = plt.subplots(2, 2, figsize=(14, 9))
+    ax[0, 0].plot(replay.index, replay["actual"], label="actual (BLS)")
+    ax[0, 0].plot(replay.index, replay["prediction"], label="production forecast", alpha=0.8)
+    ax[0, 0].set_ylabel("Unemployment rate (%)"); ax[0, 0].legend(); ax[0, 0].set_title("Replay of production model, 2020-2025", fontweight="bold")
+    ax[0, 1].plot(replay.index, replay["rolling_mae"], color="#e76f51")
+    ax[0, 1].axhline(mon["alert_threshold_mae"], color="red", ls="--", label=f"alert threshold {mon['alert_threshold_mae']}")
+    ax[0, 1].set_yscale("log"); ax[0, 1].legend(); ax[0, 1].set_title("Rolling MAE (config window)", fontweight="bold")
+    ax[1, 0].hist(replay["latency_ms"], bins=30, color="#2a9d8f")
+    ax[1, 0].set_xlabel("measured predict() latency (ms)")
+    ax[1, 0].set_title(f"Latency p50/p95/p99 = {mon['latency_ms']['p50']}/{mon['latency_ms']['p95']}/{mon['latency_ms']['p99']} ms", fontweight="bold")
+    ax[1, 1].axis("off")
+    log = "\n".join(f"#{r.id}: run {'-' if pd.isna(r.from_run_id) else int(r.from_run_id)} -> run {int(r.to_run_id)} by {r.promoted_by}\n     {r.reason}" for r in promos.itertuples())
+    ax[1, 1].text(0.0, 0.95, log, va="top", fontsize=9, family="monospace", wrap=True)
+    ax[1, 1].text(0.0, 0.5, f"Final production: v{m['final_production_version']}\nAlert months: {mon['n_alert_months']} of {mon['n_months']} (first {mon['first_alert_month']})", fontsize=10)
+    ax[1, 1].set_title("Promotion log (registry)", fontweight="bold")
+    fig.text(0.01, 0.005, src_note, fontsize=7)
+    plt.tight_layout(); plt.savefig(FIG / "04_monitoring_overview.png", dpi=150); plt.close()
+    print("Saved 4 figures to", FIG)
 
-ax = axes[0, 0]
-bars = ax.barh(features, psi_scores, color=colors_psi, edgecolor='black', linewidth=0.5)
-ax.axvline(0.1, color='orange', linestyle='--', linewidth=1.5, label='Warning (0.1)')
-ax.axvline(0.25, color='red', linestyle='--', linewidth=1.5, label='Critical (0.25)')
-ax.set_xlabel('Population Stability Index (PSI)', fontsize=11)
-ax.set_title('Drift Detection: PSI by Feature', fontsize=13, fontweight='bold')
-ax.legend(loc='lower right')
-for bar, psi in zip(bars, psi_scores):
-    ax.text(bar.get_width() + 0.01, bar.get_y() + bar.get_height()/2, 
-            f'{psi:.2f}', va='center', fontsize=10, fontweight='bold')
 
-# Top-right: KS test p-values
-p_values = [0.45, 0.08, 0.001, 0.32, 0.04]
-colors_ks = ['#00AA00' if p > 0.05 else '#FF0000' for p in p_values]
-
-ax = axes[0, 1]
-bars = ax.barh(features, p_values, color=colors_ks, edgecolor='black', linewidth=0.5)
-ax.axvline(0.05, color='red', linestyle='--', linewidth=1.5, label='alpha = 0.05')
-ax.set_xlabel('Kolmogorov-Smirnov p-value', fontsize=11)
-ax.set_title('Drift Detection: KS Test p-values', fontsize=13, fontweight='bold')
-ax.legend(loc='lower right')
-for bar, p in zip(bars, p_values):
-    ax.text(bar.get_width() + 0.01, bar.get_y() + bar.get_height()/2, 
-            f'{p:.3f}', va='center', fontsize=10, fontweight='bold')
-
-# Bottom-left: Feature distribution comparison (before vs after)
-ax = axes[1, 0]
-np.random.seed(42)
-before = np.random.normal(0, 1, 1000)
-after_drift = np.random.normal(0.3, 1.1, 1000)  # shifted mean, increased variance
-
-ax.hist(before, bins=40, alpha=0.6, label='Training (Baseline)', color='#1f77b4', density=True)
-ax.hist(after_drift, bins=40, alpha=0.6, label='Current Production', color='#ff7f0e', density=True)
-ax.set_xlabel('Feature Value', fontsize=11)
-ax.set_ylabel('Density', fontsize=11)
-ax.set_title('Feature Distribution: Baseline vs Production', fontsize=13, fontweight='bold')
-ax.legend()
-
-# Bottom-right: Drift alert timeline
-ax = axes[1, 1]
-dates = ['Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5', 'Day 6', 'Day 7']
-psi_timeline = [0.02, 0.03, 0.05, 0.08, 0.15, 0.28, 0.35]
-status_colors = ['#00AA00', '#00AA00', '#00AA00', '#00AA00', '#FFA500', '#FF0000', '#FF0000']
-
-ax.plot(dates, psi_timeline, marker='o', markersize=8, linewidth=2, color='#1f77b4')
-ax.fill_between(dates, psi_timeline, alpha=0.3, color='#1f77b4')
-ax.axhline(0.1, color='orange', linestyle='--', linewidth=1.5)
-ax.axhline(0.25, color='red', linestyle='--', linewidth=1.5)
-ax.set_ylabel('PSI', fontsize=11)
-ax.set_title('7-Day Drift Alert Timeline', fontsize=13, fontweight='bold')
-ax.set_ylim(0, 0.4)
-
-# Color-code points
-for i, (d, p, c) in enumerate(zip(dates, psi_timeline, status_colors)):
-    ax.scatter(d, p, color=c, s=100, zorder=5, edgecolor='black', linewidth=0.5)
-
-# Status annotations (using text instead of emoji for font compatibility)
-ax.text(6, 0.35, 'CRITICAL', fontsize=11, fontweight='bold', color='red', ha='right')
-ax.text(4, 0.18, 'WARNING', fontsize=11, fontweight='bold', color='orange', ha='center')
-ax.text(0, 0.05, 'STABLE', fontsize=11, fontweight='bold', color='green', ha='left')
-
-plt.tight_layout()
-plt.savefig(f'{fig_dir}/02_drift_detection.png', dpi=150, bbox_inches='tight')
-print('Saved: 02_drift_detection.png')
-plt.close()
-
-# ===== FIGURE 3: A/B Test Router =====
-fig, axes = plt.subplots(1, 2, figsize=(14, 5))
-
-# Left: Traffic split over time
-ax = axes[0]
-hours = list(range(24))
-control_traffic = [50] * 24
-candidate_traffic = [50] * 24
-# Gradual rollout: shift from 100/0 to 50/50
-for i in range(12):
-    control_traffic[i] = 100 - i * 4
-    candidate_traffic[i] = i * 4
-
-ax.fill_between(hours, control_traffic, alpha=0.6, label='Control (v1.2)', color='#1f77b4')
-ax.fill_between(hours, candidate_traffic, alpha=0.6, label='Candidate (v2.0)', color='#ff7f0e')
-ax.set_xlabel('Hour', fontsize=11)
-ax.set_ylabel('Traffic %', fontsize=11)
-ax.set_title('A/B Test: Gradual Traffic Rollout', fontsize=13, fontweight='bold')
-ax.legend(loc='center right')
-ax.set_ylim(0, 100)
-
-# Right: Metric comparison
-ax = axes[1]
-metrics = ['Accuracy', 'F1 Score', 'Latency', 'Error Rate']
-control_vals = [0.85, 0.83, 42, 0.05]
-candidate_vals = [0.87, 0.86, 38, 0.03]
-
-x = np.arange(len(metrics))
-width = 0.35
-bars1 = ax.bar(x - width/2, control_vals, width, label='Control (v1.2)', color='#1f77b4', edgecolor='black', linewidth=0.5)
-bars2 = ax.bar(x + width/2, candidate_vals, width, label='Candidate (v2.0)', color='#ff7f0e', edgecolor='black', linewidth=0.5)
-
-ax.set_ylabel('Value', fontsize=11)
-ax.set_title('A/B Test: Control vs Candidate Metrics', fontsize=13, fontweight='bold')
-ax.set_xticks(x)
-ax.set_xticklabels(metrics)
-ax.legend()
-
-# Add value labels
-for bars in [bars1, bars2]:
-    for bar in bars:
-        height = bar.get_height()
-        ax.text(bar.get_x() + bar.get_width()/2, height + 0.01,
-                f'{height:.2f}', ha='center', va='bottom', fontsize=9)
-
-# Winner annotation
-ax.annotate('WINNER', xy=(0.175, 0.87), xytext=(0.5, 0.92),
-            arrowprops=dict(arrowstyle='->', color='green', lw=2),
-            fontsize=12, fontweight='bold', color='green', ha='center')
-
-plt.tight_layout()
-plt.savefig(f'{fig_dir}/03_ab_testing.png', dpi=150, bbox_inches='tight')
-print('Saved: 03_ab_testing.png')
-plt.close()
-
-# ===== FIGURE 4: Monitoring Dashboard Overview =====
-fig = plt.figure(figsize=(14, 8))
-gs = fig.add_gridspec(3, 3, hspace=0.3, wspace=0.3)
-
-# Top: System health gauges (simulated)
-ax1 = fig.add_subplot(gs[0, :])
-health_metrics = ['Registry', 'Drift Detector', 'A/B Router', 'Retraining', 'Deployment']
-health_scores = [99, 94, 97, 88, 100]
-health_colors = ['#00AA00' if s > 95 else '#FFA500' if s > 80 else '#FF0000' for s in health_scores]
-
-bars = ax1.barh(health_metrics, health_scores, color=health_colors, edgecolor='black', linewidth=0.5)
-ax1.set_xlim(0, 110)
-ax1.set_title('MLOps System Health Dashboard', fontsize=14, fontweight='bold', pad=10)
-for bar, score in zip(bars, health_scores):
-    ax1.text(bar.get_width() + 1, bar.get_y() + bar.get_height()/2, 
-             f'{score}%', va='center', fontsize=11, fontweight='bold')
-
-# Middle-left: Request volume
-ax2 = fig.add_subplot(gs[1, 0])
-hours = list(range(24))
-volume = [120, 110, 95, 80, 75, 90, 150, 280, 420, 380, 350, 400,
-          450, 430, 410, 390, 420, 480, 520, 450, 380, 300, 220, 160]
-ax2.plot(hours, volume, color='#1f77b4', linewidth=2)
-ax2.fill_between(hours, volume, alpha=0.3, color='#1f77b4')
-ax2.set_title('Request Volume (24h)', fontsize=11, fontweight='bold')
-ax2.set_xlabel('Hour')
-
-# Middle-center: Error rate
-ax3 = fig.add_subplot(gs[1, 1])
-error_rates = [0.02, 0.015, 0.01, 0.008, 0.012, 0.018, 0.025, 0.03, 0.028, 0.022, 0.02, 0.018,
-               0.015, 0.012, 0.01, 0.008, 0.007, 0.006, 0.008, 0.01, 0.012, 0.015, 0.018, 0.02]
-ax3.plot(hours, error_rates, color='#ff7f0e', linewidth=2)
-ax3.axhline(0.02, color='red', linestyle='--', alpha=0.7, label='Alert threshold')
-ax3.fill_between(hours, error_rates, alpha=0.3, color='#ff7f0e')
-ax3.set_title('Error Rate (24h)', fontsize=11, fontweight='bold')
-ax3.set_xlabel('Hour')
-ax3.legend()
-
-# Middle-right: Latency percentiles
-ax4 = fig.add_subplot(gs[1, 2])
-p50 = [25, 24, 23, 22, 23, 26, 30, 35, 38, 36, 34, 32, 30, 28, 27, 26, 28, 32, 35, 33, 30, 28, 26, 25]
-p95 = [45, 43, 42, 40, 42, 48, 55, 65, 72, 68, 62, 58, 55, 52, 50, 48, 52, 60, 68, 62, 55, 50, 48, 45]
-p99 = [65, 62, 60, 58, 60, 68, 78, 90, 100, 95, 88, 82, 78, 75, 72, 70, 75, 85, 95, 88, 80, 75, 70, 65]
-
-ax4.plot(hours, p50, label='p50', color='green', linewidth=1.5)
-ax4.plot(hours, p95, label='p95', color='orange', linewidth=1.5)
-ax4.plot(hours, p99, label='p99', color='red', linewidth=1.5)
-ax4.fill_between(hours, p50, p95, alpha=0.2, color='orange')
-ax4.fill_between(hours, p95, p99, alpha=0.2, color='red')
-ax4.set_title('Latency Percentiles (ms)', fontsize=11, fontweight='bold')
-ax4.set_xlabel('Hour')
-ax4.legend()
-
-# Bottom: Model lineage
-ax5 = fig.add_subplot(gs[2, :])
-ax5.set_xlim(0, 10)
-ax5.set_ylim(0, 3)
-ax5.axis('off')
-ax5.set_title('Model Promotion Pipeline', fontsize=13, fontweight='bold', pad=10)
-
-# Draw pipeline stages
-stages = [
-    ('Training', 1, 1.5, '#6baed6'),
-    ('Validation', 3, 1.5, '#9ecae1'),
-    ('Staging', 5, 1.5, '#FFA500'),
-    ('A/B Test', 7, 1.5, '#fd8d3c'),
-    ('Production', 9, 1.5, '#00AA00'),
-]
-for name, x, y, color in stages:
-    rect = mpatches.FancyBboxPatch((x-0.4, y-0.3), 0.8, 0.6, 
-                                    boxstyle="round,pad=0.05", 
-                                    facecolor=color, edgecolor='black', linewidth=1)
-    ax5.add_patch(rect)
-    ax5.text(x, y, name, ha='center', va='center', fontsize=10, fontweight='bold')
-
-# Draw arrows
-for i in range(len(stages)-1):
-    ax5.annotate('', xy=(stages[i+1][1]-0.4, stages[i+1][2]), 
-                xytext=(stages[i][1]+0.4, stages[i][2]),
-                arrowprops=dict(arrowstyle='->', color='black', lw=2))
-
-# Add rollback arrow
-ax5.annotate('Rollback', xy=(5, 0.5), xytext=(9, 0.5),
-            arrowprops=dict(arrowstyle='->', color='red', lw=2, linestyle='--'))
-ax5.text(7, 0.3, 'Auto-rollback on drift', ha='center', fontsize=9, color='red', fontweight='bold')
-
-plt.savefig(f'{fig_dir}/04_monitoring_overview.png', dpi=150, bbox_inches='tight')
-print('Saved: 04_monitoring_overview.png')
-plt.close()
-
-print(f'\nAll 4 figures saved to {fig_dir}/')
+if __name__ == "__main__":
+    main()

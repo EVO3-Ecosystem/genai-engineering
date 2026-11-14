@@ -358,7 +358,17 @@ def c_no_inferred(r: Repo) -> Result:
 # ---------------------------------------------------------------- phase 1b
 # Real data only: no fabricated records, every dataset re-fetched by CI.
 
-FAKE_CODE_SUFFIXES = {".py", ".ipynb", ".sh", ".js", ".ts", ".sql", ".yml", ".yaml", ".toml"}
+FAKE_CODE_SUFFIXES = {
+    ".py",
+    ".ipynb",
+    ".sh",
+    ".js",
+    ".ts",
+    ".sql",
+    ".yml",
+    ".yaml",
+    ".toml",
+}
 FAKE_PATTERNS = [
     (re.compile(r"def\s+_?fallback_\w*"), "fallback_ function"),
     (re.compile(r"\bsynthetic\b", re.IGNORECASE), "'synthetic'"),
@@ -366,7 +376,12 @@ FAKE_PATTERNS = [
     (re.compile(r"\bgenerated\s+data\b", re.IGNORECASE), "'generated data'"),
 ]
 SCOTUS_PROJECT = "nlp-supreme-court-opinion-analysis"
-REFRESH_SECRETS = ["CONGRESS_API_KEY", "COURTLISTENER_API_TOKEN", "NCBI_API_KEY", "CENSUS_API_KEY"]
+REFRESH_SECRETS = [
+    "CONGRESS_API_KEY",
+    "COURTLISTENER_API_TOKEN",
+    "NCBI_API_KEY",
+    "CENSUS_API_KEY",
+]
 
 
 def _refresh_body(r: Repo) -> str:
@@ -389,17 +404,23 @@ def c_no_fake_data(r: Repo) -> Result:
                 hits.append(f"{f} ({label})")
                 break
     if hits:
-        shown = ", ".join(hits[:8]) + (f" (+{len(hits) - 8} more)" if len(hits) > 8 else "")
+        shown = ", ".join(hits[:8]) + (
+            f" (+{len(hits) - 8} more)" if len(hits) > 8 else ""
+        )
         return False, f"fabricated-data markers in code: {shown}"
     return True, ""
 
 
 def c_no_unverified(r: Repo) -> Result:
-    found = sorted(
-        str(d.relative_to(r.root))
-        for d in r.p("projects").rglob("_unverified")
-        if d.is_dir() or d.is_file()
-    ) if r.p("projects").is_dir() else []
+    found = (
+        sorted(
+            str(d.relative_to(r.root))
+            for d in r.p("projects").rglob("_unverified")
+            if d.is_dir() or d.is_file()
+        )
+        if r.p("projects").is_dir()
+        else []
+    )
     if found:
         return False, f"delete quarantine dirs (real data only): {', '.join(found)}"
     return True, ""
@@ -413,7 +434,8 @@ def c_fetchers_and_metrics(r: Repo) -> Result:
     files = set(r.files)
     for p in projs:
         if not any(
-            re.fullmatch(rf"projects/{re.escape(p)}/src/fetch_[\w\-]+\.py", f) for f in files
+            re.fullmatch(rf"projects/{re.escape(p)}/src/fetch_[\w\-]+\.py", f)
+            for f in files
         ):
             bad.append(f"{p}: no src/fetch_*.py")
         mpath = f"projects/{p}/reports/metrics.json"
@@ -550,7 +572,15 @@ def c_ruff(r: Repo) -> Result:
     cmd = (
         [exe, "check", "--output-format", "concise", *targets]
         if exe
-        else [sys.executable, "-m", "ruff", "check", "--output-format", "concise", *targets]
+        else [
+            sys.executable,
+            "-m",
+            "ruff",
+            "check",
+            "--output-format",
+            "concise",
+            *targets,
+        ]
     )
     try:
         res = r.run(cmd, timeout=300, env_extra={"RUFF_NO_CACHE": "true"})

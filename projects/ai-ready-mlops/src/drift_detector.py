@@ -13,7 +13,7 @@ window values of each feature (not a parametric summary).
 
 import json
 from datetime import datetime, timezone
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any
 
 import numpy as np
 import pandas as pd
@@ -42,7 +42,7 @@ def calculate_psi(expected: np.ndarray, actual: np.ndarray, bins: int = 10) -> f
     return float(np.sum((a - e) * np.log(a / e)))
 
 
-def ks_test(expected: np.ndarray, actual: np.ndarray) -> Tuple[float, float]:
+def ks_test(expected: np.ndarray, actual: np.ndarray) -> tuple[float, float]:
     stat, p_value = ks_2samp(expected, actual)
     return float(stat), float(p_value)
 
@@ -58,11 +58,11 @@ def classify_ks(p_value: float, alpha: float = 0.05) -> str:
 
 
 def compare_windows(
-    expected: pd.DataFrame, actual: pd.DataFrame, features: List[str], thresholds: Optional[dict] = None
-) -> Dict[str, Any]:
+    expected: pd.DataFrame, actual: pd.DataFrame, features: list[str], thresholds: dict | None = None
+) -> dict[str, Any]:
     """PSI + KS per feature between a baseline window and a monitored window."""
     t = {**DEFAULTS, **(thresholds or {})}
-    out: Dict[str, Any] = {"n_expected": int(len(expected)), "n_actual": int(len(actual)), "features": {}}
+    out: dict[str, Any] = {"n_expected": len(expected), "n_actual": len(actual), "features": {}}
     worst = "stable"
     rank = {"stable": 0, "warning": 1, "critical": 2}
     for feat in features:
@@ -92,11 +92,11 @@ def compare_windows(
 class DriftDetector:
     """Drift detection against the baseline stored with the production model."""
 
-    def __init__(self, registry: ModelRegistry, thresholds: Optional[dict] = None) -> None:
+    def __init__(self, registry: ModelRegistry, thresholds: dict | None = None) -> None:
         self.registry = registry
         self.thresholds = {**DEFAULTS, **(thresholds or {})}
 
-    def get_production_baseline(self, experiment_name: str) -> Dict[str, Any]:
+    def get_production_baseline(self, experiment_name: str) -> dict[str, Any]:
         run = self.registry.get_production_run(experiment_name)
         if not run:
             raise ValueError(f"No production model for {experiment_name}")
@@ -107,8 +107,8 @@ class DriftDetector:
         }
 
     def detect_drift_for_experiment(
-        self, experiment_name: str, current_data: pd.DataFrame, feature_names: List[str], window_label: str = ""
-    ) -> Dict[str, Any]:
+        self, experiment_name: str, current_data: pd.DataFrame, feature_names: list[str], window_label: str = ""
+    ) -> dict[str, Any]:
         info = self.get_production_baseline(experiment_name)
         baseline = pd.DataFrame({f: info["baseline"][f] for f in feature_names})
         result = compare_windows(baseline, current_data, feature_names, self.thresholds)
@@ -121,7 +121,14 @@ class DriftDetector:
 
 
 def main() -> None:
-    from src.bls_data import FEATURES, build_features, load_config, load_series, window, windows
+    from src.bls_data import (
+        FEATURES,
+        build_features,
+        load_config,
+        load_series,
+        window,
+        windows,
+    )
 
     cfg = load_config()
     feats = build_features(load_series())

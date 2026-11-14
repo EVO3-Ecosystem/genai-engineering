@@ -40,11 +40,19 @@ def discover(root: Path, only: str | None = None) -> dict[str, list[Path]]:
 
 def run_step(cmd: list[str], cwd: Path, timeout: int) -> dict:
     env = dict(os.environ)
-    env["PYTHONPATH"] = os.pathsep.join(filter(None, [str(ROOT), env.get("PYTHONPATH", "")]))
+    env["PYTHONPATH"] = os.pathsep.join(
+        filter(None, [str(ROOT), env.get("PYTHONPATH", "")])
+    )
     t0 = time.monotonic()
     try:
         r = subprocess.run(
-            cmd, cwd=cwd, env=env, capture_output=True, text=True, timeout=timeout, check=False
+            cmd,
+            cwd=cwd,
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=timeout,
+            check=False,
         )
         code, out = r.returncode, (r.stdout or "") + (r.stderr or "")
     except subprocess.TimeoutExpired as exc:
@@ -81,7 +89,9 @@ def refresh(root: Path, args: argparse.Namespace) -> dict:
         figs = pdir / "generate_figures.py"
         if figs.exists() and not args.no_figures and not args.dry_run:
             if proj_ok:
-                res = run_step([sys.executable, "generate_figures.py"], pdir, args.timeout)
+                res = run_step(
+                    [sys.executable, "generate_figures.py"], pdir, args.timeout
+                )
                 print(res["log_tail"], flush=True)
             else:
                 res = {
@@ -90,7 +100,9 @@ def refresh(root: Path, args: argparse.Namespace) -> dict:
                     "seconds": 0,
                     "log_tail": "fetch failed; figures not regenerated from stale data",
                 }
-            steps.append({"project": proj, "kind": "figures", "script": figs.name, **res})
+            steps.append(
+                {"project": proj, "kind": "figures", "script": figs.name, **res}
+            )
     failed = [s for s in steps if s["status"] == "failed"]
     fetch_n = sum(1 for s in steps if s["kind"] == "fetch")
     return {
@@ -104,10 +116,17 @@ def refresh(root: Path, args: argparse.Namespace) -> dict:
 
 
 def markdown(summary: dict) -> str:
-    lines = ["## Data refresh", "", "| Project | Step | Script | Status | Seconds |", "|---|---|---|---|---|"]
+    lines = [
+        "## Data refresh",
+        "",
+        "| Project | Step | Script | Status | Seconds |",
+        "|---|---|---|---|---|",
+    ]
     for s in summary["steps"]:
         mark = {"ok": "ok", "failed": "FAILED", "skipped": "skipped"}[s["status"]]
-        lines.append(f"| {s['project']} | {s['kind']} | {s['script']} | {mark} | {s['seconds']} |")
+        lines.append(
+            f"| {s['project']} | {s['kind']} | {s['script']} | {mark} | {s['seconds']} |"
+        )
     if not summary["fetchers_found"]:
         lines.append("\nNo fetchers discovered.")
     return "\n".join(lines) + "\n"
@@ -116,11 +135,17 @@ def markdown(summary: dict) -> str:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--root", type=Path, default=ROOT)
-    ap.add_argument("--dry-run", action="store_true", help="forward --dry-run; skip figures")
+    ap.add_argument(
+        "--dry-run", action="store_true", help="forward --dry-run; skip figures"
+    )
     ap.add_argument("--max-results", type=int, default=None)
-    ap.add_argument("--only", default=None, help="only fetchers whose path contains this text")
+    ap.add_argument(
+        "--only", default=None, help="only fetchers whose path contains this text"
+    )
     ap.add_argument("--no-figures", action="store_true")
-    ap.add_argument("--timeout", type=int, default=1800, help="per-step timeout, seconds")
+    ap.add_argument(
+        "--timeout", type=int, default=1800, help="per-step timeout, seconds"
+    )
     args = ap.parse_args(argv)
     summary = refresh(args.root.resolve(), args)
     out = args.root.resolve() / "reports" / "refresh_summary.json"
