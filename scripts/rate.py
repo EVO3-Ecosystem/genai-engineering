@@ -342,9 +342,10 @@ def c_no_inferred(r: Repo) -> Result:
                 continue
             if re.search(r"inferred", r.text(f), re.IGNORECASE):
                 hits.append(f)
-        elif re.fullmatch(r"(?:.*/)?10-gate-audit-[^/]*\.md", f):
-            if re.search(r"inferred", r.text(f), re.IGNORECASE):
-                hits.append(f)
+        elif re.fullmatch(r"(?:.*/)?10-gate-audit-[^/]*\.md", f) and re.search(
+            r"inferred", r.text(f), re.IGNORECASE
+        ):
+            hits.append(f)
     if hits:
         return False, "'inferred' still present in: " + ", ".join(
             hits

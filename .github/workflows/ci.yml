@@ -20,7 +20,7 @@ jobs:
           # CPU-only torch: the default build pulls ~3 GB of CUDA wheels and fills the runner disk
           pip install torch --index-url https://download.pytorch.org/whl/cpu
           pip install -r requirements.txt
-          pip install pytest ruff
+          pip install pytest ruff==0.17.5
       - name: Lint (new code only; legacy code is not linted)
         run: |
           targets=""
