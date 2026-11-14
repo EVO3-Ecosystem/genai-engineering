@@ -27,11 +27,16 @@
 - No API key required for basic access
 - Rate limit: ~0.3s between requests (courteous scraping)
 
-## Differentiation from `scotus-opinions`
+## Merged from the former `scotus-opinions` project
 
-| Aspect | `scotus-opinions` | `nlp-supreme-court-opinion-analysis` |
-|--------|-------------------|--------------------------------------|
-| Data source | CourtListener API + SCDB | Oyez API |
-| Analytical lens | Opinion text NLP (sentiment, topic modeling, citations) | Justice voting behavior (alignment, margins, timelines) |
-| Primary output | Text embeddings, topic clusters, citation networks | Voting matrices, outcome prediction, doctrinal blocs |
-| Figure count | 5 text-focused | 6 behavior-focused |
+That project cited CourtListener, the Supreme Court Database (SCDB) and Justia as sources, but its
+`scotus_cases.json` contained 15 hand-typed landmark cases that its own fetch script labels
+"original synthetic data". It is quarantined under `data/_unverified/` (see the README there) and is
+not part of the verified datasets below. CourtListener requires an API token; SCDB and Justia were
+never actually fetched.
+
+| Dataset | Source / endpoint | Fetch date | Records | Status |
+|---------|-------------------|------------|---------|--------|
+| `scotus_cases.csv` | Oyez API `/cases/{term}/{docket}` | 2026-05-21 | 59 | Verified |
+| `case_metadata.json` | Derived from the fetch above | 2026-05-21 | 1 | Verified |
+| `_unverified/scotus_landmark_cases/scotus_cases.json` | Hand-typed (labeled synthetic in source) | Unknown | 15 | Unverified |

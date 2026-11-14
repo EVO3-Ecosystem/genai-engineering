@@ -35,9 +35,10 @@ RATE_LIMIT_RPS = 3                # NCBI guideline: max 3 requests / second
 MAX_RETRIES = 3
 BACKOFF_BASE = 2                  # seconds
 DEFAULT_RETMAX = 20
-CACHE_DIR = Path(".pubmed_cache")
-DATA_DIR = Path("data")
-FIGURES_DIR = Path("figures")
+HERE = Path(__file__).resolve().parent
+CACHE_DIR = HERE / ".pubmed_cache"
+DATA_DIR = HERE
+FIGURES_DIR = HERE / "figures"
 LOG_FILE = DATA_DIR / "api_errors.log"
 
 # Ensure directories exist

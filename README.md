@@ -267,124 +267,15 @@ Technical teams need to stay current. I built an automated system that watches r
 
 ---
 
-## Project 4 — PubMed Research
+## Project 4 — PubMed Research (merged)
 
-**42 biomedical records · Trial outcomes · Biomarker analysis · Epidemiology**
-
-[![PubMed](https://img.shields.io/badge/Source-PubMed%20E--utilities-336699)](https://www.ncbi.nlm.nih.gov/books/NBK25500/)
-
-### What This Means for Your Business
-
-Biomedical literature moves fast. This pipeline queries PubMed for cancer immunotherapy trials, drug response data, and epidemiology studies — then extracts structured insights (biomarkers, response rates, sample sizes) that would take a human reviewer hours to compile.
-
-### Why This Matters to Hiring Managers
-
-Healthcare and pharma teams need evidence synthesis at speed. I built the pipeline that turns raw PubMed abstracts into structured biomarker tables and trial timelines — the same skill that powers systematic literature reviews and competitive intelligence in drug development.
-
-### Metrics
-
-| Metric | Value |
-|--------|-------|
-| Records analyzed | 42 (biomarkers + drug trials + epidemiology) |
-| Source | PubMed E-utilities (Esearch + Efetch) |
-| Categories | Biomarkers, Drug Response, Epidemiology |
-| Data extracted | Trial phase, sample size, response rate, biomarker status |
-
-### Key Figures
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/snapaiarchitect/genai-engineering/main/projects/pubmed-research/figures/biomarker_volcano.png" width="48%" alt="Biomarker Volcano Plot" />
-  <img src="https://raw.githubusercontent.com/snapaiarchitect/genai-engineering/main/projects/pubmed-research/figures/trial_timeline.png" width="48%" alt="Trial Timeline" />
-</p>
-<p align="center"><em>Peak insight: Biomarker volcano plot reveals which immune markers show strongest association with clinical response — the kind of signal that guides precision medicine trial design.</em></p>
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/snapaiarchitect/genai-engineering/main/projects/pubmed-research/figures/epidemiology_scatter.png" width="70%" alt="Epidemiology Scatter" />
-</p>
-<p align="center"><em>Peak insight: Epidemiology scatter shows burden-response relationships across trial populations — revealing which patient subgroups drive the strongest treatment effects.</em></p>
-
-### How We Got There
-
-1. **API ingestion**: Queried PubMed E-utilities with disease + biomarker search terms, parsed XML MEDLINE format
-2. **Structured extraction**: Parsed trial phase, sample size, intervention, outcome measures from abstract text
-3. **Biomarker scoring**: Frequency-weighted biomarker mentions across trials
-4. **Visualization**: Volcano plots for biomarker significance, timeline charts for trial progression, scatter plots for epidemiology burden
-
-### Notebooks
-
-- [`notebooks/pubmed_biomarker_analysis.ipynb`](projects/pubmed-research/notebooks/pubmed_biomarker_analysis.ipynb) — Full biomedical analysis
-
-### TL;DR
-
-> Turned 42 PubMed abstracts into structured biomarker intelligence and trial timelines. The same pipeline scales to thousands of records for systematic review automation.
-
-### What I'd Bring to Your Team
-
-- **Biomedical NLP pipelines** — structured extraction from unstructured clinical literature
-- **Evidence synthesis** — automating the systematic review pipeline
-- **Trial intelligence** — competitive landscape monitoring from public trial registries
-- **Regulatory writing support** — literature search + extraction for IND/NDA submissions
+This project was merged into [`projects/pubmed-research-engine`](projects/pubmed-research-engine/). Its hand-typed trial, biomarker and epidemiology tables could not be traced to PubMed API output and are quarantined in [`projects/pubmed-research-engine/data/_unverified/`](projects/pubmed-research-engine/data/_unverified/README.md); they are not reported as results.
 
 ---
 
-## Project 5 — SCOTUS Opinions
+## Project 5 — SCOTUS Opinions (merged)
 
-**15 landmark cases · Opinion mining · Vote margin analysis · Legal term frequency**
-
-[![SCOTUS](https://img.shields.io/badge/Source-SCOTUS%20Opinions-1a1a1a)](https://www.supremecourt.gov/)
-
-### What This Means for Your Business
-
-Legal precedent analysis requires understanding not just what courts decided, but how they decided it. This project mines 15 SCOTUS majority opinions for linguistic patterns, vote margins, and topic distributions — revealing how legal reasoning evolves over time.
-
-### Why This Matters to Hiring Managers
-
-Legal tech, compliance, and policy teams need NLP systems that understand domain-specific language. I built the pipeline that processes real legal text — not simplified contracts, but dense constitutional reasoning — and extracts structured signals.
-
-### Metrics
-
-| Metric | Value |
-|--------|-------|
-| Cases analyzed | 15 landmark SCOTUS majority opinions |
-| Source | Public domain court records |
-| Vote margins | 5-4 (7 cases), 6-3 (2), 7-2 (1), 8-0 (1), 9-0 (3), 4-0 (1) |
-| Legal terms extracted | Top 50 frequency-weighted terms per case |
-
-### Key Figures
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/snapaiarchitect/genai-engineering/main/projects/scotus-opinions/figures/vote_margins.png" width="48%" alt="Vote Margins" />
-  <img src="https://raw.githubusercontent.com/snapaiarchitect/genai-engineering/main/projects/scotus-opinions/figures/topic_distribution.png" width="48%" alt="Topic Distribution" />
-</p>
-<p align="center"><em>Peak insight: 7 of the 15 cases were decided 5-4 (marriage, voting rights, the Second Amendment, health care); the 5 unanimous ones are older landmarks (Marbury, Brown, Gideon, Sullivan, Nixon).</em></p>
-
-<p align="center">
-  <img src="https://raw.githubusercontent.com/snapaiarchitect/genai-engineering/main/projects/scotus-opinions/figures/opinion_length_timeline.png" width="70%" alt="Opinion Length Timeline" />
-</p>
-<p align="center"><em>In these 15 hand-picked cases, opinions from 2000 on average 12,100 words vs 7,900 before; a small sample, not a trend, but long opinions still need chunking for retrieval.</em></p>
-
-### How We Got There
-
-1. **Data collection**: Curated 15 landmark SCOTUS cases with majority opinion text, vote counts, and issue areas
-2. **Text processing**: tokenization with legal-specific stopword handling
-3. **Term frequency**: Custom TF-IDF with legal vocabulary weighting
-4. **Temporal analysis**: Opinion length trends, vote margin distributions by decade
-5. **Topic modeling**: Frequency-based topic assignment with legal domain taxonomy
-
-### Notebooks
-
-- [`notebooks/scotus_opinion_mining.ipynb`](projects/scotus-opinions/notebooks/scotus_opinion_mining.ipynb) — Full opinion mining pipeline
-
-### TL;DR
-
-> Mined 15 SCOTUS opinions for vote patterns, term frequency, and temporal trends. Legal text is harder than general NLP — this proves the pipeline can handle it.
-
-### What I'd Bring to Your Team
-
-- **Legal NLP expertise** — domain-specific tokenization, entity extraction, precedent mapping
-- **Regulatory text processing** — parsing dense statutory and administrative language
-- **Compliance intelligence** — automated monitoring of regulatory change and judicial precedent
-- **Contract analysis** — the same pipeline adapts to clause extraction and risk scoring
+This project was merged into [`projects/nlp-supreme-court-opinion-analysis`](projects/nlp-supreme-court-opinion-analysis/). Its 15 hand-typed landmark cases are labeled synthetic in their own fetch script and are quarantined in [`projects/nlp-supreme-court-opinion-analysis/data/_unverified/`](projects/nlp-supreme-court-opinion-analysis/data/_unverified/README.md); they are not reported as results.
 
 ---
 
@@ -501,8 +392,8 @@ Most candidates can train a model. Few can tell you what happens when it drifts 
  cd projects/rag-knowledge-base && python src/download_corpus.py && python src/embeddings.py
  cd projects/llm-document-classification && python src/run_pipeline.py
  cd projects/arxiv-classifier-research-engine && python fetch_arxiv_data.py
- cd projects/pubmed-research && python fetch_pubmed_data.py
- cd projects/scotus-opinions && python fetch_scotus_data.py
+ cd projects/pubmed-research-engine && python src/fetch_pubmed.py
+ cd projects/nlp-supreme-court-opinion-analysis && python src/fetch_cases.py
 
 # Launch dashboards
  streamlit run projects/rag-knowledge-base/dashboard.py
@@ -526,16 +417,6 @@ sierra-genai-engineering/
 │   │   ├── figures/
 │   │   ├── notebooks/
 │   │   └── fetch_arxiv_data.py
-│   ├── scotus-opinions/                   # 15 SCOTUS cases
-│   │   ├── data/
-│   │   ├── figures/
-│   │   ├── notebooks/
-│   │   └── fetch_scotus_data.py
-│   ├── pubmed-research/                   # 42 biomedical records
-│   │   ├── data/
-│   │   ├── figures/
-│   │   ├── notebooks/
-│   │   └── fetch_pubmed_data.py
 │   ├── llm-document-classification/       # 968 classified documents
 │   │   ├── data/
 │   │   ├── figures/
@@ -597,7 +478,7 @@ docker compose up
 | PubMed Research Engine | http://localhost:8534 |
 | Clinical Trial Analysis | http://localhost:8535 |
 | Congressional Bill Analysis | http://localhost:8536 |
-| SCOTUS Opinions | http://localhost:8537 |
+| SCOTUS Voting Analysis | http://localhost:8537 |
 | MLOps Model Registry | http://localhost:8538 |
 
 > **Built with real data. Documented. Deployable.**

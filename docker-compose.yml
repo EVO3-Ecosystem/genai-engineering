@@ -84,7 +84,7 @@ services:
       interval: 30s
       timeout: 10s
       retries: 3
-  scotus-opinions:
+  scotus-analysis:
     build: .
     command: streamlit run projects/nlp-supreme-court-opinion-analysis/src/dashboard.py --server.port=8537 --server.address=0.0.0.0
     ports:

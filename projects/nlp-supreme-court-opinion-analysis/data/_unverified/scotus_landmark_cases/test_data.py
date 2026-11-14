@@ -2,20 +2,20 @@ import pandas as pd
 import os
 import sys
 
-PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+PROJECT_ROOT = os.path.dirname(os.path.abspath(__file__))
 
 def run_tests():
     errors = []
     
     try:
-        assert os.path.exists(os.path.join(PROJECT_ROOT, 'data', 'scotus_cases.json')), "Data file missing"
+        assert os.path.exists(os.path.join(PROJECT_ROOT, 'scotus_cases.json')), "Data file missing"
         print("✅ test_data_file_exists")
     except AssertionError as e:
         errors.append(f"❌ test_data_file_exists: {e}")
     
     try:
         import json
-        with open(os.path.join(PROJECT_ROOT, 'data', 'scotus_cases.json')) as f:
+        with open(os.path.join(PROJECT_ROOT, 'scotus_cases.json')) as f:
             data = json.load(f)
         assert len(data) >= 10, f"Expected >=10 cases, got {len(data)}"
         print(f"✅ test_data_has_records ({len(data)} cases)")
@@ -24,7 +24,7 @@ def run_tests():
     
     try:
         import json
-        with open(os.path.join(PROJECT_ROOT, 'data', 'scotus_cases.json')) as f:
+        with open(os.path.join(PROJECT_ROOT, 'scotus_cases.json')) as f:
             data = json.load(f)
         assert all('case_name' in c for c in data), "All cases must have case_name"
         print("✅ test_data_quality")

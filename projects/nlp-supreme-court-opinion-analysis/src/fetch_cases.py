@@ -7,7 +7,7 @@ import os
 
 # Oyez API — Supreme Court case data with justice voting records
 # https://api.oyez.org/
-# Focus: 2022 term cases with complete decisions (different from scotus-opinions text NLP)
+# Focus: 2022 term cases with complete decisions (the former scotus-opinions text-NLP project is quarantined under data/_unverified)
 
 BASE_URL = "https://api.oyez.org/cases"
 

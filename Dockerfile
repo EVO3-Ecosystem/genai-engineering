@@ -29,4 +29,4 @@ EXPOSE 8537
 EXPOSE 8538
 
 # Default: show available dashboards
-CMD ["python", "-c", "\nprint('  streamlit run rag-kb -> http://localhost:8531')\nprint('  streamlit run llm-classify -> http://localhost:8532')\nprint('  streamlit run arxiv-engine -> http://localhost:8533')\nprint('  streamlit run pubmed-engine -> http://localhost:8534')\nprint('  streamlit run clinical-trials -> http://localhost:8535')\nprint('  streamlit run congress-bills -> http://localhost:8536')\nprint('  streamlit run scotus-opinions -> http://localhost:8537')\nprint('  streamlit run mlops-registry -> http://localhost:8538')\n"]
+CMD ["python", "-c", "\nprint('  streamlit run rag-kb -> http://localhost:8531')\nprint('  streamlit run llm-classify -> http://localhost:8532')\nprint('  streamlit run arxiv-engine -> http://localhost:8533')\nprint('  streamlit run pubmed-engine -> http://localhost:8534')\nprint('  streamlit run clinical-trials -> http://localhost:8535')\nprint('  streamlit run congress-bills -> http://localhost:8536')\nprint('  streamlit run scotus-analysis -> http://localhost:8537')\nprint('  streamlit run mlops-registry -> http://localhost:8538')\n"]

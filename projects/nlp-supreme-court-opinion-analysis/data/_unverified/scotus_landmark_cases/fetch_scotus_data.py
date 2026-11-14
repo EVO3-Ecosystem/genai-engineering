@@ -1444,9 +1444,9 @@ def main():
     import argparse
     parser = argparse.ArgumentParser(description='Fetch SCOTUS opinion data')
     parser.add_argument('--count', type=int, default=30, help='Number of cases to fetch')
-    parser.add_argument('--output', type=str, default='data/scotus_cases.json',
+    parser.add_argument('--output', type=str, default=str(Path(__file__).resolve().parent / 'scotus_cases.json'),
                         help='Output JSON file path')
-    parser.add_argument('--figures', type=str, default='data/figures',
+    parser.add_argument('--figures', type=str, default=str(Path(__file__).resolve().parent / 'figures'),
                         help='Output directory for figures')
     parser.add_argument('--courtlistener-token', type=str, default='',
                         help='CourtListener API token (or set COURTLISTENER_API_TOKEN env var)')

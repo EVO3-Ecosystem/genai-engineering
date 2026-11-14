@@ -1,13 +1,13 @@
 # SCOTUS Case Outcome & Justice Voting Analysis
 
-**Context:** Supreme Court case-level outcome prediction and justice voting alignment analysis using the Oyez API — a completely different analytical lens from the existing `scotus-opinions` project which focuses on opinion text NLP (sentiment, topic modeling, citation networks).
+**Context:** Supreme Court case-level outcome prediction and justice voting alignment analysis using the Oyez API  (justice voting behavior rather than opinion text).
 
 **Dataset:**
 - [Oyez API](https://api.oyez.org/) — Supreme Court case data from IIT Chicago-Kent College of Law
 - **Coverage:** 59 decided cases from the 2022 term with complete justice voting records
 - **Fields:** Case name, docket number, question presented, decision date, majority/minority vote counts, winning party, individual justice votes and opinion types
 
-**Objective:** Analyze justice voting patterns, case outcome predictability, decision timelines, and doctrinal alignment — providing a behavioral-analytics complement to the text-based NLP analysis in `scotus-opinions`.
+**Objective:** Analyze justice voting patterns, case outcome predictability, decision timelines, and doctrinal alignment — a behavioral-analytics view of the Court.
 
 **Techniques:**
 - Oyez API case metadata extraction

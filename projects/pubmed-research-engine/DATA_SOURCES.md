@@ -28,3 +28,20 @@
 - PubMed updates daily; machine learning in biomedicine is a high-growth area
 - For systematic reviews, register for NCBI API key to increase rate limits
 - Alternative queries: "deep learning", "natural language processing", "artificial intelligence"
+
+## Merged from the former `pubmed-research` project
+
+That project's `DATA_SOURCES.md` described the same source (PubMed E-utilities, plus PubMed Central
+and the MeSH database as reference resources) and stated that no local data file existed. Its
+`drug_trials.json`, `biomarkers.json` and `epidemiology.json` datasets could not be traced to API
+output (no PMIDs; values match hardcoded fallback lists) and are quarantined under
+`data/_unverified/`; see `data/_unverified/README.md`. They are not part of the verified datasets
+documented above.
+
+| Dataset | Source / endpoint | Fetch date | Records | Status |
+|---------|-------------------|------------|---------|--------|
+| `pubmed_abstracts.csv` | NCBI E-utilities `esearch.fcgi` + `efetch.fcgi`, query "machine learning" | 2026-05-21 | 500 | Verified |
+| `pubmed_metadata.json` | Derived from the fetch above | 2026-05-21 | 1 | Verified |
+| `_unverified/pubmed_trials_biomarkers/drug_trials.json` | Unknown (matches hardcoded fallback) | Unknown | 20 | Unverified |
+| `_unverified/pubmed_trials_biomarkers/biomarkers.json` | Unknown (matches hardcoded fallback) | Unknown | 12 | Unverified |
+| `_unverified/pubmed_trials_biomarkers/epidemiology.json` | Unknown (matches hardcoded fallback) | Unknown | 10 | Unverified |
