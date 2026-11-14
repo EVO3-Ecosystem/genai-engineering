@@ -26,6 +26,13 @@
 ## Key Figures
 
 <!-- METRICS:START -->
+Snapshot: **480** unique papers fetched 2026-11-14T17:10:36Z (submitted 2026-11-11 to 2026-11-12).
+
+- Top primary categories: cs.LG 157, cs.AI 90, cs.CL 71, cs.CV 48, cs.RO 13. cs.LG is 32.7% of the sample.
+- Mean abstract length 203.0 words (std 46.6).
+- 23.5% of abstracts mention LLMs; 7.3% mention transformers. Most common abstract term: "training" (30.4% of abstracts).
+- Classifier (TF-IDF(1-2gram) + LogisticRegression(class_weight=balanced)) on primary category cs.AI, cs.CL, cs.CV, cs.LG: accuracy 65.2%, macro-F1 0.59 on a 92-paper hold-out (majority-class baseline 42.4%).
+- Caveat: the sample covers only a couple of days of submissions, so it shows a snapshot, not a trend.
 <!-- METRICS:END -->
 
 ![Publication Timeline](figures/publication_timeline.png)

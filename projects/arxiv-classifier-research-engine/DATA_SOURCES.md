@@ -1,27 +1,27 @@
 # Data Sources
 
-## Primary Data Sources
+Every record is fetched live from the public arXiv API. No synthetic, placeholder or fallback data is used; the fetcher exits non-zero instead of padding.
 
-| Source | Type | Description | URL |
-|--------|------|-------------|-----|
-| arXiv API | Academic API | Open access preprint papers in physics, math, CS, biology | http://export.arxiv.org/api/query |
-| arXiv OAI | Academic API | Bulk metadata harvest via OAI-PMH | http://export.arxiv.org/oai2 |
+## Source
 
-## Data Provenance
+| Field | Value |
+|-------|-------|
+| Provider | arXiv (Cornell University) |
+| Endpoint | `https://export.arxiv.org/api/query` (Atom XML) |
+| Query | `search_query=cat:cs.LG OR cat:cs.AI OR cat:cs.CL`, `sortBy=submittedDate`, `sortOrder=descending`, 100 per page, paginated with `start` |
+| Fetcher | `src/fetch_arxiv.py` (descriptive User-Agent, 3 s between pages, retries with backoff) |
+| Last fetch (UTC) | 2026-11-14T17:10:36Z (see `reports/metrics.json` -> `fetched_at_utc`) |
+| Records | 480 unique papers (see `reports/metrics.json` -> `n_records`) |
+| Submission dates | 2026-11-11 to 2026-11-12 |
 
-- Fetched via arXiv public API (no key required, rate-limited)
-- Categories queried: cs.LG, cs.AI, cs.CL
-- Fields extracted: title, abstract, primary_category, authors, published date
-- Respects arXiv rate limits (3-second delay between requests)
+## Fields (`data/arxiv_papers.csv`)
 
-## Data Files
+`id` (versioned arXiv id), `title`, `authors` (comma-joined), `abstract`, `published`, `updated` (ISO UTC), `primary_category` (true arXiv primary category from `arxiv:primary_category`), `categories` (semicolon-joined, all listed categories), `fetched_at`.
 
-| File | Description | Size |
-|------|-------------|------|
-| arxiv_papers.csv | Fetched paper metadata and abstracts | ~500 rows |
+## Licence and terms
 
-## Refresh Strategy
+Metadata is provided by arXiv under its API Terms of Use (https://info.arxiv.org/help/api/tou.html); arXiv metadata is released CC0. Abstracts remain the work of their authors and each paper carries its own licence. This repository stores metadata only, with attribution to arXiv: "Thank you to arXiv for use of its open access interoperability."
 
-- arXiv updates daily with new submissions
-- Re-fetch via API for latest papers
-- No API key required — public academic resource
+## Refresh
+
+`python src/fetch_arxiv.py && python src/analyze.py` re-fetches the newest papers and regenerates figures, `reports/metrics.json` and the README summary. Each refresh replaces the snapshot with the then-newest papers.

@@ -1,15 +1,15 @@
-import streamlit as st
-import pandas as pd
-import matplotlib.pyplot as plt
-import seaborn as sns
-from collections import Counter
-from pathlib import Path
 import json
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import pandas as pd
+import seaborn as sns
+import streamlit as st
 
 st.set_page_config(page_title="arXiv Classifier Dashboard", layout="wide")
 
 st.title("📚 arXiv Classifier & Research Engine Dashboard")
-st.markdown("Real-time arXiv API data | 500 papers | NLP classification pipeline")
+st.markdown("Live arXiv API snapshot | see reports/metrics.json for counts and fetch date")
 
 @st.cache_data
 def load_data():
@@ -20,14 +20,11 @@ def load_data():
 
 df = load_data()
 
-# Load metadata if available
-try:
-    with open(Path(__file__).parent.parent / "data" / "arxiv_metadata.json") as f:
-        meta = json.load(f)
-    st.sidebar.metric("Total Abstracts", meta.get("total_records", len(df)))
-    st.sidebar.metric("Categories", len(meta.get("categories", [])))
-except:
-    pass
+metrics_path = Path(__file__).parent.parent / "reports" / "metrics.json"
+if metrics_path.exists():
+    meta = json.loads(metrics_path.read_text())
+    st.sidebar.metric("Total Abstracts", meta["n_records"])
+    st.sidebar.caption(f"Fetched {meta['fetched_at_utc']}")
 
 col1, col2, col3 = st.columns(3)
 col1.metric("Total Papers", len(df))

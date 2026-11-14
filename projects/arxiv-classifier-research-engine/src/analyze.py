@@ -14,12 +14,16 @@ from pathlib import Path
 import matplotlib
 
 matplotlib.use("Agg")
-import matplotlib.pyplot as plt  # noqa: E402
-import pandas as pd  # noqa: E402
-from sklearn.feature_extraction.text import ENGLISH_STOP_WORDS, CountVectorizer, TfidfVectorizer  # noqa: E402
-from sklearn.linear_model import LogisticRegression  # noqa: E402
-from sklearn.metrics import accuracy_score, f1_score  # noqa: E402
-from sklearn.model_selection import train_test_split  # noqa: E402
+import matplotlib.pyplot as plt
+import pandas as pd
+from sklearn.feature_extraction.text import (
+    ENGLISH_STOP_WORDS,
+    CountVectorizer,
+    TfidfVectorizer,
+)
+from sklearn.linear_model import LogisticRegression
+from sklearn.metrics import accuracy_score, f1_score
+from sklearn.model_selection import train_test_split
 
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "data" / "arxiv_papers.csv"
@@ -46,7 +50,7 @@ def classifier_metrics(df: pd.DataFrame) -> dict:
     return {
         "model": "TF-IDF(1-2gram) + LogisticRegression(class_weight=balanced)",
         "classes": sorted(keep),
-        "n_train": int(len(x_tr)), "n_test": int(len(x_te)),
+        "n_train": len(x_tr), "n_test": len(x_te),
         "accuracy": round(float(accuracy_score(y_te, pred)), 4),
         "macro_f1": round(float(f1_score(y_te, pred, average="macro")), 4),
         "majority_baseline_accuracy": round(majority, 4),
@@ -139,9 +143,12 @@ def main() -> int:
     plt.close(fig)
 
     lower = df["abstract"].str.lower()
-    share = lambda pat: round(float(lower.str.contains(pat, regex=True).mean()), 4)  # noqa: E731
+
+    def share(pat: str) -> float:
+        return round(float(lower.str.contains(pat, regex=True).mean()), 4)
+
     metrics = {
-        "n_records": int(len(df)),
+        "n_records": len(df),
         "n_unique_ids": int(df["id"].nunique()),
         "source": "arXiv API (export.arxiv.org), Atom XML",
         "endpoint": ENDPOINT,

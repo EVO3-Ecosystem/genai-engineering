@@ -131,7 +131,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"Querying {ENDPOINT} :: {QUERY} (newest first)", file=sys.stderr)
     try:
         records = fetch_all(args.max_results)
-    except Exception as exc:  # fail loudly, never pad
+    except (RuntimeError, requests.RequestException, ET.ParseError) as exc:  # fail loudly, never pad
         print(f"FETCH FAILED: {exc}", file=sys.stderr)
         return 1
     if len(records) < args.min_results:

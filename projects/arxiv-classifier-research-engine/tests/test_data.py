@@ -4,7 +4,7 @@ import pandas as pd
 import pytest
 
 REQUIRED_COLUMNS = ["title", "abstract", "primary_category"]
-ALL_COLUMNS = ["title", "authors", "abstract", "published", "primary_category", "categories"]
+ALL_COLUMNS = ["id", "title", "authors", "abstract", "published", "updated", "primary_category", "categories", "fetched_at"]
 
 
 @pytest.fixture
@@ -49,16 +49,40 @@ def test_no_fully_null_required_column(df):
         assert df[col].notna().any(), f"Column {col} is entirely null"
 
 
-def test_csv_matches_json_export(df, data_dir):
-    records = json.loads((data_dir / "arxiv_papers.json").read_text())
-    assert len(records) > 0, "arxiv_papers.json is empty"
-    assert len(df) == len(records), f"CSV rows {len(df)} != JSON records {len(records)}"
-    assert set(records[0].keys()) == set(df.columns), "CSV/JSON columns differ"
+def test_ids_unique(df):
+    assert df["id"].is_unique, "duplicate arXiv ids"
 
 
-def test_figure_base64_json_schema(data_dir):
-    blob = json.loads((data_dir / "figure_base64.json").read_text())
-    assert isinstance(blob, dict) and blob, "figure_base64.json must be a non-empty object"
-    for name in ["category_distribution", "abstract_length_distribution", "top_keywords", "publication_timeline"]:
-        assert name in blob, f"figure_base64.json missing key {name}"
-        assert blob[name], f"figure_base64.json key {name} is empty"
+def test_dates_parse_and_not_future(df):
+    pub = pd.to_datetime(df["published"], utc=True)
+    assert pub.notna().all()
+    assert pub.max() <= pd.Timestamp.now(tz="UTC") + pd.Timedelta(days=1)
+
+
+def test_abstracts_nonempty(df):
+    assert (df["abstract"].str.len() > 50).all()
+
+
+def test_metrics_match_data(df, project_root):
+    m = json.loads((project_root / "reports" / "metrics.json").read_text())
+    assert m["n_records"] == len(df)
+    assert m["category_counts"] == df["primary_category"].value_counts().to_dict()
+    assert m["date_min"] == pd.to_datetime(df["published"], utc=True).min().strftime("%Y-%m-%d")
+
+
+def test_parse_feed_fixture(project_root):
+    import sys
+
+    sys.path.insert(0, str(project_root / "src"))
+    from fetch_arxiv import COLUMNS, parse_feed
+
+    xml = (project_root / "tests" / "fixtures" / "arxiv_sample.xml").read_bytes()
+    recs = parse_feed(xml, "2026-01-01T00:00:00Z")
+    assert len(recs) == 3
+    for r in recs:
+        assert list(r) == COLUMNS
+        assert r["id"] and "arxiv.org" not in r["id"]
+        assert r["title"] and r["abstract"] and r["primary_category"]
+        assert r["categories"].split(";")[0]
+        assert r["published"].endswith("Z")
+        assert "\n" not in r["title"]
