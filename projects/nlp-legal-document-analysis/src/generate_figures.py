@@ -1,9 +1,9 @@
-import pandas as pd
-import matplotlib.pyplot as plt
-import seaborn as sns
-import numpy as np
-from collections import Counter
 import os
+from collections import Counter
+
+import matplotlib.pyplot as plt
+import pandas as pd
+import seaborn as sns
 
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 
@@ -76,6 +76,7 @@ print(f'4. Title length: median={df["title_length"].median():.0f}, mean={df["tit
 
 # 5. Top Keywords in Bill Titles
 import re
+
 all_words = []
 for title in df['title'].dropna():
     words = re.findall(r'\b[A-Za-z]{4,}\b', title.lower())

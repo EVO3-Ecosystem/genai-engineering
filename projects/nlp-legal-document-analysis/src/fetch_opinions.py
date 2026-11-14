@@ -1,9 +1,10 @@
-import requests
-import json
 import csv
-import time
-from datetime import datetime
+import json
 import os
+import time
+from datetime import datetime, timezone
+
+import requests
 
 # CourtListener API — free legal research database
 # https://www.courtlistener.com/api/rest-info/
@@ -16,6 +17,10 @@ def fetch_circuit_opinions(court_prefix="ca", limit=500):
     # Court codes: ca1, ca2, ca3, ca4, ca5, ca6, ca7, ca8, ca9, ca10, ca11, cadc
     circuit_courts = [f"ca{i}" for i in range(1, 12)] + ["cadc", "cafc"]
     
+    token = os.environ.get("COURTLISTENER_API_TOKEN")
+    if not token:
+        raise RuntimeError("COURTLISTENER_API_TOKEN is not set; refusing to fetch without a token")
+    headers = {"Authorization": f"Token {token}"}
     all_opinions = []
     
     for court in circuit_courts:
@@ -30,7 +35,7 @@ def fetch_circuit_opinions(court_prefix="ca", limit=500):
         }
         
         try:
-            response = requests.get(base_url, params=params, timeout=30)
+            response = requests.get(base_url, params=params, headers=headers, timeout=30)
             response.raise_for_status()
             data = response.json()
             
@@ -60,9 +65,10 @@ def fetch_circuit_opinions(court_prefix="ca", limit=500):
             time.sleep(0.5)
             
         except requests.exceptions.RequestException as e:
-            print(f"  Error fetching {court}: {e}")
-            continue
-    
+            raise RuntimeError(f"CourtListener fetch failed for {court}: {e}") from e
+
+    if not all_opinions:
+        raise RuntimeError("No opinions fetched; refusing to write an empty dataset")
     return all_opinions[:limit]
 
 def save_opinions(opinions, filepath=None):
@@ -74,8 +80,7 @@ def save_opinions(opinions, filepath=None):
     os.makedirs(os.path.dirname(filepath), exist_ok=True)
     
     if not opinions:
-        print("No opinions to save")
-        return
+        raise RuntimeError("No opinions to save")
     
     keys = opinions[0].keys()
     with open(filepath, "w", newline="", encoding="utf-8") as f:
@@ -86,12 +91,12 @@ def save_opinions(opinions, filepath=None):
     print(f"Saved {len(opinions)} opinions to {filepath}")
     
     meta = {
-        "fetch_date": datetime.now().isoformat(),
+        "fetch_date": datetime.now(timezone.utc).isoformat(),
         "api": "CourtListener API v3",
         "url": "https://www.courtlistener.com/api/rest/v3/opinions/",
         "total_records": len(opinions),
-        "courts": list(set([o["court"] for o in opinions])),
-        "circuits": list(set([o["circuit"] for o in opinions])),
+        "courts": sorted({o["court"] for o in opinions}),
+        "circuits": sorted({o["circuit"] for o in opinions}),
         "date_range": {
             "earliest": min([o["date_filed"] for o in opinions if o["date_filed"]]),
             "latest": max([o["date_filed"] for o in opinions if o["date_filed"]]),
@@ -101,7 +106,7 @@ def save_opinions(opinions, filepath=None):
     with open(os.path.join(os.path.dirname(filepath), "opinion_metadata.json"), "w") as f:
         json.dump(meta, f, indent=2)
     
-    print(f"Saved metadata")
+    print("Saved metadata")
 
 if __name__ == "__main__":
     opinions = fetch_circuit_opinions(limit=500)

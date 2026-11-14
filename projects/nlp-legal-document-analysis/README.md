@@ -4,7 +4,7 @@
 
 **Dataset:**
 - [Congress.gov API v3](https://api.congress.gov/) — official legislative data API
-- **Coverage:** 496 concurrent resolutions from the 118th Congress (2023–2025)
+- **Coverage:** 500 unique bills and resolutions from the 119th Congress (2025–2027), the most recently updated as of 2026-11-14 (see `reports/metrics.json`)
 - **Fields:** Bill number, type, origin chamber, title, latest action date, latest action text, update date
 
 **Objective:** Analyze legislative document patterns — bill title structures, keyword frequency, action timelines, and chamber behavior — to understand how Congress communicates policy intent through formal text.
@@ -27,22 +27,22 @@
 ## 📊 Key Figures
 
 ![Bill Type Distribution](figures/bill_type_distribution.png)
-*All 496 bills are House Concurrent Resolutions (HCONRES) — a specific legislative instrument used for expressing congressional sentiment or directing joint action without the force of law.*
+*House bills (HR) are 332 of 500 records (66.4%), followed by Senate bills (S, 110) and simple resolutions (HRES 39, SRES 15).*
 
 ![Chamber Distribution](figures/chamber_distribution.png)
-*100% House-originated — concurrent resolutions by definition originate in one chamber and are concurred in by the other, and this sample captures the House initiation pattern.*
+*374 House-originated (74.8%) and 126 Senate-originated bills.*
 
 ![Activity Timeline](figures/activity_timeline.png)
-*Legislative action spans 33 months across multiple Congresses — the temporal spread shows re-referencing of longstanding resolutions across sessions.*
+*Latest-action dates span 2025-01-03 to 2026-11-13 (23 months), reflecting recent updates to bills across the 119th Congress.*
 
 ![Title Length Distribution](figures/title_length_distribution.png)
-*Median title length of 151 characters with high variance — congressional titles follow a verbose, descriptive rhetorical style that encodes both subject and intent.*
+*Median title length is 40 characters (mean 62), with a long tail of verbose "To amend ..." style titles.*
 
 ![Title Keywords](figures/title_keywords.png)
-*"Expressing" dominates 202 occurrences — HCONRES titles overwhelmingly use performative language to declare congressional sentiment rather than mandate action.*
+*"American" (27) and "purposes" (26) lead the title keywords, followed by "amend" (24) and "veterans" (23).*
 
 ![Action Types](figures/action_types.png)
-*"Referred" accounts for 272 bills (54.8%) — most resolutions die in committee, showing the filtration bottleneck in the legislative pipeline.*
+*"Referred" is the most common latest action (294 of 500, 58.8%), the committee bottleneck; only 5 are "Passed" and 4 "Reported".*
 
 ---
 
@@ -50,7 +50,9 @@
 - `notebooks/` — Analysis notebooks
 - `src/fetch_bills.py` — Live data fetch from Congress.gov API
 - `src/generate_figures.py` — Figure generation script
-- `data/congress_bills.csv` — 496 real legislative records
+- `data/congress_bills.csv` — 500 real legislative records (unique by congress/type/number)
+- `reports/metrics.json` — record count, endpoint, query, fetch time (source of the numbers above)
+- `DATA_SOURCES.md` — provenance, including which retrieval route was used
 - `figures/` — Generated visualizations
 
 **Status:** ✅ Complete

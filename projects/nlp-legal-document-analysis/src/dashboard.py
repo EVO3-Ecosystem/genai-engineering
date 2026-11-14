@@ -1,16 +1,16 @@
-import streamlit as st
-import pandas as pd
-import matplotlib.pyplot as plt
-import seaborn as sns
-from pathlib import Path
-import os
 import re
 from collections import Counter
+from pathlib import Path
+
+import matplotlib.pyplot as plt
+import pandas as pd
+import seaborn as sns
+import streamlit as st
 
 st.set_page_config(page_title="Congressional Document Analysis", layout="wide")
 
 st.title("🏛️ Congressional Document NLP Dashboard")
-st.markdown("62 House Concurrent Resolutions from [Congress.gov](https://congress.gov)")
+st.markdown("Bills from the current Congress, fetched live from [Congress.gov](https://congress.gov) (see reports/metrics.json)")
 
 @st.cache_data
 def load_data():
