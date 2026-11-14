@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "datagov"
+version = "0.1.0"
+description = "Data-governance template: policy-as-code, registry, data contracts, quality checks, audit and maturity scorecard."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+authors = [{ name = "Sierra Napier" }]
+dependencies = ["PyYAML>=6.0.1,<7"]
+
+[project.optional-dependencies]
+pandas = ["pandas==3.0.5"]
+dev = ["pytest==9.2.0", "ruff==0.17.5", "pandas==3.0.5"]
+dashboard = ["streamlit==1.67.0"]
+
+[project.scripts]
+datagov = "datagov.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py310"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP"]

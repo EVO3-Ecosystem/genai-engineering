@@ -1,134 +1,6 @@
 {
   "projects": {
-    "ai-ready-mlops": {
-      "gates": {
-        "G1 data": true,
-        "G2 numbers": true,
-        "G3 figures": true,
-        "G4 docs": true,
-        "G5 license": true,
-        "G6 indexed": true,
-        "G7 tests": true,
-        "G8 app": true,
-        "G9 refresh": true,
-        "G10 clean": true
-      },
-      "reasons": {},
-      "score": 10
-    },
-    "arxiv-classifier-research-engine": {
-      "gates": {
-        "G1 data": true,
-        "G2 numbers": true,
-        "G3 figures": true,
-        "G4 docs": true,
-        "G5 license": true,
-        "G6 indexed": true,
-        "G7 tests": true,
-        "G8 app": true,
-        "G9 refresh": true,
-        "G10 clean": true
-      },
-      "reasons": {},
-      "score": 10
-    },
     "llm-document-classification": {
-      "gates": {
-        "G1 data": true,
-        "G2 numbers": true,
-        "G3 figures": true,
-        "G4 docs": true,
-        "G5 license": true,
-        "G6 indexed": true,
-        "G7 tests": true,
-        "G8 app": true,
-        "G9 refresh": true,
-        "G10 clean": true
-      },
-      "reasons": {},
-      "score": 10
-    },
-    "mlops-model-registry": {
-      "gates": {
-        "G1 data": true,
-        "G2 numbers": true,
-        "G3 figures": true,
-        "G4 docs": true,
-        "G5 license": true,
-        "G6 indexed": true,
-        "G7 tests": true,
-        "G8 app": true,
-        "G9 refresh": true,
-        "G10 clean": true
-      },
-      "reasons": {},
-      "score": 10
-    },
-    "nlp-clinical-trial-analysis": {
-      "gates": {
-        "G1 data": true,
-        "G2 numbers": true,
-        "G3 figures": true,
-        "G4 docs": true,
-        "G5 license": true,
-        "G6 indexed": true,
-        "G7 tests": true,
-        "G8 app": true,
-        "G9 refresh": true,
-        "G10 clean": true
-      },
-      "reasons": {},
-      "score": 10
-    },
-    "nlp-legal-document-analysis": {
-      "gates": {
-        "G1 data": true,
-        "G2 numbers": true,
-        "G3 figures": true,
-        "G4 docs": true,
-        "G5 license": true,
-        "G6 indexed": true,
-        "G7 tests": true,
-        "G8 app": true,
-        "G9 refresh": true,
-        "G10 clean": true
-      },
-      "reasons": {},
-      "score": 10
-    },
-    "nlp-supreme-court-opinion-analysis": {
-      "gates": {
-        "G1 data": true,
-        "G2 numbers": true,
-        "G3 figures": true,
-        "G4 docs": true,
-        "G5 license": true,
-        "G6 indexed": true,
-        "G7 tests": true,
-        "G8 app": true,
-        "G9 refresh": true,
-        "G10 clean": true
-      },
-      "reasons": {},
-      "score": 10
-    },
-    "pubmed-research-engine": {
-      "gates": {
-        "G1 data": true,
-        "G2 numbers": true,
-        "G3 figures": true,
-        "G4 docs": true,
-        "G5 license": true,
-        "G6 indexed": true,
-        "G7 tests": true,
-        "G8 app": true,
-        "G9 refresh": true,
-        "G10 clean": true
-      },
-      "reasons": {},
-      "score": 10
-    },
-    "rag-knowledge-base": {
       "gates": {
         "G1 data": true,
         "G2 numbers": true,
@@ -146,8 +18,8 @@
     }
   },
   "summary": {
-    "n_projects": 9,
-    "gates_passed": 90,
-    "gates_total": 90
+    "n_projects": 1,
+    "gates_passed": 10,
+    "gates_total": 10
   }
 }
