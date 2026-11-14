@@ -53,3 +53,22 @@ def test_figures_exist():
 
 def test_no_unverified_dir():
     assert not os.path.exists(os.path.join(ROOT, "data", "_unverified"))
+
+
+def test_metrics_top_level_provenance(df):
+    with open(os.path.join(ROOT, "reports", "metrics.json")) as f:
+        m = json.load(f)
+    assert m["n_records"] == len(df)
+    assert m["endpoint"].startswith("https://")
+    assert m["fetched_at_utc"]
+    assert "pending_ci_refresh" in m
+
+
+def test_compute_metrics_writes_top_level_fields():
+    import sys
+
+    sys.path.insert(0, os.path.join(ROOT, "src"))
+    from compute_metrics import compute
+
+    m = compute()
+    assert {"n_records", "endpoint", "fetched_at_utc", "pending_ci_refresh"} <= set(m)

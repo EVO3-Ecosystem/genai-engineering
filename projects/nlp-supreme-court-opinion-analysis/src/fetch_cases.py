@@ -1,14 +1,16 @@
+import argparse
 import csv
 import json
 import os
+import sys
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 
 import requests
 
 # Oyez API — Supreme Court case data with justice voting records
 # https://api.oyez.org/
-# Focus: 2022 term cases with complete decisions. Live API only; on error returns no records (no fallback data).
+# Focus: 2022 term cases with complete decisions. Live API only; the script exits 1 when the API returns nothing.
 
 BASE_URL = "https://api.oyez.org/cases"
 
@@ -144,7 +146,7 @@ def save_cases(cases, filepath=None):
                 justices.add(key.replace("vote_", "").replace("_", " "))
     
     meta = {
-        "fetch_date": datetime.now().isoformat(),  # noqa: DTZ005
+        "fetch_date": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "api": "Oyez API",
         "url": "https://api.oyez.org/",
         "term": cases[0].get("term", "") if cases else "",
@@ -161,7 +163,23 @@ def save_cases(cases, filepath=None):
     
     print("Saved metadata")
 
-if __name__ == "__main__":
-    cases = fetch_cases_with_decisions(term=2022, max_cases=100)
+def main(argv=None):
+    ap = argparse.ArgumentParser(description="Fetch SCOTUS cases and justice votes from Oyez")
+    ap.add_argument("--term", type=int, default=2022)
+    ap.add_argument("--max-cases", type=int, default=100)
+    ap.add_argument("--dry-run", action="store_true", help="fetch and report counts; write nothing")
+    args = ap.parse_args(argv)
+    cases = fetch_cases_with_decisions(term=args.term, max_cases=args.max_cases)
+    if not cases:
+        print("ERROR: Oyez API returned no cases with decisions; nothing written", file=sys.stderr)
+        return 1
+    if args.dry_run:
+        print(f"dry-run OK: {len(cases)} cases with decisions fetched; nothing written")
+        return 0
     save_cases(cases)
     print(f"\nFetch complete. Total cases with decisions: {len(cases)}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

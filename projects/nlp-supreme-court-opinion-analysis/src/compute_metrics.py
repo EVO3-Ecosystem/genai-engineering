@@ -29,6 +29,10 @@ def compute(root=ROOT):
     hi = max(pair.items(), key=lambda kv: kv[1])
     lo = min(pair.items(), key=lambda kv: kv[1])
     metrics = {
+        "n_records": len(df),
+        "source": meta["api"],
+        "endpoint": meta["url"],
+        "fetched_at_utc": meta["fetch_date"],
         "oyez": {
             "source": meta["api"],
             "endpoint": meta["url"],
@@ -54,6 +58,10 @@ def compute(root=ROOT):
             metrics["courtlistener"] = json.load(f)
     else:
         metrics["courtlistener"] = {"status": "pending first CI refresh; no data committed"}
+        metrics["pending_ci_refresh"] = (
+            "CourtListener opinions are fetched by the scheduled refresh workflow "
+            "(needs COURTLISTENER_API_TOKEN); none committed yet."
+        )
     return metrics
 
 

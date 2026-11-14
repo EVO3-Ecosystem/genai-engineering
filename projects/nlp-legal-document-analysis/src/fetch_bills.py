@@ -199,16 +199,26 @@ def main(argv=None):
     ap.add_argument("--congress", type=int, default=None)
     ap.add_argument("--from-pages", nargs="+", help="raw /v3/bill list JSON files (connector route)")
     ap.add_argument("--route", default=None)
+    ap.add_argument("--dry-run", action="store_true", help="fetch and report counts; write nothing")
     args = ap.parse_args(argv)
     if args.from_pages:
         if not args.congress:
             sys.exit("--congress is required with --from-pages")
         bills = load_pages(args.from_pages, args.congress, args.limit, args.min_records)
+        if args.dry_run:
+            print(f"dry-run OK: {len(bills)} unique bills parsed; nothing written")
+            return
         save_bills(bills, route=args.route or "USAFacts Congress.gov connector (listBills)",
                    query=f"listBills limit=250 sort=updateDate desc offsets 0..{250 * (len(args.from_pages) - 1)}, "
                          f"filtered to congress={args.congress}, newest {args.limit} by updateDate")
     else:
-        bills = fetch_bills(args.congress, args.limit, args.min_records)
+        try:
+            bills = fetch_bills(args.congress, args.limit, args.min_records)
+        except RuntimeError as exc:
+            sys.exit(f"ERROR: {exc}")
+        if args.dry_run:
+            print(f"dry-run OK: {len(bills)} unique bills fetched; nothing written")
+            return
         save_bills(bills, route="direct api.congress.gov")
 
 

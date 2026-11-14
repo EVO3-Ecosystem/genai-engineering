@@ -1,4 +1,8 @@
 {
+  "n_records": 59,
+  "source": "Oyez API",
+  "endpoint": "https://api.oyez.org/",
+  "fetched_at_utc": "2026-05-21T06:01:03.776784",
   "oyez": {
     "source": "Oyez API",
     "endpoint": "https://api.oyez.org/",
@@ -47,5 +51,6 @@
   },
   "courtlistener": {
     "status": "pending first CI refresh; no data committed"
-  }
+  },
+  "pending_ci_refresh": "CourtListener opinions are fetched by the scheduled refresh workflow (needs COURTLISTENER_API_TOKEN); none committed yet."
 }

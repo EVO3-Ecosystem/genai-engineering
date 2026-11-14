@@ -7,7 +7,7 @@ import pytest
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT / "src"))
 
-from fetch_pubmed import build_metrics, parse_articles
+from fetch_pubmed import build_metrics, month_windows, parse_articles, select_sample, window_quotas
 
 CSV = PROJECT_ROOT / "data" / "pubmed_abstracts.csv"
 
@@ -62,3 +62,40 @@ def test_parse_real_efetch_xml():
         assert r["author_count"] >= 0 and r["fetched_at"] == "T"
     assert len({r["pmid"] for r in recs}) == 3
     assert build_metrics(recs, "q")["n_records"] == 3
+
+
+def test_no_journal_exceeds_five_percent(df):
+    assert df["journal"].value_counts().max() <= max(1, int(0.05 * 500))
+
+
+def test_sample_spans_several_months(df):
+    assert df["pub_date"].str[:7].nunique() >= 5
+
+
+def test_window_quotas_equal_and_exact():
+    q = window_quotas(500, 6)
+    assert sum(q) == 500 and max(q) - min(q) <= 1
+
+
+def test_month_windows_are_contiguous():
+    from datetime import date, timedelta
+
+    wins = month_windows(6, today=date(2026, 11, 14))
+    assert len(wins) == 6 and wins[-1][1] == date(2026, 11, 14)
+    for (_, e1), (s2, _) in zip(wins, wins[1:]):
+        assert s2 - e1 == timedelta(days=1)
+
+
+def test_select_sample_caps_journals_and_fills_shortfall():
+    def rec(i, j):
+        return {"pmid": str(i), "journal": j}
+
+    w1 = [rec(i, "A") for i in range(10)] + [rec(100 + i, "B") for i in range(10)]
+    w2 = [rec(200 + i, "C") for i in range(3)]
+    out = select_sample([w1, w2], [6, 6], journal_cap=4)
+    from collections import Counter
+
+    c = Counter(r["journal"] for r in out)
+    assert max(c.values()) <= 4
+    assert len(out) == 11  # 4 A + 4 B (cap) + 3 C; no padding beyond available candidates
+    assert len({r["pmid"] for r in out}) == len(out)

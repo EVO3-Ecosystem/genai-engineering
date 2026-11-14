@@ -1,33 +1,17 @@
-# GenAI Engineering Portfolio — Notebooks
+# Notebooks
 
-This directory holds the top-level EDA notebook for the arXiv classifier research engine. It loads data from `projects/arxiv-classifier-research-engine/data/`, performs exploratory data analysis, and saves its figures next to the notebook.
+## `01_arxiv_classifier_research_engine.ipynb`
 
-## Notebooks
+Exploratory analysis of the arXiv papers fetched by `projects/arxiv-classifier-research-engine`.
 
-### `01_arxiv_classifier_research_engine.ipynb`
-**Domain**: Academic NLP
-**Data**: 450 arXiv papers (150 each from cs.LG, cs.AI, cs.CL), one pull on 2026-05-06/07
-**Source**: `export.arxiv.org/api/query`
-**Analysis**:
-- Data quality check (shape, dtypes, nulls, duplicates)
-- Descriptive statistics (abstract lengths)
-- Category distribution
-- Publication timeline
-- Abstract length distribution by category
+- **Data**: `projects/arxiv-classifier-research-engine/data/arxiv_papers.csv`
+  (columns `id, title, authors, abstract, published, updated, primary_category, categories, fetched_at`)
+- **Provenance**: arXiv API (`export.arxiv.org/api/query`); query and fetch time are in the
+  project's `reports/metrics.json` and `DATA_SOURCES.md`.
+- **No hardcoded numbers**: counts, categories and dates are computed when the notebook runs, and
+  figures render inline (no committed PNGs).
+- **Regenerate**: `python build_nb1.py` (repo root), then execute with
+  `jupyter nbconvert --execute --to notebook notebooks/01_arxiv_classifier_research_engine.ipynb`
+  (the `python3` kernel; needs `nbconvert` and `ipykernel`).
 
-`build_nb1.py` (repo root) regenerates this notebook.
-
-## Data Paths
-
-```python
-df = pd.read_csv('../projects/arxiv-classifier-research-engine/data/arxiv_papers.csv')
-```
-
-## Quarantined notebooks
-
-The former top-level PubMed and SCOTUS notebooks, their builders and figures read data that is not API-verified. They were moved, unchanged, to:
-
-- `projects/pubmed-research-engine/data/_unverified/pubmed_trials_biomarkers/top_level_notebooks/`
-- `projects/nlp-supreme-court-opinion-analysis/data/_unverified/scotus_landmark_cases/top_level_notebooks/`
-
-See the `README.md` in each `_unverified/` directory.
+Other notebooks live inside each project's own `notebooks/` directory.

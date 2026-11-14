@@ -1,36 +1,27 @@
+"""End-to-end CLI: query -> dense retrieve -> cross-encoder rerank -> cited extractive answer.
+
+    python src/rag_pipeline.py --query "retrieval augmented generation" --k 5
 """
-Source: arXiv API corpus + FAISS index + cross-encoder reranker
-End-to-end RAG pipeline: query → transform → retrieve → rerank → generate.
-CLI: python src/rag_pipeline.py --query "..." --k 5
-"""
+
+from __future__ import annotations
+
 import argparse
-import sys
-sys.path.insert(0, "src")
-from retriever import retrieve
-from reranker import rerank
+
 from generator import generate_answer
+from retriever import Retriever
 
 
-def run(query, k=5):
-    print(f"Query: {query}\n")
-    print("Retrieving...")
-    docs = retrieve(query, k=max(k * 4, 20))
-    print(f"  {len(docs)} candidates")
-    print("Reranking...")
-    ranked = rerank(query, docs, top_k=k)
-    print(f"  top-{k} selected")
-    print("=" * 60)
-    answer = generate_answer(query, ranked)
-    print(answer)
-    return answer
+def run(query: str, k: int = 5, retriever: Retriever | None = None) -> str:
+    retriever = retriever or Retriever()
+    return generate_answer(query, retriever.search(query, k=k, rerank=True))
 
 
-def main():
-    parser = argparse.ArgumentParser(description="RAG Pipeline CLI")
-    parser.add_argument("--query", required=True, help="User question")
-    parser.add_argument("--k", type=int, default=5, help="Number of documents")
-    args = parser.parse_args()
-    run(args.query, k=args.k)
+def main() -> None:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--query", required=True)
+    ap.add_argument("--k", type=int, default=5)
+    args = ap.parse_args()
+    print(run(args.query, args.k))
 
 
 if __name__ == "__main__":

@@ -4,7 +4,7 @@
 
 **Dataset:**
 - [NCBI E-utilities API](https://www.ncbi.nlm.nih.gov/books/NBK25500/) — PubMed search and retrieval
-- **Coverage:** the 500 most recent PubMed articles with abstracts matching "machine learning"
+- **Coverage:** 500 PubMed articles with abstracts matching "machine learning", sampled evenly over the last ~6 months (see *Sampling rule* below)
 - **Fields:** PMID, title, abstract, journal, year, month, pub_date, authors, MeSH terms, author count, DOI, fetched_at
 
 **Objective:** Build a research engine that demonstrates PubMed data extraction, medical text NLP, journal impact analysis, and MeSH term classification — serving as a template for biomedical literature mining pipelines.
@@ -23,26 +23,28 @@
 - **Academic institutions:** Research trend tracking and collaboration network mapping
 - **Healthcare AI:** Training data curation for medical NLP models
 
+**Sampling rule:** six consecutive 30-day publication-date windows ending on the fetch date, one `esearch` per window, equal quota per window (500 / 6, remainder to the earliest windows), newest first within the window (4x oversampled candidates), with at most 5% of records (25) from any single journal. Shortfalls from a window or the journal cap are filled from unused candidates of other windows under the same cap. Nothing is padded; the fetcher exits 1 if fewer than 80% of the records arrive.
+
 ---
 
 ## Key Figures
 
-All numbers below are computed from `data/pubmed_abstracts.csv` and `reports/metrics.json` (fetched 2026-11-14 UTC, 500 records, publication dates 2026-03-27 to 2026-11-10). Re-run `python src/fetch_pubmed.py && python src/generate_figures.py` to refresh them.
+All numbers below are computed from `data/pubmed_abstracts.csv` and `reports/metrics.json` (fetched 2026-11-14 UTC, 500 records, publication dates 2026-05-20 to 2026-11-13). Re-run `python src/fetch_pubmed.py && python src/generate_figures.py` to refresh them.
 
 ![Publication Timeline](figures/publication_timeline.png)
-*The 500 most recent matching articles cluster in recent months: 179 in 2026-09, 128 in 2026-10 and 121 in 2026-08. A few earlier-dated records are late indexing of older publications.*
+*Records per publication month: 10 (2026-05), 93, 80, 101, 76, 120 (2026-10) and 20 (2026-11, partial). Each of six 30-day search windows contributes about 83 records; calendar months differ slightly from the windows.*
 
 ![Journal Distribution](figures/journal_distribution.png)
-*64 unique journals. "Neural networks" contributes 175 articles (35%), followed by Spectrochimica Acta Part A (51) and Talanta (41). Because results are sorted by publication date, a journal that publishes many articles on the same day can dominate the most recent slice.*
+*149 unique journals. No journal exceeds the 5% cap (25 records): Spectrochimica Acta Part A, Neural Networks and Talanta each reach it.*
 
 ![Abstract Length](figures/abstract_length_distribution.png)
-*Median abstract length is 1,726 characters.*
+*Median abstract length is 1,816 characters.*
 
 ![Author Count](figures/author_count_distribution.png)
 *Median 6 authors per article.*
 
 ![MeSH Terms](figures/mesh_terms.png)
-*463 of 500 records carry MeSH headings. Top terms: Humans (351), Algorithms (164), Machine Learning (143), Neural Networks, Computer (102), Deep Learning (97).*
+*420 of 500 records carry MeSH headings. Top terms: Humans (313), Machine Learning (166), Female (100), Male (85), Deep Learning (70).*
 
 ![Title Keywords](figures/title_keywords.png)
 *Most frequent title keywords (after stop-word removal): multi (59), detection (46), framework (34), aware (34), prediction (33).*

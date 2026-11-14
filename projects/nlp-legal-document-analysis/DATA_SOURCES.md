@@ -39,4 +39,3 @@ direct route with a real key.
 - `CONGRESS_API_KEY=<key> python src/fetch_bills.py` re-fetches, then `python src/generate_figures.py`
 - The fetcher fails (non-zero exit) if the key is missing, the API errors, or fewer than 400 unique bills come back; it never pads or substitutes data
 - Request a key at https://api.congress.gov/sign-up/
-- `src/fetch_opinions.py` (CourtListener circuit opinions) is a real-API fetcher requiring `COURTLISTENER_API_TOKEN`; it has not been run for this project and no opinion data is committed

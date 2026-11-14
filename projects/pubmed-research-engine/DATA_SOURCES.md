@@ -9,9 +9,10 @@
 ## Data Provenance
 
 - 500 records fetched live from PubMed on 2026-11-14 (UTC); exact timestamp in `reports/metrics.json` and in the `fetched_at` column.
-- Query: `(machine learning) AND hasabstract AND ("1900/01/01"[dp] : "<fetch date>"[dp])`, `sort=pub_date` (most recent first), `usehistory=y`. The date bound excludes ahead-of-print records assigned to future issues.
+- Query: `(machine learning) AND hasabstract AND ("<start>"[dp] : "<end>"[dp])`, one `esearch` per window, `sort=pub_date`, `usehistory=y`.
+- Sampling rule: six consecutive 30-day windows ending on the fetch date, equal quota per window (500 / 6, remainder to earliest windows), newest first within a window from 4x oversampled candidates, at most 5% of records (25) per journal; unfilled quota is filled from unused candidates of other windows under the same cap.
 - Endpoints: `esearch.fcgi` (db=pubmed) then `efetch.fcgi` (rettype=xml) in batches of 200.
-- Publication dates in the data span 2026-03-27 to 2026-11-10 (`reports/metrics.json`).
+- Publication dates in the data span 2026-05-20 to 2026-11-13 (`reports/metrics.json`).
 - Throttled to under 3 requests/second; `NCBI_API_KEY` is used if set. Requests send `tool=genai-engineering-research`.
 - Parsed with Python ElementTree: PMID, ArticleTitle, AbstractText (sections joined), Journal/Title, ArticleDate or PubDate, AuthorList, MeshHeadingList, DOI. De-duplicated by PMID.
 - No record is synthesized or padded; the fetcher exits 1 if fewer than 80% of requested records arrive.
@@ -32,4 +33,5 @@
 
 ## Known Caveats
 
-- Sorting by publication date means a journal publishing many articles on one day can dominate the slice (one journal accounts for 175 of 500 records in this fetch).
+- Per-journal cap (5%) limits single-journal dominance; a few journals (Spectrochimica Acta Part A, Neural Networks, Talanta) sit exactly at the cap, so the sample is still weighted toward high-volume ML-adjacent journals.
+- Windows are 30-day blocks, so calendar months are not exactly equal in the sample; the earliest and latest months are partial.

@@ -118,8 +118,12 @@ def request_variables():
 def fetch_vintage(vintage):
     params = {"get": ",".join(request_variables()), "for": "county:*", "in": "state:*"}
     key = os.environ.get("CENSUS_API_KEY")
-    if key:
-        params["key"] = key
+    if not key:
+        raise RuntimeError(
+            "CENSUS_API_KEY is not set; api.census.gov redirects keyless requests to missing_key.html "
+            "(free key: https://api.census.gov/data/key_signup.html)"
+        )
+    params["key"] = key
     resp = requests.get(endpoint(vintage), params=params, timeout=120, allow_redirects=True,
                         headers={"User-Agent": USER_AGENT})
     resp.raise_for_status()
@@ -131,6 +135,8 @@ def fetch_acs_data():
     for vintage in VINTAGES:
         try:
             payload = fetch_vintage(vintage)
+        except RuntimeError:
+            raise
         except (requests.RequestException, ValueError) as exc:
             errors[vintage] = str(exc)
             print(f"Vintage {vintage} unavailable: {exc}", file=sys.stderr)
@@ -193,6 +199,7 @@ if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--connector-payload", help="raw JSON from USAFacts census_acs getAcs5 (use when no CENSUS_API_KEY)")
     ap.add_argument("--vintage", type=int, default=2024, help="vintage of the connector payload")
+    ap.add_argument("--dry-run", action="store_true", help="fetch and report counts; write nothing")
     args = ap.parse_args()
     if args.connector_payload:
         table, cite = load_connector_payload(args.connector_payload)
@@ -201,7 +208,16 @@ if __name__ == "__main__":
             raise SystemExit(f"Only {len(recs)} counties; expected >= {MIN_COUNTIES}")
         route = ("USAFacts Government Data Connector, source census_acs, tool getAcs5 "
                  f"(proxies {endpoint(args.vintage)}; accessed {cite.get('date_accessed')})")
+        if args.dry_run:
+            print(f"dry-run OK: {len(recs)} counties parsed from payload; nothing written")
+            sys.exit(0)
         save_data(recs, args.vintage, route)
     else:
-        recs, vint = fetch_acs_data()
+        try:
+            recs, vint = fetch_acs_data()
+        except RuntimeError as exc:
+            sys.exit(f"ERROR: {exc}")
+        if args.dry_run:
+            print(f"dry-run OK: {len(recs)} counties (vintage {vint}) fetched; nothing written")
+            sys.exit(0)
         save_data(recs, vint)

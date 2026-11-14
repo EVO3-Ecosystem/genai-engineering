@@ -1,4 +1,4 @@
-"""Fetch recent PubMed articles via NCBI E-utilities (esearch + efetch XML).
+"""Fetch a time-windowed, journal-capped PubMed sample via NCBI E-utilities (esearch + efetch XML).
 
 Every record comes from the live API. The script fails loudly (exit 1) instead of
 padding or fabricating data when too few records are returned.
@@ -18,7 +18,8 @@ import os
 import sys
 import time
 import xml.etree.ElementTree as ET
-from datetime import datetime, timezone
+from collections import Counter
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import requests
@@ -28,6 +29,9 @@ TOOL = "genai-engineering-research"
 DEFAULT_QUERY = "machine learning"
 ABSTRACT_FILTER = "hasabstract"
 BATCH_SIZE = 200
+N_WINDOWS = 6  # 30-day windows covering the last ~6 months
+OVERSAMPLE = 4  # candidates fetched per window = quota x OVERSAMPLE
+JOURNAL_CAP_FRACTION = 0.05  # at most 5% of the sample from any one journal
 MIN_RESULT_FRACTION = 0.8  # fail if fewer than 80% of the requested records arrive
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
@@ -147,39 +151,98 @@ def parse_articles(xml_bytes: bytes, fetched_at: str = "") -> list[dict]:
     return records
 
 
-def search_pubmed(query: str = DEFAULT_QUERY, max_results: int = 500) -> list[dict]:
-    """esearch (history server) then efetch XML in batches; returns deduped records."""
-    # Exclude articles whose issue date lies in the future (ahead-of-print records
-    # assigned to upcoming issues), so the date range reflects real publication dates.
-    today = datetime.now(timezone.utc).strftime("%Y/%m/%d")
-    full_query = f'({query}) AND {ABSTRACT_FILTER} AND ("1900/01/01"[dp] : "{today}"[dp])'
+def month_windows(n_months: int = N_WINDOWS, today: date | None = None) -> list[tuple[date, date]]:
+    """Consecutive 30-day windows ending today, oldest first: [(start, end), ...] inclusive."""
+    today = today or datetime.now(timezone.utc).date()
+    wins = []
+    for i in range(n_months - 1, -1, -1):
+        end = today - timedelta(days=30 * i)
+        start = end - timedelta(days=29)
+        wins.append((start, end))
+    return wins
+
+
+def window_quotas(total: int, n_windows: int) -> list[int]:
+    """Equal quota per window; the remainder goes one-by-one to the first windows."""
+    base, extra = divmod(total, n_windows)
+    return [base + (1 if i < extra else 0) for i in range(n_windows)]
+
+
+def select_sample(candidates: list[list[dict]], quotas: list[int], journal_cap: int) -> list[dict]:
+    """Pick records window by window up to each quota, never exceeding journal_cap per journal.
+
+    Candidates in each window are in esearch order (newest first). Windows that cannot meet
+    their quota (too few matches, or journal cap reached) hand the shortfall to a second pass
+    that draws unused candidates from any window, still under the journal cap.
+    """
+    chosen: list[dict] = []
+    per_journal: dict[str, int] = {}
+    seen: set[str] = set()
+    leftovers: list[dict] = []
+    for recs, quota in zip(candidates, quotas):
+        taken = 0
+        for rec in recs:
+            if rec["pmid"] in seen:
+                continue
+            if taken >= quota or per_journal.get(rec["journal"], 0) >= journal_cap:
+                leftovers.append(rec)
+                continue
+            chosen.append(rec)
+            seen.add(rec["pmid"])
+            per_journal[rec["journal"]] = per_journal.get(rec["journal"], 0) + 1
+            taken += 1
+    target = sum(quotas)
+    for rec in leftovers:
+        if len(chosen) >= target:
+            break
+        if rec["pmid"] in seen or per_journal.get(rec["journal"], 0) >= journal_cap:
+            continue
+        chosen.append(rec)
+        seen.add(rec["pmid"])
+        per_journal[rec["journal"]] = per_journal.get(rec["journal"], 0) + 1
+    return chosen
+
+
+def _fetch_window(query: str, start: date, end: date, n: int, fetched_at: str) -> list[dict]:
+    """esearch one [dp] date window (newest first), efetch up to n candidates as XML."""
+    term = (f'({query}) AND {ABSTRACT_FILTER} AND '
+            f'("{start:%Y/%m/%d}"[dp] : "{end:%Y/%m/%d}"[dp])')
     r = _get("esearch.fcgi", {
-        "db": "pubmed", "term": full_query, "retmax": 0, "retmode": "json",
+        "db": "pubmed", "term": term, "retmax": 0, "retmode": "json",
         "sort": "pub_date", "usehistory": "y",
     })
     res = r.json().get("esearchresult", {})
     if "ERROR" in res or "webenv" not in res:
         raise FetchError(f"esearch failed: {res.get('ERROR', res)}")
     total = int(res["count"])
-    print(f"esearch '{full_query}': {total} matches; fetching {min(max_results, total)}")
-
-    fetched_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
-    seen: dict[str, dict] = {}
-    start = 0
-    # Over-fetch a little so de-duplication / missing abstracts do not leave us short.
-    target = min(max_results + 50, total)
-    while start < target and len(seen) < max_results:
-        n = min(BATCH_SIZE, target - start)
+    want = min(n, total)
+    print(f"window {start} .. {end}: {total} matches; fetching {want} candidates")
+    out: dict[str, dict] = {}
+    pos = 0
+    while pos < want:
+        k = min(BATCH_SIZE, want - pos)
         resp = _get("efetch.fcgi", {
             "db": "pubmed", "query_key": res["querykey"], "WebEnv": res["webenv"],
-            "retstart": start, "retmax": n, "rettype": "xml", "retmode": "xml",
+            "retstart": pos, "retmax": k, "rettype": "xml", "retmode": "xml",
         })
         for rec in parse_articles(resp.content, fetched_at):
             if rec["abstract"] and rec["title"]:
-                seen.setdefault(rec["pmid"], rec)
-        start += n
-        print(f"  retstart={start}: {len(seen)} unique records with abstracts")
-    return list(seen.values())[:max_results]
+                out.setdefault(rec["pmid"], rec)
+        pos += k
+    return list(out.values())
+
+
+def search_pubmed(query: str = DEFAULT_QUERY, max_results: int = 500,
+                  n_windows: int = N_WINDOWS, journal_cap_frac: float = JOURNAL_CAP_FRACTION) -> list[dict]:
+    """Time-windowed, journal-capped sample; see README 'Sampling rule'."""
+    fetched_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    quotas = window_quotas(max_results, n_windows)
+    cap = max(1, int(max_results * journal_cap_frac))
+    candidates = [
+        _fetch_window(query, s, e, q * OVERSAMPLE, fetched_at)
+        for (s, e), q in zip(month_windows(n_windows), quotas)
+    ]
+    return select_sample(candidates, quotas, cap)
 
 
 def save_csv(records: list[dict], path: Path = CSV_PATH) -> None:
@@ -195,13 +258,16 @@ def build_metrics(records: list[dict], query: str) -> dict:
     return {
         "n_records": len(records),
         "endpoint": f"{BASE_URL}/esearch.fcgi + efetch.fcgi (db=pubmed, rettype=xml)",
-        "query": f'({query}) AND {ABSTRACT_FILTER} AND publication date <= fetch date',
+        "query": f'({query}) AND {ABSTRACT_FILTER}, {N_WINDOWS} x 30-day [dp] windows ending on the fetch date',
+        "sampling": (f"equal quota per window ({N_WINDOWS} windows), newest first within each; "
+                     f"max {int(JOURNAL_CAP_FRACTION * 100)}% of records per journal"),
+        "max_records_per_journal": int(max(Counter(r["journal"] for r in records).values())) if records else 0,
         "fetched_at_utc": records[0]["fetched_at"] if records else "",
         "date_min": dates[0] if dates else None,
         "date_max": dates[-1] if dates else None,
         "headline": (
-            f"{len(records)} most recent PubMed articles with abstracts for '{query}', "
-            f"published {dates[0]} to {dates[-1]}." if dates else f"{len(records)} records"
+            f"{len(records)} PubMed articles with abstracts for '{query}', sampled evenly across "
+            f"{N_WINDOWS} 30-day windows (published {dates[0]} to {dates[-1]}), journal-capped." if dates else f"{len(records)} records"
         ),
     }
 

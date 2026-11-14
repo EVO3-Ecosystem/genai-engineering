@@ -1,0 +1,159 @@
+{
+ "status": "ok",
+ "result": {
+  "handle": "get_bls_series",
+  "source": "U.S. Bureau of Labor Statistics Public Data API v2",
+  "provenance": "Read live from api.bls.gov at 2026-11-14T17:19:03.699Z.",
+  "resultGrain": "one time series per entry, observations newest first",
+  "countSemantics": "observations counts the periods returned for each series in the year range.",
+  "contentFormat": "native-mcp-content",
+  "nativeStructuredContent": {
+   "start_year": 2016,
+   "end_year": 2025,
+   "retrieved_at": "2026-11-14T17:19:03.699Z",
+   "series": [
+    {
+     "series_id": "LNS14000000",
+     "title": "Unemployment rate, 16 years and over",
+     "survey": "Current Population Survey (CPS)",
+     "units": "percent of the civilian labor force",
+     "seasonal_adjustment": "seasonally adjusted",
+     "facts_source": "popular-series list",
+     "series_page": "https://data.bls.gov/timeseries/LNS14000000",
+     "observations_count": 8,
+     "observations": [
+      {
+       "year": 2025,
+       "period": "M11",
+       "period_name": "November",
+       "value": 4.5,
+       "footnotes": []
+      },
+      {
+       "year": 2025,
+       "period": "M10",
+       "period_name": "October",
+       "value": null,
+       "footnotes": [
+        "Data unavailable due to the 2025 lapse in appropriations."
+       ]
+      },
+      {
+       "year": 2025,
+       "period": "M09",
+       "period_name": "September",
+       "value": 4.4,
+       "footnotes": []
+      },
+      {
+       "year": 2020,
+       "period": "M05",
+       "period_name": "May",
+       "value": 13.2,
+       "footnotes": []
+      },
+      {
+       "year": 2020,
+       "period": "M04",
+       "period_name": "April",
+       "value": 14.8,
+       "footnotes": []
+      },
+      {
+       "year": 2020,
+       "period": "M03",
+       "period_name": "March",
+       "value": 4.4,
+       "footnotes": []
+      },
+      {
+       "year": 2020,
+       "period": "M02",
+       "period_name": "February",
+       "value": 3.5,
+       "footnotes": []
+      },
+      {
+       "year": 2020,
+       "period": "M01",
+       "period_name": "January",
+       "value": 3.6,
+       "footnotes": []
+      }
+     ]
+    },
+    {
+     "series_id": "CES0000000001",
+     "title": "All employees, total nonfarm",
+     "survey": "Current Employment Statistics (CES)",
+     "units": "thousands of jobs",
+     "seasonal_adjustment": "seasonally adjusted",
+     "facts_source": "popular-series list",
+     "series_page": "https://data.bls.gov/timeseries/CES0000000001",
+     "observations_count": 8,
+     "observations": [
+      {
+       "year": 2025,
+       "period": "M11",
+       "period_name": "November",
+       "value": 158449,
+       "footnotes": []
+      },
+      {
+       "year": 2025,
+       "period": "M10",
+       "period_name": "October",
+       "value": 158408,
+       "footnotes": []
+      },
+      {
+       "year": 2025,
+       "period": "M09",
+       "period_name": "September",
+       "value": 158548,
+       "footnotes": []
+      },
+      {
+       "year": 2020,
+       "period": "M05",
+       "period_name": "May",
+       "value": 133040,
+       "footnotes": []
+      },
+      {
+       "year": 2020,
+       "period": "M04",
+       "period_name": "April",
+       "value": 130426,
+       "footnotes": []
+      },
+      {
+       "year": 2020,
+       "period": "M03",
+       "period_name": "March",
+       "value": 150895,
+       "footnotes": []
+      },
+      {
+       "year": 2020,
+       "period": "M02",
+       "period_name": "February",
+       "value": 152293,
+       "footnotes": []
+      },
+      {
+       "year": 2020,
+       "period": "M01",
+       "period_name": "January",
+       "value": 152031,
+       "footnotes": []
+      }
+     ]
+    }
+   ],
+   "publisher_messages": [],
+   "qualifications": "Each value is for the period shown (M01\u2013M12 months, Q01\u2013Q04 quarters, M13 or A01 annual averages, S01\u2013S02 half-years) in the units and seasonal adjustment of its series; seasonally adjusted and unadjusted series are not interchangeable. Recent values are often preliminary (footnote P) and revised in later releases; CPI and other index values are relative to their base period."
+  }
+ },
+ "error": null
+}

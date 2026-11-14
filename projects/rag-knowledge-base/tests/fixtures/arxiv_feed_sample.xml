@@ -1,0 +1,76 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<feed xmlns:opensearch="http://a9.com/-/spec/opensearch/1.1/" xmlns:arxiv="http://arxiv.org/schemas/atom" xmlns="http://www.w3.org/2005/Atom">
+  <id>https://arxiv.org/api/CHGHhXeJEpGLQboOZggGNncKe8M</id>
+  <title>arXiv Query: search_query=cat:cs.IR&amp;id_list=&amp;start=0&amp;max_results=3</title>
+  <updated>2026-11-14T17:19:36Z</updated>
+  <link href="https://arxiv.org/api/query?search_query=cat:cs.IR&amp;start=0&amp;max_results=3&amp;id_list=" type="application/atom+xml"/>
+  <opensearch:itemsPerPage>3</opensearch:itemsPerPage>
+  <opensearch:totalResults>28167</opensearch:totalResults>
+  <opensearch:startIndex>0</opensearch:startIndex>
+  <entry>
+    <id>http://arxiv.org/abs/2611.17226v1</id>
+    <title>Sheaf-Inspired Structured Scoring Extensions of LightGCN for Collaborative Filtering</title>
+    <updated>2026-11-12T18:20:22Z</updated>
+    <link href="https://arxiv.org/abs/2611.17226v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2611.17226v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Graph-based collaborative filtering learns user and item representations by propagating embeddings over a user--item interaction graph. We investigate a modular, sheaf-inspired scoring extension placed on top of a three-layer LightGCN backbone. The motivation comes from cellular sheaves, where local vector spaces are related by linear restriction maps; here, this idea motivates structured, pair-dependent transformations of user and item embeddings rather than a change to graph propagation. We compare the identity inner-product scorer, diagonal, rank-one low-rank, and full matrix residual scorers, and a parameter-matched residual MLP baseline (\texttt{mlp\_full}) on Amazon-Book, Gowalla, MovieLens-1M, and Yelp2018. We report ranking quality and catalog coverage at cutoffs 10 and 20. The selected structured variants show modest, dataset-dependent changes in ranking quality and sometimes substantial changes in coverage. Our method is inspired by sheaf geometry but does not construct a cellular sheaf or implement sheaf-Laplacian diffusion; the experiments therefore do not establish a causal benefit from sheaf geometry itself.</summary>
+    <category term="cs.IR" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CE" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.CG" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.LG" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-11-12T18:20:22Z</published>
+    <arxiv:primary_category term="cs.IR"/>
+    <author>
+      <name>Ksenia Belkovskaya</name>
+    </author>
+    <author>
+      <name>Timur Lidzhiev</name>
+    </author>
+    <author>
+      <name>Maria Stebliy</name>
+    </author>
+    <author>
+      <name>Alexander Tarakanov</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2611.17070v1</id>
+    <title>Evaluation of Music Version Retrieval Methods for Setlist Identification in Live Concerts</title>
+    <updated>2026-11-12T16:42:35Z</updated>
+    <link href="https://arxiv.org/abs/2611.17070v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2611.17070v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>Automatic setlist identification aims to identify the songs performed in live concert recordings by matching noisy and variable-quality audio against a database of reference tracks. This task presents challenges beyond conventional music version identification, including substantial arrangement differences, background noise, and the need to process continuous recordings efficiently at large scale. In this work, we evaluate modern music version retrieval methods for setlist identification using the ASID benchmark, comparing the established Re-MOVE system with CLEWS and NAVE, an internal neural audio version embedding model. Our results show that NAVE and CLEWS substantially outperform Re-MOVE. Notably, NAVE uses 256-dimensional embeddings, compared with 1024 dimensions for CLEWS, providing a four-fold reduction in embedding storage while achieving better retrieval performance. We further evaluate music/non-music gating and find modest improvements in detection and temporal coverage, while qualitative analysis suggests that such preprocessing can improve recognition boundaries beyond what the standard ASID metrics capture. Overall, the results demonstrate that segment-level audio embeddings provide a strong basis for scalable setlist identification and that compact representations can achieve strong accuracy under realistic live-concert conditions at much lower storage and serving cost.</summary>
+    <category term="cs.IR" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.SD" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-11-12T16:42:35Z</published>
+    <arxiv:primary_category term="cs.IR"/>
+    <author>
+      <name>Andres Ferraro</name>
+    </author>
+    <author>
+      <name>Albin Correya</name>
+    </author>
+  </entry>
+  <entry>
+    <id>http://arxiv.org/abs/2611.17030v1</id>
+    <title>Similar but Not Redundant: Embedding-Gated Refinement for High-Granularity Topic Models</title>
+    <updated>2026-11-12T16:17:08Z</updated>
+    <link href="https://arxiv.org/abs/2611.17030v1" rel="alternate" type="text/html"/>
+    <link href="https://arxiv.org/pdf/2611.17030v1" rel="related" type="application/pdf" title="pdf"/>
+    <summary>High-granularity topic modelling extracts hundreds of niche topics from a corpus, yet this regime is rarely studied and is more commonly framed as a failure mode: "over-clustering," in which coherent themes fragment into redundant subtopics. We argue that this framing conflates genuine redundancy with topics that are semantically similar but meaningfully distinct, and that the central challenge in high-granularity modelling is separating the two. Recent post-hoc refinement methods address topic redundancy through either embedding-based similarity thresholding or LLM-guided merging. We show that neither suffices in high-granularity settings and propose embedding-gated iterative merge (EGIM), a hybrid approach that iteratively generates context-rich topic representations, uses embedding similarity to propose candidate merges across the topic space, then applies LLM judgement to accept only genuinely redundant pairs while preserving niche distinctions. Across two patent corpora and one legal corpus, LLM judgement rejects 83% of embedding-identified candidates as non-redundant. EGIM improves discriminability on merged topics by 25-55% over a prior iterative LLM baseline while better preserving the original topic distribution.</summary>
+    <category term="cs.CL" scheme="http://arxiv.org/schemas/atom"/>
+    <category term="cs.IR" scheme="http://arxiv.org/schemas/atom"/>
+    <published>2026-11-12T16:17:08Z</published>
+    <arxiv:comment>24 pages, 6 figures, 13 tables</arxiv:comment>
+    <arxiv:primary_category term="cs.CL"/>
+    <author>
+      <name>Daniel Denley</name>
+    </author>
+    <author>
+      <name>Robert L. Nicol</name>
+    </author>
+    <author>
+      <name>Mike J. Chantler</name>
+    </author>
+  </entry>
+</feed>

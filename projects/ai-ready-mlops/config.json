@@ -1,0 +1,25 @@
+{
+  "series": {
+    "LNS14000000": "unemployment_rate",
+    "LNS11300000": "labor_force_participation",
+    "LNS12000000": "civilian_employment",
+    "CES0000000001": "nonfarm_payrolls",
+    "CES0500000003": "avg_hourly_earnings",
+    "CUUR0000SA0": "cpi_u"
+  },
+  "start_year": 2016,
+  "end_year": 2025,
+  "windows": {
+    "train": ["2016-02", "2019-12"],
+    "train_ref_a": ["2016-02", "2017-06"],
+    "train_ref_b": ["2018-01", "2019-12"],
+    "covid_shock": ["2020-03", "2021-12"],
+    "recovery": ["2022-01", "2025-12"],
+    "retrain": ["2016-02", "2021-12"],
+    "ab_holdout": ["2022-01", "2025-11"]
+  },
+  "drift": {"psi_warning": 0.1, "psi_critical": 0.25, "ks_alpha": 0.05, "psi_bins": 5},
+  "monitor": {"rolling_window_months": 6, "mae_alert_multiple": 2.0},
+  "ab_test": {"min_relative_improvement": 0.05, "alpha": 0.05},
+  "seed": 42
+}

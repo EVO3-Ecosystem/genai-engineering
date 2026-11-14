@@ -4,10 +4,14 @@ Every record comes from export.arxiv.org. There is no fallback data: if the API
 cannot deliver at least ``--min-results`` unique papers the script exits 1 and
 does not touch the existing CSV.
 
+Sampling rule: one query per UTC day over the last ``--days`` (default 28) days, using
+``submittedDate:[YYYYMMDD0000 TO YYYYMMDD2359]`` in ``search_query``, with an equal quota
+of papers per day (newest submissions first within the day). Default 28 days x 20 = 560.
+
 Usage:
-    python src/fetch_arxiv.py                 # ~480 newest papers -> data/arxiv_papers.csv
-    python src/fetch_arxiv.py --dry-run       # fetch one small page, print, write nothing
-    python src/fetch_arxiv.py --max-results 200 --min-results 150
+    python src/fetch_arxiv.py                 # 28 days x 20/day -> data/arxiv_papers.csv
+    python src/fetch_arxiv.py --dry-run       # fetch one day, 10 papers, print, write nothing
+    python src/fetch_arxiv.py --days 14 --per-day 30 --min-results 300
 """
 
 from __future__ import annotations
@@ -16,7 +20,7 @@ import argparse
 import sys
 import time
 import xml.etree.ElementTree as ET
-from datetime import datetime, timezone
+from datetime import date, datetime, timedelta, timezone
 from pathlib import Path
 
 import pandas as pd
@@ -25,6 +29,8 @@ import requests
 ENDPOINT = "https://export.arxiv.org/api/query"
 CATEGORIES = ["cs.LG", "cs.AI", "cs.CL"]
 QUERY = " OR ".join(f"cat:{c}" for c in CATEGORIES)
+DEFAULT_DAYS = 28
+DEFAULT_PER_DAY = 20
 USER_AGENT = "genai-engineering-portfolio/1.0 (research; arXiv API client; python-requests)"
 PAGE_SIZE = 100
 REQUEST_DELAY_S = 3.0  # arXiv API guidance: one request per ~3 seconds
@@ -71,8 +77,19 @@ def parse_feed(xml_bytes: bytes, fetched_at: str) -> list[dict]:
     return records
 
 
-def fetch_page(session: requests.Session, start: int, n: int, retries: int = 6) -> bytes:
-    params = {"search_query": QUERY, "start": start, "max_results": n,
+def day_query(day: date) -> str:
+    """search_query restricting the categories to papers first submitted on `day` (UTC)."""
+    return f"({QUERY}) AND submittedDate:[{day:%Y%m%d}0000 TO {day:%Y%m%d}2359]"
+
+
+def recent_days(n_days: int, today: date | None = None) -> list[date]:
+    """The last n_days UTC dates ending today, oldest first."""
+    today = today or datetime.now(timezone.utc).date()
+    return [today - timedelta(days=i) for i in range(n_days - 1, -1, -1)]
+
+
+def fetch_page(session: requests.Session, search_query: str, start: int, n: int, retries: int = 6) -> bytes:
+    params = {"search_query": search_query, "start": start, "max_results": n,
               "sortBy": "submittedDate", "sortOrder": "descending"}
     delay = 10.0
     last = "no attempt"
@@ -90,35 +107,30 @@ def fetch_page(session: requests.Session, start: int, n: int, retries: int = 6) 
         print(f"  attempt {attempt}/{retries} failed ({last}); sleeping {wait:.0f}s", file=sys.stderr)
         time.sleep(wait)
         delay = min(delay * 2, 120)
-    raise RuntimeError(f"arXiv request failed after {retries} attempts (start={start}): {last}")
+    raise RuntimeError(f"arXiv request failed after {retries} attempts ({search_query}): {last}")
 
 
-def fetch_all(max_results: int) -> list[dict]:
+def fetch_all(days: list[date], per_day: int) -> list[dict]:
+    """One request per day (equal quota), 3 s apart; duplicates across days are dropped."""
     fetched_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     session = requests.Session()
     session.headers["User-Agent"] = USER_AGENT
     seen: dict[str, dict] = {}
-    start = 0
-    while len(seen) < max_results:
-        n = min(PAGE_SIZE, max_results - len(seen)) if start == 0 else PAGE_SIZE
-        if start:
+    for i, day in enumerate(days):
+        if i:
             time.sleep(REQUEST_DELAY_S)
-        page = parse_feed(fetch_page(session, start, n), fetched_at)
-        print(f"  start={start}: {len(page)} entries", file=sys.stderr)
-        if not page:
-            break
+        page = parse_feed(fetch_page(session, day_query(day), 0, per_day), fetched_at)
+        print(f"  {day}: {len(page)} entries", file=sys.stderr)
         for rec in page:
             seen.setdefault(rec["id"], rec)
-        start += len(page)
-        if len(page) < n:
-            break
-    return list(seen.values())[:max_results]
+    return list(seen.values())
 
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--max-results", type=int, default=480)
-    ap.add_argument("--min-results", type=int, default=400,
+    ap.add_argument("--days", type=int, default=DEFAULT_DAYS, help="number of UTC days to window over")
+    ap.add_argument("--per-day", type=int, default=DEFAULT_PER_DAY, help="equal quota of papers per day")
+    ap.add_argument("--min-results", type=int, default=450,
                     help="exit 1 if fewer unique papers than this are fetched")
     ap.add_argument("--out", type=Path, default=DEFAULT_OUT)
     ap.add_argument("--dry-run", action="store_true",
@@ -126,11 +138,11 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     if args.dry_run:
-        args.max_results = min(args.max_results, 10)
+        args.days, args.per_day = 1, 10
         args.min_results = 1
-    print(f"Querying {ENDPOINT} :: {QUERY} (newest first)", file=sys.stderr)
+    print(f"Querying {ENDPOINT} :: {QUERY} over {args.days} daily windows x {args.per_day}", file=sys.stderr)
     try:
-        records = fetch_all(args.max_results)
+        records = fetch_all(recent_days(args.days), args.per_day)
     except (RuntimeError, requests.RequestException, ET.ParseError) as exc:  # fail loudly, never pad
         print(f"FETCH FAILED: {exc}", file=sys.stderr)
         return 1

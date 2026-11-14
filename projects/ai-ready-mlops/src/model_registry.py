@@ -13,7 +13,7 @@ Usage:
     from src.model_registry import ModelRegistry
     reg = ModelRegistry("data/registry.db")
     run_id = reg.start_run("census-demographics", {"n_estimators": 100})
-    reg.log_metric(run_id, "accuracy", 0.87)
+    reg.log_metric(run_id, "mae", mae_value)  # a value you measured
     reg.save_model(run_id, model_obj, "census_classifier.pkl")
     reg.set_tag(run_id, "stage", "production")
 """
@@ -23,7 +23,7 @@ import json
 import pickle
 import hashlib
 from pathlib import Path
-from datetime import datetime
+from datetime import datetime, timezone
 from typing import Any, Dict, List, Optional
 
 
@@ -95,7 +95,7 @@ class ModelRegistry:
             row = cur.fetchone()
             if row:
                 return row[0]
-            now = datetime.utcnow().isoformat()
+            now = datetime.now(timezone.utc).isoformat()
             cur = conn.execute(
                 "INSERT INTO experiments (name, created_at) VALUES (?, ?)",
                 (name, now)
@@ -121,7 +121,7 @@ class ModelRegistry:
         """Start a new run. Returns run_id. Auto-increments version."""
         exp_id = self.get_or_create_experiment(experiment_name)
         version = self._next_version(experiment_name, model_name)
-        now = datetime.utcnow().isoformat()
+        now = datetime.now(timezone.utc).isoformat()
         params_json = json.dumps(params or {})
         with sqlite3.connect(self.db_path) as conn:
             cur = conn.execute(
@@ -149,7 +149,7 @@ class ModelRegistry:
         return ".".join(str(p) for p in parts)
 
     def log_metric(self, run_id: int, metric_name: str, value: float) -> None:
-        now = datetime.utcnow().isoformat()
+        now = datetime.now(timezone.utc).isoformat()
         with sqlite3.connect(self.db_path) as conn:
             conn.execute(
                 "INSERT INTO metrics (run_id, metric_name, value, timestamp) VALUES (?, ?, ?, ?)",
@@ -296,7 +296,7 @@ class ModelRegistry:
         reason: str = "",
     ) -> None:
         """Promote a run to production. Demotes previous production run."""
-        now = datetime.utcnow().isoformat()
+        now = datetime.now(timezone.utc).isoformat()
         # Get current production run
         prev = self.get_production_run(experiment_name)
         prev_id = prev["id"] if prev else None
@@ -332,26 +332,3 @@ class ModelRegistry:
                 (experiment_name,),
             )
             return [dict(r) for r in rows.fetchall()]
-
-
-# ── CLI Demo ───────────────────────────────────────────────────────────
-
-if __name__ == "__main__":
-    print("🗄️  Model Registry Demo")
-    reg = ModelRegistry("data/registry.db")
-
-    # Demo: census experiment
-    exp = "census-demographics"
-    rid = reg.start_run(exp, "census_classifier", {"n_estimators": 100, "max_depth": 10})
-    print(f"Started run {rid} for {exp}")
-    reg.log_metrics(rid, {"accuracy": 0.87, "f1": 0.84, "latency_ms": 45.2})
-    reg.set_tag(rid, "stage", "production")
-    print(f"Run details: {reg.get_run(rid)}")
-
-    # Best run query
-    best = reg.get_best_run(exp, metric="accuracy")
-    print(f"Best run: {best['version']} with accuracy={best['metrics'].get('accuracy')}")
-
-    # List experiments
-    print(f"Experiments: {[e['name'] for e in reg.list_experiments()]}")
-    print("Registry demo complete.")
