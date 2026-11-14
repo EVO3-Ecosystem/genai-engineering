@@ -20,8 +20,8 @@
 
 | File | Description |
 |------|-------------|
-| clinical_trials.csv | 500 recruiting cancer trial records (+ `countries`, `enrollment_type`, `fetched_at`) |
-| trial_metadata.json | Fetch date, API and record count (consistent with `reports/metrics.json`) |
+| data/clinical_trials.csv | 500 recruiting cancer trial records (+ `countries`, `enrollment_type`, `fetched_at`) |
+| data/trial_metadata.json | Fetch date, API and record count (consistent with `reports/metrics.json`) |
 | reports/metrics.json | Record count, endpoint, query, fetch time, date range, headline |
 
 ## Refresh Strategy

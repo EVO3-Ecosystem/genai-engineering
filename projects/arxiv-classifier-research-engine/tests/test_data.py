@@ -86,3 +86,25 @@ def test_parse_feed_fixture(project_root):
         assert r["categories"].split(";")[0]
         assert r["published"].endswith("Z")
         assert "\n" not in r["title"]
+
+
+def test_sample_spans_about_four_weeks_with_equal_daily_quota(df):
+    days = pd.to_datetime(df["published"], utc=True).dt.strftime("%Y-%m-%d")
+    counts = days.value_counts()
+    assert counts.index.nunique() >= 20
+    assert counts.max() <= 20
+    span = (pd.to_datetime(days.max()) - pd.to_datetime(days.min())).days
+    assert span >= 20
+
+
+def test_day_query_uses_submitted_date_window(project_root):
+    import sys
+    from datetime import date
+
+    sys.path.insert(0, str(project_root / "src"))
+    from fetch_arxiv import day_query, recent_days
+
+    q = day_query(date(2026, 11, 12))
+    assert "submittedDate:[202611120000 TO 202611122359]" in q and "cat:cs.LG" in q
+    days = recent_days(28, date(2026, 11, 12))
+    assert len(days) == 28 and days[-1] == date(2026, 11, 12) and days[0] == date(2026, 10, 16)

@@ -7,7 +7,13 @@ import pytest
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(PROJECT_ROOT / "src"))
 
-from fetch_pubmed import build_metrics, month_windows, parse_articles, select_sample, window_quotas
+from fetch_pubmed import (
+    build_metrics,
+    month_windows,
+    parse_articles,
+    select_sample,
+    window_quotas,
+)
 
 CSV = PROJECT_ROOT / "data" / "pubmed_abstracts.csv"
 

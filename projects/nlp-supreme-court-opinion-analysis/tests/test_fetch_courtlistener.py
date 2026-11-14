@@ -16,9 +16,8 @@ import pytest
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "src"))
-from courtlistener.exceptions import CourtListenerAPIError
-
 import fetch_courtlistener as fc
+from courtlistener.exceptions import CourtListenerAPIError
 
 with open(os.path.join(ROOT, "tests", "fixtures", "cl_sample.json")) as _f:
     FIX = json.load(_f)
