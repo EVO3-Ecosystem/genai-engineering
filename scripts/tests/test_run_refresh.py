@@ -51,3 +51,25 @@ def test_all_ok_exits_zero_and_forwards_flags(tmp_path):
 def test_no_fetchers_is_a_failure(tmp_path):
     (tmp_path / "projects").mkdir()
     assert run(tmp_path).returncode == 1
+
+
+def test_post_steps_found_in_src_and_run_in_order(tmp_path):
+    write(tmp_path, "projects/a/src/fetch_x.py", "print('ok')\n")
+    write(
+        tmp_path, "projects/a/src/compute_metrics.py", "open('order','a').write('m')\n"
+    )
+    write(
+        tmp_path, "projects/a/src/generate_figures.py", "open('order','a').write('f')\n"
+    )
+    r = run(tmp_path)
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert (tmp_path / "projects/a/order").read_text() == "mf"  # metrics, then figures
+
+
+def test_failed_post_step_skips_later_ones_and_fails_run(tmp_path):
+    write(tmp_path, "projects/a/src/fetch_x.py", "print('ok')\n")
+    write(tmp_path, "projects/a/src/compute_metrics.py", "raise SystemExit(4)\n")
+    write(tmp_path, "projects/a/src/generate_figures.py", "open('fig_ran', 'w')\n")
+    r = run(tmp_path)
+    assert r.returncode == 1
+    assert not (tmp_path / "projects/a/fig_ran").exists()

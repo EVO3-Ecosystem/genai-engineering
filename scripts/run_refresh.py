@@ -86,23 +86,35 @@ def refresh(root: Path, args: argparse.Namespace) -> dict:
             print("::endgroup::", flush=True)
             proj_ok &= res["exit_code"] == 0
             steps.append({"project": proj, "kind": "fetch", "script": str(rel), **res})
-        figs = pdir / "generate_figures.py"
-        if figs.exists() and not args.no_figures and not args.dry_run:
-            if proj_ok:
-                res = run_step(
-                    [sys.executable, "generate_figures.py"], pdir, args.timeout
-                )
-                print(res["log_tail"], flush=True)
-            else:
-                res = {
-                    "exit_code": None,
-                    "status": "skipped",
-                    "seconds": 0,
-                    "log_tail": "fetch failed; figures not regenerated from stale data",
-                }
-            steps.append(
-                {"project": proj, "kind": "figures", "script": figs.name, **res}
+        # Post-fetch steps, run in this order when present: metrics first, then
+        # figures. Projects keep these either at the project root or in src/.
+        post_scripts = [
+            p
+            for p in (
+                pdir / "src" / "compute_metrics.py",
+                pdir / "src" / "analyze.py",
+                pdir / "generate_figures.py",
+                pdir / "src" / "generate_figures.py",
             )
+            if p.exists()
+        ]
+        if post_scripts and not args.no_figures and not args.dry_run:
+            for figs in post_scripts:
+                rel = figs.relative_to(pdir)
+                if proj_ok:
+                    res = run_step([sys.executable, str(rel)], pdir, args.timeout)
+                    print(res["log_tail"], flush=True)
+                    proj_ok &= res["exit_code"] == 0
+                else:
+                    res = {
+                        "exit_code": None,
+                        "status": "skipped",
+                        "seconds": 0,
+                        "log_tail": "earlier step failed; not rebuilt from stale data",
+                    }
+                steps.append(
+                    {"project": proj, "kind": "figures", "script": str(rel), **res}
+                )
     failed = [s for s in steps if s["status"] == "failed"]
     fetch_n = sum(1 for s in steps if s["kind"] == "fetch")
     return {

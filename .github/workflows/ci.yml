@@ -34,3 +34,7 @@ jobs:
         run: pytest
       - name: Test repo tooling (rate.py, run_refresh.py)
         run: pytest -q scripts
+      - name: README numbers are generated from metrics (not typed)
+        run: python scripts/render_readme.py --check
+      - name: Relative links and images resolve
+        run: python scripts/check_links.py
