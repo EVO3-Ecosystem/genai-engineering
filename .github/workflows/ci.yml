@@ -1,0 +1,30 @@
+name: CI
+on:
+  pull_request:
+  push:
+    branches: [main, master]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: pip
+      - name: Install dependencies
+        run: |
+          # CPU-only torch: the default build pulls ~3 GB of CUDA wheels and fills the runner disk
+          pip install torch --index-url https://download.pytorch.org/whl/cpu
+          pip install -r requirements.txt
+          pip install pytest ruff
+      - name: Lint (new code only; legacy code is not linted)
+        run: |
+          targets=""
+          for d in scripts tests; do [ -d "$d" ] && targets="$targets $d"; done
+          if [ -n "$targets" ]; then ruff check $targets; else echo "no lint targets"; fi
+      - name: Test
+        run: pytest

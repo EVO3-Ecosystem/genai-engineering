@@ -1,0 +1,12 @@
+name: Data quality issue
+description: Wrong, stale or missing data
+labels: [data]
+body:
+  - type: input
+    id: dataset
+    attributes: { label: Dataset and file }
+    validations: { required: true }
+  - type: textarea
+    id: detail
+    attributes: { label: Discrepancy and evidence }
+    validations: { required: true }

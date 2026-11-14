@@ -1,0 +1,8 @@
+name: Bug report
+description: Something is broken
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes: { label: What happened, description: Steps, expected, actual }
+    validations: { required: true }
