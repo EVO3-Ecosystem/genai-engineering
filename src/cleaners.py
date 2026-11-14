@@ -2,10 +2,10 @@
 Data cleaning and transformation utilities.
 Extracted from notebooks into reusable production modules.
 """
-import re
 import html
-from typing import List, Dict, Any, Optional
 import logging
+import re
+from typing import Any
 
 logger = logging.getLogger("genai_cleaners")
 
@@ -48,7 +48,7 @@ def clean_abstract(abstract: str) -> str:
     return abstract.strip()
 
 
-def normalize_column_names(df_columns: List[str]) -> List[str]:
+def normalize_column_names(df_columns: list[str]) -> list[str]:
     """
     Convert DataFrame column names to snake_case.
     """
@@ -72,7 +72,7 @@ def validate_doi(doi: str) -> bool:
     return bool(re.match(r"^10\.\d{4,}/.+", doi))
 
 
-def deduplicate_records(records: List[Dict], key_field: str = "id") -> List[Dict]:
+def deduplicate_records(records: list[dict], key_field: str = "id") -> list[dict]:
     """Remove duplicate records by key field, keeping first occurrence."""
     seen = set()
     unique = []
@@ -84,7 +84,7 @@ def deduplicate_records(records: List[Dict], key_field: str = "id") -> List[Dict
     return unique
 
 
-def extract_year_from_date(date_str: str) -> Optional[int]:
+def extract_year_from_date(date_str: str) -> int | None:
     """Extract 4-digit year from ISO date string."""
     if not date_str:
         return None

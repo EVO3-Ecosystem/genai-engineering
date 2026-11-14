@@ -24,7 +24,9 @@ jobs:
       - name: Lint (new code only; legacy code is not linted)
         run: |
           targets=""
-          for d in scripts tests; do [ -d "$d" ] && targets="$targets $d"; done
+          for d in scripts tests src; do [ -d "$d" ] && targets="$targets $d"; done
           if [ -n "$targets" ]; then ruff check $targets; else echo "no lint targets"; fi
       - name: Test
         run: pytest
+      - name: Test repo tooling (rate.py, run_refresh.py)
+        run: pytest -q scripts
