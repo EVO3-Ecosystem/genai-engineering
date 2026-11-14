@@ -10,7 +10,7 @@ seaborn>=0.12.0
 requests>=2.31.0
 # Dashboards
 streamlit>=1.28.0
-plotly>=5.15.0
+plotly>=7.1.0
 # RAG
 sentence-transformers>=2.2.0
 faiss-cpu>=1.7.0
