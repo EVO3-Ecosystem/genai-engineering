@@ -16,6 +16,6 @@ sentence-transformers>=2.2.0
 faiss-cpu>=1.7.0
 # Notebooks and tests
 jupyter>=1.0.0
-nbconvert>=7.0.0
+nbconvert>=7.17.2
 ipykernel>=6.0.0
 pytest>=7.0.0
