@@ -132,7 +132,7 @@ def main(argv=None) -> int:
         else:
             long_df, via = fetch_live(cfg)
         wide = to_wide(long_df, cfg["series"])
-    except Exception as exc:  # fail loudly, never pad
+    except Exception as exc:  # noqa: BLE001  fail loudly, never pad
         print(f"FETCH FAILED: {exc}", file=sys.stderr)
         return 1
     DATA_DIR.mkdir(parents=True, exist_ok=True)

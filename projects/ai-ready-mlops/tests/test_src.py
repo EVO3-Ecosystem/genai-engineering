@@ -40,7 +40,7 @@ def test_module_imports(src_pkg, module):
 def test_import_has_no_filesystem_side_effects(project_root, tmp_path, module):
     env = {**__import__("os").environ, "PYTHONPATH": str(project_root), "PYTHONDONTWRITEBYTECODE": "1"}
     before = {p for p in project_root.rglob("*") if "__pycache__" not in p.parts}
-    r = subprocess.run([sys.executable, "-c", f"import src.{module}"], cwd=tmp_path, env=env, capture_output=True, text=True)
+    r = subprocess.run([sys.executable, "-c", f"import src.{module}"], cwd=tmp_path, env=env, capture_output=True, text=True, check=False)
     assert r.returncode == 0, r.stderr
     assert list(tmp_path.iterdir()) == []
     after = {p for p in project_root.rglob("*") if "__pycache__" not in p.parts}
@@ -94,7 +94,7 @@ def test_api_failure_is_loud(src_pkg):
 
 def test_dry_run_exits_zero_without_writing(project_root, tmp_path):
     r = subprocess.run([sys.executable, str(project_root / "src/fetch_bls.py"), "--dry-run"],
-                       cwd=tmp_path, capture_output=True, text=True)
+                       cwd=tmp_path, capture_output=True, text=True, check=False)
     assert r.returncode == 0 and "dry-run" in r.stdout
     assert list(tmp_path.iterdir()) == []
 
