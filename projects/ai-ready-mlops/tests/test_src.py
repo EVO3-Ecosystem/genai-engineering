@@ -35,7 +35,7 @@ def test_psi_identical_distributions_is_stable(src_pkg):
 
 
 def test_psi_shifted_distribution_is_critical(src_pkg):
-    from src.drift_detector import calculate_psi, classify_psi, ks_test, classify_ks
+    from src.drift_detector import calculate_psi, classify_ks, classify_psi, ks_test
 
     rng = np.random.default_rng(42)
     a = rng.normal(0, 1, 5000)
@@ -48,7 +48,7 @@ def test_psi_shifted_distribution_is_critical(src_pkg):
 
 
 def test_classify_thresholds(src_pkg):
-    from src.drift_detector import classify_psi, classify_ks
+    from src.drift_detector import classify_ks, classify_psi
 
     assert classify_psi(0.05) == "stable"
     assert classify_psi(0.2) == "warning"

@@ -36,7 +36,7 @@ def test_readme_image_links_resolve(project: Path):
     text = readme.read_text(encoding="utf-8")
     broken = []
     for target in IMG_RE.findall(text):
-        if re.match(r"^[a-z][a-z0-9+.-]*:", target, re.I) or target.startswith("#"):
+        if re.match(r"^[a-z][a-z0-9+.-]*:", target, re.IGNORECASE) or target.startswith("#"):
             continue  # external URL / data URI / anchor
         rel = target.split("#")[0].split("?")[0]
         if rel.startswith("/"):

@@ -38,7 +38,8 @@ def test_corpus_stats_schema(stats):
 def test_corpus_stats_consistent(stats):
     cats = stats["top_categories"]
     assert len(cats) > 0
-    assert sum(c for _, c in cats) <= stats["total_docs"], "top_categories counts exceed total_docs"
+    # docs can carry several categories, so only each single count is bounded by total_docs
+    assert all(c <= stats["total_docs"] for _, c in cats), "a top_categories count exceeds total_docs"
     assert len(cats) <= stats["unique_categories"]
     assert sum(stats["year_distribution"].values()) == stats["total_docs"], \
         "year_distribution does not sum to total_docs"
