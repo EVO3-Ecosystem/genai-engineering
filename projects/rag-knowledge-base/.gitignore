@@ -1,5 +1,5 @@
-data/raw/
-data/vector_store/
-models/
+# rebuilt by `make index` (binary index + embeddings)
+artifacts/
 __pycache__/
 *.pyc
+.pytest_cache/

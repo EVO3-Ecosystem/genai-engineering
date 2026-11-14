@@ -1,64 +1,73 @@
+"""Streamlit dashboard: live search over the arXiv corpus plus corpus and eval statistics.
+
+Run `make data index eval` first. Nothing is shown unless it was computed from real files.
 """
-Source: arXiv API corpus + FAISS index
-Streamlit dashboard: Search tab + Corpus Stats tab.
-"""
+
+from __future__ import annotations
+
 import json
-import os
-import streamlit as st
-import numpy as np
+import sys
+from pathlib import Path
+
 import pandas as pd
-from collections import Counter
+import streamlit as st
+
+ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT / "src"))
+from config import ARTIFACTS, CORPUS_CSV, METRICS  # noqa: E402
 
 st.set_page_config(page_title="RAG Knowledge Base", layout="wide")
-
-DATA_PATH = "data/raw/arxiv_corpus.json"
-
-
-def load_corpus():
-    if not os.path.exists(DATA_PATH):
-        st.error("Corpus not found. Run: python src/download_corpus.py")
-        return []
-    with open(DATA_PATH, "r", encoding="utf-8") as f:
-        return json.load(f)
+st.title("RAG Knowledge Base: arXiv cs.CL / cs.IR / cs.LG / cs.AI search")
 
 
-def corpus_stats(corpus):
-    total = len(corpus)
-    cats = Counter(c for r in corpus for c in r.get("categories", []))
-    lengths = [len(r["summary"].split()) for r in corpus]
-    df = pd.DataFrame({
-        "Metric": ["Total Documents", "Unique Categories", "Avg Abstract Length (words)", "Max Abstract Length"],
-        "Value": [total, len(cats), round(np.mean(lengths), 1), max(lengths)],
-    })
-    return df, cats
+@st.cache_data
+def load_corpus() -> pd.DataFrame | None:
+    return pd.read_csv(CORPUS_CSV, dtype=str).fillna("") if CORPUS_CSV.exists() else None
 
 
-st.title("RAG Knowledge Base — Scientific Literature Search")
+@st.cache_resource
+def load_retriever():
+    from retriever import Retriever
 
-tab_search, tab_stats = st.tabs(["Search", "Corpus Stats"])
+    return Retriever()
+
+
+corpus = load_corpus()
+if corpus is None:
+    st.error("data/corpus.csv not found. Run: python src/fetch_arxiv.py")
+    st.stop()
+
+tab_search, tab_stats, tab_eval = st.tabs(["Search", "Corpus stats", "Eval"])
 
 with tab_search:
-    query = st.text_input("Ask a question:", "What is attention mechanism?")
+    query = st.text_input("Query", "retrieval augmented generation for question answering")
     k = st.slider("Top-K", 1, 10, 5)
-    if st.button("Run RAG"):
-        with st.spinner("Running pipeline..."):
-            import sys
-            sys.path.insert(0, "src")
-            from rag_pipeline import run
-            import io
-            import contextlib
-            buf = io.StringIO()
-            with contextlib.redirect_stdout(buf):
-                try:
-                    run(query, k=k)
-                except Exception as e:
-                    st.error(str(e))
-            result = buf.getvalue()
-        st.text_area("Answer", result, height=400)
+    rerank = st.checkbox("Cross-encoder rerank", value=True)
+    if st.button("Search"):
+        if not (ARTIFACTS / "faiss.index").exists():
+            st.error("Index not built. Run: python src/build_index.py")
+        else:
+            for hit in load_retriever().search(query, k=k, rerank=rerank):
+                st.markdown(f"**{hit['rank']}. [{hit['title']}]({hit['url']})**  \n"
+                            f"`{hit['categories']}` | {hit['published'][:10]} | score {hit['score']:.3f}")
+                st.caption(hit["abstract"][:400] + "...")
 
 with tab_stats:
-    corpus = load_corpus()
-    if corpus:
-        df, cats = corpus_stats(corpus)
-        st.dataframe(df, use_container_width=True)
-        st.bar_chart(pd.Series(dict(cats.most_common(15))))
+    words = corpus["abstract"].str.split().str.len()
+    st.dataframe(pd.DataFrame({
+        "Metric": ["Papers", "Earliest submission", "Latest submission", "Mean abstract words"],
+        "Value": [len(corpus), corpus["published"].min()[:10], corpus["published"].max()[:10],
+                  round(float(words.mean()), 1)],
+    }), width="stretch")
+    st.bar_chart(corpus["categories"].str.split(";").explode().value_counts().head(15))
+
+with tab_eval:
+    if METRICS.exists():
+        m = json.loads(METRICS.read_text(encoding="utf-8"))
+        st.write(m["headline"])
+        st.caption(m["eval"]["benchmark"])
+        rows = [{"query set": q, "mode": mode, **vals}
+                for q, modes in m["eval"]["results"].items() for mode, vals in modes.items()]
+        st.dataframe(pd.DataFrame(rows), width="stretch")
+    else:
+        st.info("reports/metrics.json not found. Run: make eval")

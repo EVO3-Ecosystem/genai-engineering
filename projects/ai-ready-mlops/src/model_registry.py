@@ -12,9 +12,9 @@ Zero external MLflow server needed. This module provides:
 Usage:
     from src.model_registry import ModelRegistry
     reg = ModelRegistry("data/registry.db")
-    run_id = reg.start_run("census-demographics", {"n_estimators": 100})
-    reg.log_metric(run_id, "mae", mae_value)  # a value you measured
-    reg.save_model(run_id, model_obj, "census_classifier.pkl")
+    run_id = reg.start_run("bls-unemployment-forecast", "ridge", {"alpha": 1.0})
+    reg.log_metric(run_id, "cv_mae", measured_mae)
+    reg.save_model(run_id, model_obj, "model.pkl")
     reg.set_tag(run_id, "stage", "production")
 """
 
@@ -205,7 +205,7 @@ class ModelRegistry:
                 results.append(run)
             return results
 
-    def get_best_run(self, experiment_name: str, metric: str = "accuracy", mode: str = "max") -> Optional[Dict[str, Any]]:
+    def get_best_run(self, experiment_name: str, metric: str = "cv_mae", mode: str = "min") -> Optional[Dict[str, Any]]:
         """Get the run with best metric value."""
         order = "DESC" if mode == "max" else "ASC"
         with sqlite3.connect(self.db_path) as conn:

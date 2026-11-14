@@ -10,7 +10,6 @@ import argparse
 import csv
 import json
 import os
-import py_compile
 import re
 import subprocess
 import sys
@@ -272,10 +271,11 @@ def gate_g7(proj: Path, root: Path) -> tuple[bool, str]:
 
 
 def _compiles(path: Path) -> bool:
+    """Syntax check without writing bytecode (py_compile to /dev/null fails when run as root)."""
     try:
-        py_compile.compile(str(path), cfile=os.devnull, doraise=True)
+        compile(path.read_bytes(), str(path), "exec", dont_inherit=True)
         return True
-    except (py_compile.PyCompileError, OSError, SyntaxError, ValueError):
+    except (OSError, SyntaxError, ValueError):
         return False
 
 

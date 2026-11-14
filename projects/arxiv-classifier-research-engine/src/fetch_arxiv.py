@@ -4,7 +4,7 @@ Every record comes from export.arxiv.org. There is no fallback data: if the API
 cannot deliver at least ``--min-results`` unique papers the script exits 1 and
 does not touch the existing CSV.
 
-Sampling rule: one query per UTC day over the last ``--days`` (default 28) days, using
+Sampling rule: one query per UTC day over the last ``--days`` (default 28) days ending at the newest day the API serves, using
 ``submittedDate:[YYYYMMDD0000 TO YYYYMMDD2359]`` in ``search_query``, with an equal quota
 of papers per day (newest submissions first within the day). Default 28 days x 20 = 560.
 
@@ -110,11 +110,21 @@ def fetch_page(session: requests.Session, search_query: str, start: int, n: int,
     raise RuntimeError(f"arXiv request failed after {retries} attempts ({search_query}): {last}")
 
 
-def fetch_all(days: list[date], per_day: int) -> list[dict]:
-    """One request per day (equal quota), 3 s apart; duplicates across days are dropped."""
+def latest_submission_day(session: requests.Session) -> date:
+    """UTC date of the newest paper the API currently serves (its index can lag 'today')."""
+    recs = parse_feed(fetch_page(session, QUERY, 0, 1), "")
+    if not recs:
+        raise RuntimeError("arXiv returned no papers for the category query")
+    return date.fromisoformat(recs[0]["published"][:10])
+
+
+def fetch_all(n_days: int, per_day: int) -> list[dict]:
+    """One request per day (equal quota), 3 s apart, over the n_days ending at the newest
+    day arXiv serves; duplicates across days are dropped."""
     fetched_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
     session = requests.Session()
     session.headers["User-Agent"] = USER_AGENT
+    days = recent_days(n_days, latest_submission_day(session))
     seen: dict[str, dict] = {}
     for i, day in enumerate(days):
         if i:
@@ -142,7 +152,7 @@ def main(argv: list[str] | None = None) -> int:
         args.min_results = 1
     print(f"Querying {ENDPOINT} :: {QUERY} over {args.days} daily windows x {args.per_day}", file=sys.stderr)
     try:
-        records = fetch_all(recent_days(args.days), args.per_day)
+        records = fetch_all(args.days, args.per_day)
     except (RuntimeError, requests.RequestException, ET.ParseError) as exc:  # fail loudly, never pad
         print(f"FETCH FAILED: {exc}", file=sys.stderr)
         return 1
