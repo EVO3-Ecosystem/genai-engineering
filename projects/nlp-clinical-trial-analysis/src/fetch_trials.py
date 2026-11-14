@@ -12,6 +12,7 @@ Usage:
 import argparse
 import csv
 import json
+import math
 import os
 import re
 import sys
@@ -142,7 +143,7 @@ def compute_breakdowns(rows):
         out = {}
         for r in rows:
             v = r.get(key)
-            v = "" if v is None or v != v else str(v)
+            v = "" if v is None or (isinstance(v, float) and math.isnan(v)) else str(v)
             out[v or "(none)"] = out.get(v or "(none)", 0) + 1
         return dict(sorted(out.items(), key=lambda kv: -kv[1]))
 

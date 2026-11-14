@@ -131,7 +131,8 @@ def test_breakdowns_match_csv():
     import pandas as pd
 
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    m = json.load(open(os.path.join(root, "reports", "metrics.json")))
+    with open(os.path.join(root, "reports", "metrics.json")) as fh:
+        m = json.load(fh)
     df = pd.read_csv(os.path.join(root, "data", "clinical_trials.csv"))
     b = m["breakdowns"]
     assert sum(b["phase"].values()) == len(df)

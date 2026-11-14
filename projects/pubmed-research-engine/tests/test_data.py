@@ -85,10 +85,11 @@ def test_window_quotas_equal_and_exact():
 
 def test_month_windows_are_contiguous():
     from datetime import date, timedelta
+    from itertools import pairwise
 
     wins = month_windows(6, today=date(2026, 11, 14))
     assert len(wins) == 6 and wins[-1][1] == date(2026, 11, 14)
-    for (_, e1), (s2, _) in zip(wins, wins[1:]):
+    for (_, e1), (s2, _) in pairwise(wins):
         assert s2 - e1 == timedelta(days=1)
 
 

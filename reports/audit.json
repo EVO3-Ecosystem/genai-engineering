@@ -47,7 +47,7 @@
       },
       "reasons": {
         "G3 figures": "4 README image(s) missing, e.g. figures/class_distribution.png",
-        "G7 tests": "pytest exit 1: 4 failed, 8 passed in 1.42s"
+        "G7 tests": "pytest exit 1: 4 failed, 8 passed in 1.24s"
       },
       "score": 8
     },
@@ -146,7 +146,7 @@
       },
       "reasons": {
         "G3 figures": "5 README image(s) missing, e.g. figures/abstract_length_distribution.png",
-        "G7 tests": "pytest exit 1: 4 failed, 5 passed, 4 errors in 1.21s"
+        "G7 tests": "pytest exit 1: 4 failed, 5 passed, 4 errors in 1.19s"
       },
       "score": 8
     }

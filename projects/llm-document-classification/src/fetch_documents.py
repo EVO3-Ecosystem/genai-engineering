@@ -55,11 +55,11 @@ PUBMED_GROUPS = {
 PUBMED_DATE_RANGE = ("2023/01/01", "2025/12/31")
 WIKI_ENDPOINT = "https://en.wikipedia.org/w/api.php"
 WIKI_CATEGORIES = [
-    "Impressionist painters",
-    "Roman emperors",
-    "Chemical elements",
-    "Volcanoes of Italy",
     "Programming languages",
+    "Chemical elements",
+    "Mountains of Switzerland",
+    "Operas",
+    "Mammals of Europe",
 ]
 
 NS = {"a": "http://www.w3.org/2005/Atom", "ax": "http://arxiv.org/schemas/atom"}
@@ -243,9 +243,10 @@ def write_outputs(df: pd.DataFrame, fetched_at: str, per_class: int) -> dict:
     OUT.parent.mkdir(parents=True, exist_ok=True)
     SAMPLE.parent.mkdir(parents=True, exist_ok=True)
     df.to_parquet(OUT, index=False)
-    sample = df.groupby("label", group_keys=False).apply(
-        lambda g: g.sample(min(len(g), max(1, round(100 * len(g) / len(df)))), random_state=42)
-    ).head(100)
+    parts = []
+    for _, g in df.groupby("label"):
+        parts.append(g.sample(min(len(g), max(1, round(100 * len(g) / len(df)))), random_state=42))
+    sample = pd.concat(parts).head(100)
     sample.sort_values("doc_id").to_csv(SAMPLE, index=False)
     manifest = {
         "total_documents": int(len(df)),
