@@ -1,6 +1,6 @@
 {
   "total_documents": 1200,
-  "fetched_at_utc": "2026-11-14T19:48:54Z",
+  "fetched_at_utc": "2026-12-06T15:49:01Z",
   "per_class_target": 80,
   "by_source": {
     "arxiv": 400,
@@ -60,5 +60,5 @@
     "pubmed": "MeSH major-topic subtree whose query returned the PMID; PMIDs matching >1 group are dropped",
     "wikipedia": "direct member of a fixed Wikipedia category"
   },
-  "sha256": "5638f20bc32d05a19aefc5de52667ae73bdd417e8581bcbbac78c35bb272a9de"
+  "sha256": "3fb56e2a26bf5e3e40ce2cac05a95df3edd2374ae2d3cd6326c795df06cc39f3"
 }

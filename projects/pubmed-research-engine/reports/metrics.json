@@ -3,11 +3,11 @@
   "endpoint": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esearch.fcgi + efetch.fcgi (db=pubmed, rettype=xml)",
   "query": "(machine learning) AND hasabstract, 6 x 30-day [dp] windows ending on the fetch date",
   "sampling": "equal quota per window (6 windows), newest first within each; max 5% of records per journal",
+  "n_with_mesh_headings": 395,
+  "n_unique_journals": 139,
   "max_records_per_journal": 25,
-  "fetched_at_utc": "2026-11-14T17:20:08+00:00",
-  "date_min": "2026-05-20",
-  "date_max": "2026-11-13",
-  "headline": "500 PubMed articles with abstracts for 'machine learning', sampled evenly across 6 30-day windows (published 2026-05-20 to 2026-11-13), journal-capped.",
-  "n_with_mesh_headings": 420,
-  "n_unique_journals": 149
+  "fetched_at_utc": "2026-12-06T15:54:48+00:00",
+  "date_min": "2026-06-12",
+  "date_max": "2026-12-04",
+  "headline": "500 PubMed articles with abstracts for 'machine learning', sampled evenly across 6 30-day windows (published 2026-06-12 to 2026-12-04), journal-capped."
 }

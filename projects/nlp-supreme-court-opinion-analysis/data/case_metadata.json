@@ -1,5 +1,5 @@
 {
-  "fetch_date": "2026-05-21T06:01:03.776784",
+  "fetch_date": "2026-12-06T15:54:48+00:00",
   "api": "Oyez API",
   "url": "https://api.oyez.org/",
   "term": "2022",
@@ -16,7 +16,7 @@
     "Sonia Sotomayor"
   ],
   "date_range": {
-    "earliest_argued": "2022-10-03T13:00:00",
-    "latest_decided": "2023-06-30T13:00:00"
+    "earliest_argued": "2022-10-03T05:00:00",
+    "latest_decided": "2023-06-30T05:00:00"
   }
 }
