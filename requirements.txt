@@ -13,7 +13,7 @@ streamlit>=1.28.0
 plotly>=5.15.0
 # RAG
 sentence-transformers>=2.2.0
-faiss-cpu>=1.7.0
+faiss-cpu>=1.16.1
 # Notebooks and tests
 jupyter>=1.0.0
 nbconvert>=7.0.0
