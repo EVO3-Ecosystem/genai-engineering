@@ -1,6 +1,6 @@
 # Root requirements: union of what the dashboards, fetchers, tests and notebook import.
 # Project-specific extras live in projects/*/requirements.txt. Versions are not pinned yet.
-pandas>=2.0.0
+pandas>=3.1.2
 numpy>=1.24.0
 scipy>=1.10.0
 scikit-learn>=1.3.0
